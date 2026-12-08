@@ -111,4 +111,23 @@ public class ScheduleTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var problem = await response.JsonAsync();
         Assert.True(problem.GetProperty("errors").TryGetProperty("courseCode", out _));
     }
+
+    [Theory]
+    [InlineData("kind")]
+    [InlineData("dayOfWeek")]
+    public async Task Post_missing_required_field_is_400_keyed_by_field(string missing)
+    {
+        var body = new Dictionary<string, object?>
+        {
+            ["courseCode"] = "ARTS 1",
+            ["dayOfWeek"] = 1,
+            ["startTime"] = "09:00",
+            ["endTime"] = "10:00",
+            ["kind"] = "lecture",
+        };
+        body.Remove(missing);
+        var response = await _client.PostAsJsonAsync("/api/schedule", body);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty(missing, out _));
+    }
 }

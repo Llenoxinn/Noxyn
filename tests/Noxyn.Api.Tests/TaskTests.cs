@@ -179,4 +179,16 @@ public class TaskTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await _client.PostAsJsonAsync("/api/tasks", Input("x", type: "homework"));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData("type")]
+    [InlineData("priority")]
+    public async Task Post_missing_required_enum_is_400_keyed_by_field(string missing)
+    {
+        var body = new Dictionary<string, object?> { ["title"] = "x", ["type"] = "other", ["priority"] = "low" };
+        body.Remove(missing);
+        var response = await _client.PostAsJsonAsync("/api/tasks", body);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty(missing, out _));
+    }
 }

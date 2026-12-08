@@ -5,7 +5,7 @@ using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Endpoints;
 
-public record ScheduleSlotInput(string? CourseCode, int DayOfWeek, string? StartTime, string? EndTime, string? Room, SlotKind Kind);
+public record ScheduleSlotInput(string? CourseCode, int? DayOfWeek, string? StartTime, string? EndTime, string? Room, SlotKind? Kind);
 
 public static partial class ScheduleEndpoints
 {
@@ -74,9 +74,14 @@ public static partial class ScheduleEndpoints
         var v = new Validator();
         await v.CourseCodeAsync(db, input.CourseCode, required: true);
 
-        if (input.DayOfWeek is < 0 or > 6)
+        if (input.DayOfWeek is null or < 0 or > 6)
         {
             v.Add("dayOfWeek", "Day of week must be 0 (Sunday) to 6 (Saturday).");
+        }
+
+        if (input.Kind is null)
+        {
+            v.Add("kind", "Kind is required.");
         }
 
         var startOk = input.StartTime is not null && TimeFormat().IsMatch(input.StartTime);
@@ -103,10 +108,10 @@ public static partial class ScheduleEndpoints
     private static void Apply(ScheduleSlot slot, ScheduleSlotInput input)
     {
         slot.CourseCode = input.CourseCode!;
-        slot.DayOfWeek = input.DayOfWeek;
+        slot.DayOfWeek = input.DayOfWeek!.Value;
         slot.StartTime = input.StartTime!;
         slot.EndTime = input.EndTime!;
         slot.Room = string.IsNullOrWhiteSpace(input.Room) ? null : input.Room;
-        slot.Kind = input.Kind;
+        slot.Kind = input.Kind!.Value;
     }
 }

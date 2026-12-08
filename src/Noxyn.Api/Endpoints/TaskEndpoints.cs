@@ -5,7 +5,7 @@ using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Endpoints;
 
-public record TaskInput(string? Title, string? Details, string? CourseCode, TaskType Type, Priority Priority, DateTime? DueAt);
+public record TaskInput(string? Title, string? Details, string? CourseCode, TaskType? Type, Priority? Priority, DateTime? DueAt);
 
 public record CompleteInput(bool Completed);
 
@@ -131,6 +131,16 @@ public static class TaskEndpoints
         var v = new Validator();
         v.Title(input.Title);
         await v.CourseCodeAsync(db, input.CourseCode, required: false);
+        if (input.Type is null)
+        {
+            v.Add("type", "Type is required.");
+        }
+
+        if (input.Priority is null)
+        {
+            v.Add("priority", "Priority is required.");
+        }
+
         return v;
     }
 
@@ -139,8 +149,8 @@ public static class TaskEndpoints
         task.Title = input.Title!.Trim();
         task.Details = input.Details;
         task.CourseCode = string.IsNullOrWhiteSpace(input.CourseCode) ? null : input.CourseCode;
-        task.Type = input.Type;
-        task.Priority = input.Priority;
+        task.Type = input.Type!.Value;
+        task.Priority = input.Priority!.Value;
         task.DueAt = input.DueAt is { } due ? Utc.Normalize(due) : null;
     }
 
