@@ -19,7 +19,11 @@ const courses: Course[] = [
 ]
 
 function mockFetch(response: Response | Error) {
-  const fn = vi.fn(() => (response instanceof Error ? Promise.reject(response) : Promise.resolve(response.clone())))
+  // Only /api/courses gets the canned response; every other endpoint (notes, tasks...) is an empty list.
+  const fn = vi.fn((url: string) => {
+    if (response instanceof Error) return Promise.reject(response)
+    return Promise.resolve(String(url).startsWith('/api/courses') ? response.clone() : Response.json([]))
+  })
   vi.stubGlobal('fetch', fn)
   return fn
 }

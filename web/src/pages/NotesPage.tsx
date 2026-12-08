@@ -5,7 +5,6 @@ import { NotebookText, Plus, Search } from 'lucide-react'
 import { useCourses, useCreateNote, useNotes } from '../api/hooks'
 import { PageHeader } from '../components/PageHeader'
 import { Badge, Button, CourseDot, Dialog, EmptyState, Input, Select, Skeleton } from '../components/ui'
-import { useNoteCommands } from '../features/notes/useNoteCommands'
 import '../features/notes/notes.css'
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -28,7 +27,6 @@ export function NotesPage() {
   const notes = useNotes({ courseCode, q: q || undefined })
   const [pick, setPick] = useState('')
   const [createError, setCreateError] = useState<string | null>(null)
-  useNoteCommands()
 
   const dialogOpen = params.has('new')
   const filtered = courseCode !== undefined || q !== ''

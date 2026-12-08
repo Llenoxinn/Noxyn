@@ -5,14 +5,12 @@ import { ApiError } from '../api/client'
 import { PageHeader } from '../components/PageHeader'
 import { Button, EmptyState, Skeleton } from '../components/ui'
 import { NoteEditor } from '../features/notes/NoteEditor'
-import { useNoteCommands } from '../features/notes/useNoteCommands'
 
 export function NotePage() {
   const { id } = useParams()
   const noteId = id !== undefined && /^\d+$/.test(id) ? Number(id) : undefined
   const note = useNote(noteId)
   const courses = useCourses()
-  useNoteCommands()
 
   const back = (
     <Link to="/notes">

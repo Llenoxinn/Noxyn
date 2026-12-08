@@ -1,10 +1,11 @@
 import { GraduationCap } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { useCourses, useNotes, useSchedule, useTasks } from '../api/hooks'
+import { NextClassCard } from '../components/NextClassCard'
 import { PageHeader } from '../components/PageHeader'
 import { Badge, Card, CourseDot, EmptyState, Skeleton } from '../components/ui'
-import { useLauncherCommands } from '../data/launcherCommands'
 import { toolsForCourse } from '../data/tools'
+import { CoursePracticeButton } from '../features/notes/PracticeDialog'
 import { formatManila } from '../lib/dates'
 import './CoursePage.css'
 
@@ -22,7 +23,6 @@ export function CoursePage() {
   const tasks = useTasks({ courseCode: code, status: 'open' })
   const schedule = useSchedule()
   const notes = useNotes({ courseCode: code })
-  useLauncherCommands()
 
   const course = courses.data?.find((c) => c.code === code)
   const openTasks = Array.isArray(tasks.data) ? tasks.data.filter((t) => t.courseCode === code) : []
@@ -68,6 +68,8 @@ export function CoursePage() {
         }
       />
 
+      <NextClassCard courseCode={course.code} />
+
       <div className="course-grid">
         <Card className="course-section" aria-labelledby="course-tasks">
           <div className="course-section__head">
@@ -111,6 +113,7 @@ export function CoursePage() {
             <h2 id="course-notes">Notes</h2>
             <Link to="/notes">All notes</Link>
           </div>
+          <CoursePracticeButton noteIds={noteList.map((n) => n.id)} />
           {notes.isError ? (
             <p className="course-muted" role="alert">Could not load notes.</p>
           ) : noteList.length === 0 ? (

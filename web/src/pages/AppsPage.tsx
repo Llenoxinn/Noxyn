@@ -2,11 +2,9 @@ import { ExternalLink, Code } from 'lucide-react'
 import { PageHeader } from '../components/PageHeader'
 import { Badge, Card } from '../components/ui'
 import { APPS } from '../data/apps'
-import { useLauncherCommands } from '../data/launcherCommands'
 import './AppsPage.css'
 
 export function AppsPage() {
-  useLauncherCommands()
   return (
     <>
       <PageHeader title="Apps" subtitle="Your other projects." />

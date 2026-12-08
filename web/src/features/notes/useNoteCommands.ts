@@ -11,7 +11,7 @@ export function useNoteCommands() {
   const commands = useMemo<Command[]>(
     () => [
       { id: 'note:new', label: 'New note', group: 'Create', keywords: ['create', 'add', 'notes'], run: () => navigate('/notes?new=1') },
-      ...(notes.data ?? []).map<Command>((note) => ({
+      ...(Array.isArray(notes.data) ? notes.data : []).map<Command>((note) => ({
         id: `note:${note.id}`,
         label: `Open note: ${note.title}`,
         group: 'Notes',

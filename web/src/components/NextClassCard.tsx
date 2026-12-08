@@ -6,7 +6,7 @@ import { Card, CourseDot, Skeleton } from './ui'
 import './next-class.css'
 
 /** "CMSC 141 in 42 min · Room" from the schedule, or "No more classes today". */
-export function NextClassCard({ now: nowProp }: { now?: Date }) {
+export function NextClassCard({ now: nowProp, courseCode }: { now?: Date; courseCode?: string }) {
   const schedule = useSchedule()
   const [tick, setTick] = useState(() => new Date())
   useEffect(() => {
@@ -17,7 +17,7 @@ export function NextClassCard({ now: nowProp }: { now?: Date }) {
   const now = nowProp ?? tick
 
   if (schedule.isPending) return <Skeleton height="4.5rem" />
-  const next = schedule.data ? nextClass(schedule.data, now) : null
+  const next = schedule.data ? nextClass(courseCode ? schedule.data.filter((s) => s.courseCode === courseCode) : schedule.data, now) : null
 
   return (
     <Card className="next-class" aria-label="Next class">

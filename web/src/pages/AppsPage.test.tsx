@@ -4,11 +4,14 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { CommandsProvider, useCommandList } from '../shell/commands'
 import { APPS } from '../data/apps'
+import { useLauncherCommands } from '../data/launcherCommands'
 import { AppsPage } from './AppsPage'
 
 vi.setConfig({ testTimeout: 30000 })
 
+/** Stands in for the Shell, which registers the launcher commands once. */
 function CommandProbe() {
+  useLauncherCommands()
   const getCommands = useCommandList()
   const [labels, setLabels] = useState('')
   // Sibling effects run in order, so AppsPage has registered by the time this reads.

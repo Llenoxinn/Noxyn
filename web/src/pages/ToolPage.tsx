@@ -3,7 +3,6 @@ import { Wrench } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { PageHeader } from '../components/PageHeader'
 import { EmptyState, Spinner } from '../components/ui'
-import { useLauncherCommands } from '../data/launcherCommands'
 import { getTool } from '../data/tools'
 import './ToolPage.css'
 
@@ -11,7 +10,6 @@ import './ToolPage.css'
 export function ToolPage() {
   const { tool = '' } = useParams()
   const def = getTool(tool)
-  useLauncherCommands()
 
   if (!def) {
     return (

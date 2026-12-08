@@ -14,6 +14,8 @@ import { ShellContext } from './ShellContext'
 import type { ShellActions } from './ShellContext'
 import { SidebarNav } from './SidebarNav'
 import { useHotkeys } from './useHotkeys'
+import { useLauncherCommands } from '../data/launcherCommands'
+import { useNoteCommands } from '../features/notes/useNoteCommands'
 
 export function Shell() {
   return (
@@ -61,7 +63,7 @@ function ShellInner() {
       })),
       { id: 'go-settings', label: 'Go to Settings', group: 'Go to', keywords: ['theme', 'export', 'schedule'], run: () => navigate('/settings') },
     ]
-    for (const course of courses.data ?? []) {
+    for (const course of Array.isArray(courses.data) ? courses.data : []) {
       list.push({
         id: `course-${course.code}`,
         label: `Go to ${course.code}`,
@@ -73,6 +75,8 @@ function ShellInner() {
     return list
   }, [actions, courses.data, navigate])
   useRegisterCommands(seeded)
+  useLauncherCommands()
+  useNoteCommands()
 
   return (
     <ShellContext.Provider value={actions}>

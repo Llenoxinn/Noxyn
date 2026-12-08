@@ -72,3 +72,12 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 | `pages/NotesPage.tsx`, `pages/NotePage.tsx` | G |
 | `pages/CoursePage.tsx`, `pages/ToolPage.tsx`, `pages/ClassroomPage.tsx`, `pages/AppsPage.tsx` | H |
 | `shell/*`, `components/ui/*`, `styles/*`, `api/*`, `lib/*` | D (ask before changing; add, do not rewrite) |
+
+## Shared wiring (after integration)
+
+| Concern | Where it lives |
+|---|---|
+| Palette commands for tools, apps and notes | Registered once in `shell/Shell.tsx` (`useLauncherCommands`, `useNoteCommands`). Pages must not call them again. |
+| Next class card | `components/NextClassCard.tsx` (E). Optional `courseCode` filters to one course (used on `CoursePage`). |
+| Flashcard practice | `features/notes/PracticeDialog.tsx` (G): `PracticeButton` for one body, `CoursePracticeButton` pools the cards of all of a course's notes. |
+| Route code splitting | `App.tsx` lazy-loads every page behind one `Suspense` with a skeleton fallback. |

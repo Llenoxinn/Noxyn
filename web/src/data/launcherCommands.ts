@@ -7,8 +7,7 @@ import { TOOLS } from './tools'
 
 /**
  * Palette commands for every course tool ("Open DFA simulator") and every app ("Open BELaude").
- * Call once in a component that is always mounted (the Shell); the tool/app pages also call it
- * so the commands exist there even before that wiring is done.
+ * Called once, from the Shell.
  */
 export function useLauncherCommands() {
   const navigate = useNavigate()
