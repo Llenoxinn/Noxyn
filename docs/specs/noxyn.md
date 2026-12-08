@@ -20,7 +20,7 @@ One local app for the 2nd Year, 2nd Semester courses: see what is due, track tas
 Each milestone gets its own `docs/specs/<name>.md` before work starts.
 
 - [ ] **M0 — Classroom API spike.** Prove that the up.edu.ph account can grant read-only Classroom access, or document the block and choose a fallback. See [m0-classroom-spike.md](m0-classroom-spike.md).
-- [ ] **M1 — Skeleton.** Solution layout (`src/Noxyn.Api`, `tests/Noxyn.Api.Tests`, `web/`), SQLite + first migration, the 7 courses seeded, React shell with a sidebar of courses, and the Vite dev proxy to the API. Checks (`dotnet test`, `npm run lint`, `npm test`, `npm run build`) run green.
+- [ ] **M1 — Skeleton.** Solution layout (`src/Noxyn.Api`, `tests/Noxyn.Api.Tests`, `web/`), SQLite + first migration, the 7 courses seeded, React shell with a sidebar of courses, and the Vite dev proxy to the API. Checks (`dotnet test`, `dotnet format --verify-no-changes`, `npm run lint`, `npm test`, `npm run build`) run green.
 - [ ] **M2 — Tasks & assignments.** Create, edit, complete and delete tasks with course, due date, type (assignment, exam, reading, other) and priority. Today and This Week views.
 - [ ] **M3 — Classroom sync.** Import coursework as tasks (source `classroom`, keyed by Classroom IDs so a re-sync updates and never duplicates), show announcements per course, and add a manual "Sync now" button.
 - [ ] **M4 — Calendar.** Week and month views of tasks plus the weekly class schedule. Optional: UVEC calendar export (`.ics`) if UVEC offers one.
