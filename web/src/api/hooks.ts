@@ -16,9 +16,9 @@ import type {
   TaskItem,
 } from './types'
 
-export function createQueryClient() {
+export function createQueryClient(retry: number | false = 1) {
   return new QueryClient({
-    defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
+    defaultOptions: { queries: { staleTime: 30_000, retry, refetchOnWindowFocus: false } },
   })
 }
 
