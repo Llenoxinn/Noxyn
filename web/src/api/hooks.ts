@@ -1,0 +1,176 @@
+import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, API_BASE, queryString } from './client'
+import type {
+  ClassroomAnnouncement,
+  ClassroomItem,
+  ClassroomStatus,
+  Course,
+  Note,
+  NoteFilters,
+  NoteInput,
+  NoteSummary,
+  ScheduleSlot,
+  ScheduleSlotInput,
+  TaskFilters,
+  TaskInput,
+  TaskItem,
+} from './types'
+
+export function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
+  })
+}
+
+/** Query keys. Mutations invalidate the root key, so every screen refreshes. */
+export const keys = {
+  courses: ['courses'] as const,
+  tasks: ['tasks'] as const,
+  schedule: ['schedule'] as const,
+  notes: ['notes'] as const,
+  classroom: ['classroom'] as const,
+}
+
+// ---- courses ----
+export function useCourses() {
+  return useQuery({ queryKey: keys.courses, queryFn: () => api<Course[]>('/courses'), staleTime: Infinity })
+}
+
+// ---- tasks ----
+export function useTasks(filters: TaskFilters = {}) {
+  return useQuery({
+    queryKey: [...keys.tasks, filters],
+    queryFn: () => api<TaskItem[]>(`/tasks${queryString(filters)}`),
+  })
+}
+
+export function useCreateTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: TaskInput) => api<TaskItem>('/tasks', { method: 'POST', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
+export function useUpdateTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: TaskInput }) =>
+      api<TaskItem>(`/tasks/${id}`, { method: 'PUT', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
+export function useCompleteTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, completed }: { id: number; completed: boolean }) =>
+      api<TaskItem>(`/tasks/${id}/complete`, { method: 'PATCH', body: { completed } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
+export function useDeleteTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/tasks/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
+// ---- schedule ----
+export function useSchedule() {
+  return useQuery({ queryKey: keys.schedule, queryFn: () => api<ScheduleSlot[]>('/schedule') })
+}
+
+export function useCreateSlot() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ScheduleSlotInput) => api<ScheduleSlot>('/schedule', { method: 'POST', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.schedule }),
+  })
+}
+
+export function useUpdateSlot() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: ScheduleSlotInput }) =>
+      api<ScheduleSlot>(`/schedule/${id}`, { method: 'PUT', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.schedule }),
+  })
+}
+
+export function useDeleteSlot() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/schedule/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.schedule }),
+  })
+}
+
+// ---- notes ----
+export function useNotes(filters: NoteFilters = {}) {
+  return useQuery({
+    queryKey: [...keys.notes, 'list', filters],
+    queryFn: () => api<NoteSummary[]>(`/notes${queryString(filters)}`),
+  })
+}
+
+export function useNote(id: number | undefined) {
+  return useQuery({
+    queryKey: [...keys.notes, 'detail', id],
+    queryFn: () => api<Note>(`/notes/${id}`),
+    enabled: id !== undefined && Number.isFinite(id),
+  })
+}
+
+export function useCreateNote() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: NoteInput) => api<Note>('/notes', { method: 'POST', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notes }),
+  })
+}
+
+export function useUpdateNote() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: NoteInput }) =>
+      api<Note>(`/notes/${id}`, { method: 'PUT', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notes }),
+  })
+}
+
+export function useDeleteNote() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<void>(`/notes/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notes }),
+  })
+}
+
+// ---- classroom (sample data only in M2) ----
+export function useClassroomStatus() {
+  return useQuery({
+    queryKey: [...keys.classroom, 'status'],
+    queryFn: () => api<ClassroomStatus>('/classroom/status'),
+  })
+}
+
+export function useClassroomCoursework() {
+  return useQuery({
+    queryKey: [...keys.classroom, 'coursework'],
+    queryFn: () => api<ClassroomItem[]>('/classroom/coursework'),
+  })
+}
+
+export function useClassroomAnnouncements() {
+  return useQuery({
+    queryKey: [...keys.classroom, 'announcements'],
+    queryFn: () => api<ClassroomAnnouncement[]>('/classroom/announcements'),
+  })
+}
+
+// ---- export ----
+/** Plain URL for a download link: <a href={exportUrl}>. */
+export const exportUrl = `${API_BASE}/export`
