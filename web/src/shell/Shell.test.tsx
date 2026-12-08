@@ -40,7 +40,10 @@ function renderApp(path = '/') {
   )
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('Shell navigation', () => {
   it('renders the nav items and the 7 courses from the API', async () => {
@@ -120,12 +123,25 @@ describe('Keyboard shortcuts', () => {
       'fetch',
       vi.fn((url: string) => Promise.resolve(Response.json(url.startsWith('/api/courses') ? courses : []))),
     )
+    // Freeze Date so the 1 s "g then key" window cannot expire on a slow machine.
+    vi.useFakeTimers({ toFake: ['Date'] })
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('gk')
     expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
     await user.keyboard('gn')
     expect(await screen.findByRole('heading', { level: 1, name: 'Notes' })).toBeInTheDocument()
+  })
+
+  it('ignores the second key once the sequence window has passed', async () => {
+    mockFetch(Response.json(courses))
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const user = userEvent.setup()
+    renderApp()
+    await user.keyboard('g')
+    vi.setSystemTime(Date.now() + 2000)
+    await user.keyboard('k')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
   })
 
   it('? opens the shortcuts sheet', async () => {

@@ -7,7 +7,6 @@ import { createQueryClient } from '../api/hooks'
 import { ToastProvider } from '../components/ui'
 import { TOOLS } from '../data/tools'
 
-vi.setConfig({ testTimeout: 30000 })
 
 function renderAt(path: string) {
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(Response.json([]))))

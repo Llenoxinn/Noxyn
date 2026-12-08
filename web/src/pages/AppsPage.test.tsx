@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { CommandsProvider } from '../shell/commands'
 import { useCommandList } from '../shell/commandsRegistry'
 import { APPS } from '../data/apps'
 import { useLauncherCommands } from '../data/launcherCommands'
 import { AppsPage } from './AppsPage'
 
-vi.setConfig({ testTimeout: 30000 })
 
 /** Stands in for the Shell, which registers the launcher commands once. */
 function CommandProbe() {

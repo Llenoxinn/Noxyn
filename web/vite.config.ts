@@ -13,5 +13,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test-setup.ts',
+    // Heavy imports (mermaid, katex, sql.js) plus a loaded machine need more than the 5 s default.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 })

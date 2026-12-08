@@ -8,7 +8,6 @@ import { ToastProvider } from '../components/ui'
 import { groupByCourse } from '../features/classroom/group'
 import { ClassroomPage } from './ClassroomPage'
 
-vi.setConfig({ testTimeout: 30000 })
 
 const coursework = [
   { id: 'c1', courseCode: 'CMSC 127', title: 'ER diagram', dueAt: '2026-03-06T15:59:00Z', state: 'assigned', sample: true },

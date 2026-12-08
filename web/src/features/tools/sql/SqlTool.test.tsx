@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 import SqlTool from './SqlTool'
 import type { SqlDatabase } from './sql'
 
-vi.setConfig({ testTimeout: 30000 })
 
 const opened: SqlDatabase[] = []
 vi.mock('./sqlEngine', () => ({

@@ -6,7 +6,6 @@ import App from '../App'
 import { createQueryClient } from '../api/hooks'
 import { ToastProvider } from '../components/ui'
 
-vi.setConfig({ testTimeout: 30000 })
 
 const courses = [
   { code: 'CMSC 141', title: 'Introduction to the Theory of Computation', type: 'Major', units: 3, credited: true },
