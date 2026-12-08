@@ -1,0 +1,5 @@
+.next-class { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.next-class__icon { color: var(--text-muted); flex: none; }
+.next-class__text { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.next-class__room { color: var(--text-muted); }
+.next-class__time { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-sm); }
