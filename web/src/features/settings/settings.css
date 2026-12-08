@@ -1,0 +1,18 @@
+/* Settings. Component prefix: set- */
+.set-page { display: flex; flex-direction: column; gap: var(--space-6); max-width: 44rem; }
+.set-section__title { font-size: var(--text-lg); font-weight: 650; margin-bottom: var(--space-3); }
+.set-section__bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+.set-muted { color: var(--text-muted); font-size: var(--text-sm); }
+.set-day + .set-day { margin-top: var(--space-4); }
+.set-day__h { font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); margin-bottom: var(--space-1); }
+.set-list { list-style: none; margin: 0; padding: 0; }
+.set-slot { display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; border-top: 1px solid var(--border); min-width: 0; }
+.set-day .set-slot:first-child { border-top: 0; }
+.set-slot__main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.set-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.set-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.set-form__actions { display: flex; justify-content: flex-end; }
+.set-about { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.set-about dt { color: var(--text-muted); font-size: var(--text-sm); }
+.set-about dd { margin: 0; min-width: 0; }
+.set-link { text-decoration: none; }
