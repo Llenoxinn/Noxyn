@@ -73,7 +73,10 @@ The sample Classroom data comes from a `SampleClassroomSource` class behind an `
    - CMSC 127: SQL playground. sql.js (SQLite in the browser, lazy-loaded) with a sample schema; run queries and see a results table.
    - CMSC 106: citation helper. A form for an APA 7 reference (journal article, book, website) with a copy button.
 8. **Classroom `/classroom`:** a "Not connected — set up later" card explaining what connecting will do and that it is read-only, then the sample coursework and announcements, each clearly badged **Sample**.
-9. **Settings `/settings`:** weekly class schedule editor, theme (System, Light, Dark; stored in `localStorage` as a per-device preference), and Export data (downloads `/api/export`).
+9. **Apps `/apps`:** a launcher for the owner's other projects, each a card with name, one-line description, an "Open" button (live URL, new tab, `rel="noopener"`) and a GitHub link. The data lives in one typed file, `web/src/data/apps.ts`, so adding an app is one edit. Sidebar item "Apps". Initial entries:
+   - **BELaude**: "Plan your path to Latin honors at UP: the semester GWA you need." Live at https://belaude.vercel.app, repo https://github.com/Llenoxinn/BELaude.
+   - **Sylvi** (local folder `ricus`): "Lay out and print true-size ID photo packages." No live URL yet, so the card shows "Not deployed" and offers only the repo link, https://github.com/Llenoxinn/sylvi.
+10. **Settings `/settings`:** weekly class schedule editor, theme (System, Light, Dark; stored in `localStorage` as a per-device preference), and Export data (downloads `/api/export`).
 
 ## Libraries (P9)
 
@@ -110,5 +113,5 @@ Real Google Classroom or Calendar access (M0, deferred by the owner), UVEC, noti
 - [ ] **E — Today + Tasks + task sheet** (`feat/ui-tasks`, from D).
 - [ ] **F — Calendar + Settings schedule editor** (`feat/ui-calendar`, from D).
 - [ ] **G — Notes + Markdown + review mode** (`feat/ui-notes`, from D).
-- [ ] **H — Course pages + 4 tools + Classroom placeholder** (`feat/ui-courses-tools`, from D).
+- [ ] **H — Course pages + 4 tools + Classroom placeholder + Apps launcher** (`feat/ui-courses-tools`, from D).
 - [ ] Integration: merge in the order B, C, D, then E–H; run all checks; independent review; owner walkthrough.
