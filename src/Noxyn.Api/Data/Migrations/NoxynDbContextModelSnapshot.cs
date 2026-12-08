@@ -99,6 +99,41 @@ namespace Noxyn.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.ScheduleSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("EndTime")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Room")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StartTime")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseCode");
+
+                    b.ToTable("ScheduleSlots");
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.TaskItem", b =>
                 {
                     b.Property<int>("Id")
@@ -142,6 +177,15 @@ namespace Noxyn.Api.Data.Migrations
                     b.HasIndex("DueAt");
 
                     b.ToTable("Tasks");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.ScheduleSlot", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Noxyn.Api.Domain.TaskItem", b =>

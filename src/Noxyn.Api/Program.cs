@@ -29,6 +29,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapCourseEndpoints();
 app.MapTaskEndpoints();
+app.MapScheduleEndpoints();
 
 app.Run();
 
