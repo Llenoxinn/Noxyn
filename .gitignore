@@ -10,11 +10,20 @@ TestResults/
 node_modules/
 dist/
 *.local
+*.tsbuildinfo
+coverage/
+*.log
 
 # Local data and secrets
 *.db
 *.db-shm
 *.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.pfx
+*.p12
+*.pdf
 .env
 .env.*
 appsettings.*.local.json
