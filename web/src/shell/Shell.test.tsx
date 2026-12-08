@@ -80,13 +80,13 @@ describe('Shell navigation', () => {
   it('renders a stub page per route and a 404', async () => {
     mockFetch(Response.json(courses))
     renderApp('/courses/CMSC%20141')
-    expect(screen.getByRole('heading', { level: 1, name: 'CMSC 141' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'CMSC 141' })).toBeInTheDocument()
   })
 
-  it('renders the not-found page', () => {
+  it('renders the not-found page', async () => {
     mockFetch(Response.json(courses))
     renderApp('/nope')
-    expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
   })
 })
 
@@ -96,7 +96,7 @@ describe('Keyboard shortcuts', () => {
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('n')
-    expect(screen.getByRole('dialog', { name: 'New task' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'New task' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
@@ -110,7 +110,7 @@ describe('Keyboard shortcuts', () => {
     input.focus()
     await user.keyboard('n?gk')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
     input.remove()
   })
 
@@ -123,9 +123,9 @@ describe('Keyboard shortcuts', () => {
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('gk')
-    expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
     await user.keyboard('gn')
-    expect(screen.getByRole('heading', { level: 1, name: 'Notes' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Notes' })).toBeInTheDocument()
   })
 
   it('? opens the shortcuts sheet', async () => {
@@ -133,7 +133,7 @@ describe('Keyboard shortcuts', () => {
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('?')
-    const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' })
+    const dialog = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
     expect(within(dialog).getByText('New task')).toBeInTheDocument()
   })
 })
@@ -146,7 +146,7 @@ describe('Command palette', () => {
     await screen.findAllByRole('link', { name: /CMSC 141/ })
 
     await user.keyboard('{Control>}k{/Control}')
-    const input = screen.getByRole('combobox', { name: 'Search commands' })
+    const input = await screen.findByRole('combobox', { name: 'Search commands' })
     expect(input).toHaveFocus()
     expect(screen.getByRole('option', { name: 'New task' })).toBeInTheDocument()
     expect(screen.getByRole('option', { name: 'Go to CMSC 141' })).toBeInTheDocument()
@@ -155,7 +155,7 @@ describe('Command palette', () => {
     expect(screen.getAllByRole('option')).toHaveLength(1)
     await user.keyboard('{Enter}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Calendar' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Calendar' })).toBeInTheDocument()
   })
 
   it('moves the active option with ArrowDown', async () => {
@@ -163,8 +163,8 @@ describe('Command palette', () => {
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('{Control>}k{/Control}')
-    const input = screen.getByRole('combobox', { name: 'Search commands' })
-    const options = screen.getAllByRole('option')
+    const input = await screen.findByRole('combobox', { name: 'Search commands' })
+    const options = await screen.findAllByRole('option')
     expect(options[0]).toHaveAttribute('aria-selected', 'true')
     await user.keyboard('{ArrowDown}')
     expect(options[1]).toHaveAttribute('aria-selected', 'true')

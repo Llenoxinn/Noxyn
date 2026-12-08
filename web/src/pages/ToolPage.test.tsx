@@ -27,14 +27,14 @@ afterEach(() => vi.unstubAllGlobals())
 describe('ToolPage', () => {
   it('lazy-loads the requested tool', async () => {
     renderAt('/tools/base-converter')
-    expect(screen.getByRole('heading', { level: 1, name: 'Base converter' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Base converter' })).toBeInTheDocument()
     expect(await screen.findByLabelText('Number')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'CMSC 133' })).toHaveAttribute('href', '/courses/CMSC%20133')
+    expect(await screen.findByRole('link', { name: 'CMSC 133' })).toHaveAttribute('href', '/courses/CMSC%20133')
   })
 
-  it('shows a not-found state for an unknown tool', () => {
+  it('shows a not-found state for an unknown tool', async () => {
     renderAt('/tools/nope')
-    expect(screen.getByText('There is no tool with that name')).toBeInTheDocument()
+    expect(await screen.findByText('There is no tool with that name')).toBeInTheDocument()
   })
 
   it('registers one tool per course with unique ids', () => {

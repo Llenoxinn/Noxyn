@@ -1,9 +1,9 @@
 import './shell.css'
-import { useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Menu, Plus } from 'lucide-react'
 import { useCourses } from '../api/hooks'
-import { Sheet } from '../components/ui'
+import { Sheet, Skeleton } from '../components/ui'
 import { ShortcutsSheet } from './ShortcutsSheet'
 import { TaskSheet } from '../components/TaskSheet'
 import { CommandPalette } from './CommandPalette'
@@ -88,7 +88,9 @@ function ShellInner() {
 
         <main className="shell__main" id="main">
           <div className="shell__content">
-            <Outlet />
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
 
@@ -116,6 +118,18 @@ function ShellInner() {
         <SidebarNav onNavigate={() => setMenuOpen(false)} onNewTask={() => { setMenuOpen(false); actions.openTaskSheet() }} />
       </Sheet>
     </ShellContext.Provider>
+  )
+}
+
+/** Shown while a page chunk downloads: title and a few rows, no spinner. */
+function PageSkeleton() {
+  return (
+    <div className="page-skeleton" role="status" aria-label="Loading page">
+      <Skeleton width="30%" height="2rem" />
+      <Skeleton width="55%" height="1rem" />
+      <Skeleton height="6rem" />
+      <Skeleton height="6rem" />
+    </div>
   )
 }
 

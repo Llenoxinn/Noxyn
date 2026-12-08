@@ -1,18 +1,21 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
-import { AppsPage } from './pages/AppsPage'
-import { CalendarPage } from './pages/CalendarPage'
-import { ClassroomPage } from './pages/ClassroomPage'
-import { CoursePage } from './pages/CoursePage'
-import { NotFoundPage } from './pages/NotFoundPage'
-import { NotePage } from './pages/NotePage'
-import { NotesPage } from './pages/NotesPage'
-import { SettingsPage } from './pages/SettingsPage'
-import { TasksPage } from './pages/TasksPage'
-import { TodayPage } from './pages/TodayPage'
-import { ToolPage } from './pages/ToolPage'
 import { Shell } from './shell/Shell'
 
-/** Route table. Needs a Router, QueryClientProvider and ToastProvider above it (see main.tsx). */
+// Every page is its own chunk, so the first paint only downloads the shell.
+const TodayPage = lazy(() => import('./pages/TodayPage').then((m) => ({ default: m.TodayPage })))
+const TasksPage = lazy(() => import('./pages/TasksPage').then((m) => ({ default: m.TasksPage })))
+const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })))
+const NotesPage = lazy(() => import('./pages/NotesPage').then((m) => ({ default: m.NotesPage })))
+const NotePage = lazy(() => import('./pages/NotePage').then((m) => ({ default: m.NotePage })))
+const ClassroomPage = lazy(() => import('./pages/ClassroomPage').then((m) => ({ default: m.ClassroomPage })))
+const AppsPage = lazy(() => import('./pages/AppsPage').then((m) => ({ default: m.AppsPage })))
+const CoursePage = lazy(() => import('./pages/CoursePage').then((m) => ({ default: m.CoursePage })))
+const ToolPage = lazy(() => import('./pages/ToolPage').then((m) => ({ default: m.ToolPage })))
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
+
+/** Route table. Needs a Router, QueryClientProvider and ToastProvider above it (see main.tsx). The Shell shows a skeleton while a page chunk loads. */
 export default function App() {
   return (
     <Routes>

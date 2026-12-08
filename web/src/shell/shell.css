@@ -122,3 +122,5 @@
 .shortcuts__row dt { color: var(--text); }
 .shortcuts__row dd { display: flex; align-items: center; gap: var(--space-1); margin: 0; }
 .shortcuts__then { color: var(--text-faint); font-size: var(--text-xs); }
+.page-skeleton { display: grid; gap: var(--space-4); }
+.page-skeleton .ui-skeleton { display: block; }
