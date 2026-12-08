@@ -1,0 +1,114 @@
+# M2 — Full local app, Classroom as a placeholder
+
+## Goal
+
+Every screen of Noxyn works for real on the owner's laptop. Tasks, the class schedule and notes are saved through the local .NET API into SQLite. Google Classroom is **not** connected: its screen shows clearly labeled sample data and a "Connect later" card. Nothing in M2 talks to any service outside `localhost`.
+
+## Design direction
+
+Apple-like minimal: system-feeling, soft surfaces, generous spacing, quiet color, one accent, crisp type, light and dark. UI agents load and apply these skills before writing UI: `apple-design`, `minimalist-ui`, `frontend-design:frontend-design`, `impeccable`, `no-ai-design-slop`, `craft`, `better-ui`, `better-typography`, `better-colors`, `better-accessibility`, `emil-design-eng`, `responsive-design`. Where they conflict, the Apple-like minimal direction wins, then accessibility.
+
+- **Type:** the system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif`) and a mono for codes, times and code blocks. No web-font download.
+- **Tokens:** every color, radius, space, shadow and duration is a CSS custom property in `web/src/styles/tokens.css`, with light and dark values. Theme follows the system and can be overridden in Settings.
+- **Course colors:** each of the 7 courses has one muted color token, used as a small dot or bar and never as a large fill.
+- **Motion:** short (120–240 ms) and purposeful, and respects `prefers-reduced-motion`.
+- **Layout:** sidebar navigation on wide screens, and a bottom tab bar under 768 px. No horizontal scroll at 360 px.
+- **Accessibility:** every interactive element is keyboard reachable with a visible focus ring, dialogs trap focus and close on Esc, and contrast meets WCAG AA.
+
+## API contract (local only, `http://localhost:5180`, proxied at `/api`)
+
+Dates are ISO 8601 strings in UTC; the UI shows them in Asia/Manila (P6). IDs are integers.
+
+| Method + path | Body / query | Returns |
+|---|---|---|
+| `GET /api/courses` | | `Course[]` (see M1) |
+| `GET /api/tasks` | `?courseCode=&status=open\|done\|all&from=&to=` (default `status=all`) | `TaskItem[]` sorted by `dueAt`, nulls last |
+| `POST /api/tasks` | `TaskInput` | `201` + `TaskItem` |
+| `PUT /api/tasks/{id}` | `TaskInput` | `TaskItem` / `404` |
+| `PATCH /api/tasks/{id}/complete` | `{ "completed": bool }` | `TaskItem` / `404` |
+| `DELETE /api/tasks/{id}` | | `204` / `404` |
+| `GET /api/schedule` | | `ScheduleSlot[]` sorted by day, then start |
+| `POST /api/schedule` · `PUT /api/schedule/{id}` · `DELETE /api/schedule/{id}` | `ScheduleSlotInput` | as for tasks |
+| `GET /api/notes` | `?courseCode=&q=` (`q` searches title and body, case-insensitive) | `NoteSummary[]` sorted by `updatedAt` desc |
+| `GET /api/notes/{id}` | | `Note` / `404` |
+| `POST /api/notes` · `PUT /api/notes/{id}` · `DELETE /api/notes/{id}` | `NoteInput` | as for tasks |
+| `GET /api/classroom/status` | | `{ "connected": false, "mode": "sample" }` |
+| `GET /api/classroom/coursework` | | `ClassroomItem[]`: sample data, never saved as tasks |
+| `GET /api/classroom/announcements` | | `ClassroomAnnouncement[]`: sample data |
+| `GET /api/export` | | One JSON file with courses, tasks, schedule and notes |
+
+Validation errors return `400` with ASP.NET Core `ValidationProblemDetails`. Unknown `courseCode` is a validation error.
+
+```ts
+type TaskType = 'assignment' | 'exam' | 'quiz' | 'reading' | 'project' | 'other';
+type Priority = 'low' | 'normal' | 'high';
+interface TaskItem { id: number; title: string; details: string | null; courseCode: string | null;
+  type: TaskType; priority: Priority; dueAt: string | null; completedAt: string | null;
+  createdAt: string; updatedAt: string; }
+interface TaskInput { title: string; details?: string | null; courseCode?: string | null;
+  type: TaskType; priority: Priority; dueAt?: string | null; }            // title 1–200 chars
+interface ScheduleSlot { id: number; courseCode: string; dayOfWeek: 0|1|2|3|4|5|6; // 0 = Sunday
+  startTime: string; endTime: string; room: string | null; kind: 'lecture' | 'lab' | 'other'; } // "HH:mm", end > start
+type ScheduleSlotInput = Omit<ScheduleSlot, 'id'>;
+interface NoteSummary { id: number; courseCode: string; title: string; tags: string[]; updatedAt: string; excerpt: string; } // excerpt ≤ 160 chars of plain text
+interface Note extends Omit<NoteSummary, 'excerpt'> { body: string; createdAt: string; }   // body is Markdown
+interface NoteInput { courseCode: string; title: string; body: string; tags: string[]; }   // title 1–200
+interface ClassroomItem { id: string; courseCode: string; title: string; dueAt: string | null; state: 'assigned' | 'turned_in' | 'graded'; sample: true; }
+interface ClassroomAnnouncement { id: string; courseCode: string; text: string; postedAt: string; sample: true; }
+```
+
+The sample Classroom data comes from a `SampleClassroomSource` class behind an `IClassroomSource` interface. M0 later adds a `GoogleClassroomSource` with no change to the endpoints.
+
+## Screens (routes)
+
+1. **Shell:** sidebar with Today, Tasks, Calendar, Notes, Classroom, then the 7 courses with color dots, then Settings. Quick-add task button plus the `N` shortcut, which opens the task sheet anywhere.
+2. **Today `/`:** the date, then Overdue, Due today and Next 7 days, today's classes from the schedule, recent notes, and open tasks per course. Every section has an empty state.
+3. **Tasks `/tasks`:** grouped as Overdue, Today, This week, Later and No date, with filters for course, status and type. Create and edit in a sheet. Complete with a checkbox and an undo toast. Delete with confirm.
+4. **Calendar `/calendar`:** month view and week view. The week view shows schedule slots as blocks and tasks at their due time. Clicking a day lists its tasks.
+5. **Notes `/notes`, `/notes/:id`:** filter by course and search. The editor has Edit and Preview views (side by side on wide screens) and saves with Ctrl+S plus a visible saved state. Markdown supports GFM, KaTeX math (`$…$`, `$$…$$`), Mermaid code blocks (lazy-loaded) and highlighted code. **Review mode** blurs `||spoiler||` text until clicked, for self-testing.
+6. **Course `/courses/:code`:** header (code, title, type, units), open tasks, schedule slots, notes, and the course's tools.
+7. **Tools** (on their course page, also at `/tools/:tool`):
+   - CMSC 141: DFA simulator. Define states, alphabet, transitions, start and accept states, then step through an input string, with a Mermaid diagram of the automaton.
+   - CMSC 133: base converter. Converts between binary, octal, decimal and hex, with two's complement at 8, 16 and 32 bits and the steps shown.
+   - CMSC 127: SQL playground. sql.js (SQLite in the browser, lazy-loaded) with a sample schema; run queries and see a results table.
+   - CMSC 106: citation helper. A form for an APA 7 reference (journal article, book, website) with a copy button.
+8. **Classroom `/classroom`:** a "Not connected — set up later" card explaining what connecting will do and that it is read-only, then the sample coursework and announcements, each clearly badged **Sample**.
+9. **Settings `/settings`:** weekly class schedule editor, theme (System, Light, Dark; stored in `localStorage` as a per-device preference), and Export data (downloads `/api/export`).
+
+## Libraries (P9)
+
+- `react-router` handles multiple screens with real URLs.
+- `@tanstack/react-query` caches API data and refreshes every screen after a change, so no hand-written cache code is needed.
+- `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex` and `katex`: Markdown with math, needed for CMSC 141 and MATH 10 notes.
+- `rehype-highlight`: code blocks for SQL, assembly and C.
+- `mermaid` (lazy-loaded): automata and ER diagrams.
+- `sql.js` (lazy-loaded): the CMSC 127 playground.
+- `lucide-react`: one consistent icon set.
+- `date-fns` and `date-fns-tz`: Manila-time grouping and calendar math.
+- No UI kit: components are hand-built on the tokens, so the owner can read them.
+
+## Expected behaviors (checkable)
+
+1. Every endpoint above has at least one xUnit test, including a 404 and a 400 case for tasks, and `dotnet test` passes.
+2. A task due at 23:59 Manila time appears under "Today" on that Manila date (UI test), and the API stores it as 15:59 UTC (API test).
+3. Creating, completing, editing and deleting a task updates Today, Tasks, Calendar and the course page without a reload.
+4. A note with `$x^2$`, a Mermaid block and an SQL code block renders all three. Review mode hides `||text||` until clicked.
+5. The DFA simulator accepts `0101` and rejects `011` for the sample machine "binary strings ending in 01". The base converter shows `-5` in 8-bit two's complement as `11111011`. These are unit tests.
+6. The Classroom screen makes no request outside `localhost`, and every sample item shows the Sample badge.
+7. All checks pass: `dotnet test`, `dotnet format --verify-no-changes`, `npm run lint`, `npm test`, `npm run build`.
+8. At 360 px wide every screen works with no horizontal scroll, and keyboard-only use reaches every control.
+
+## Out of scope
+
+Real Google Classroom or Calendar access (M0, deferred by the owner), UVEC, notifications, sync between devices, deployment.
+
+## Work split
+
+- [ ] **B — API:** M1 API plus everything in the API contract, with tests (`feat/api`).
+- [ ] **C — Web skeleton:** M1 web (`feat/web-skeleton`, in progress).
+- [ ] **D — Design system + shell:** tokens, base components (Button, Input, Select, Checkbox, Sheet/Dialog, Toast, Badge, EmptyState, Card), the router with every route as a stub, the typed API client plus query hooks for the whole contract, and the theme. Branches from C (`feat/ui-shell`).
+- [ ] **E — Today + Tasks + task sheet** (`feat/ui-tasks`, from D).
+- [ ] **F — Calendar + Settings schedule editor** (`feat/ui-calendar`, from D).
+- [ ] **G — Notes + Markdown + review mode** (`feat/ui-notes`, from D).
+- [ ] **H — Course pages + 4 tools + Classroom placeholder** (`feat/ui-courses-tools`, from D).
+- [ ] Integration: merge in the order B, C, D, then E–H; run all checks; independent review; owner walkthrough.
