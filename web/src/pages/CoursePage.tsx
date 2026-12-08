@@ -68,7 +68,9 @@ export function CoursePage() {
         }
       />
 
-      <NextClassCard courseCode={course.code} />
+      <div className="course-next">
+        <NextClassCard courseCode={course.code} />
+      </div>
 
       <div className="course-grid">
         <Card className="course-section" aria-labelledby="course-tasks">

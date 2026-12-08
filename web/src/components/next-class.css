@@ -3,3 +3,5 @@
 .next-class__text { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .next-class__room { color: var(--text-muted); }
 .next-class__time { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-sm); }
+.next-class__room, .next-class__time { white-space: nowrap; }
+.next-class__when { white-space: nowrap; }

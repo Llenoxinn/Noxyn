@@ -26,7 +26,7 @@ export function NextClassCard({ now: nowProp, courseCode }: { now?: Date; course
         <p className="next-class__text">
           <CourseDot code={next.slot.courseCode} />{' '}
           <strong>{next.slot.courseCode}</strong>{' '}
-          {next.ongoing ? `until ${next.slot.endTime}` : formatCountdown(next.minutesUntil)}
+          <span className="next-class__when">{next.ongoing ? `until ${next.slot.endTime}` : formatCountdown(next.minutesUntil)}</span>
           {next.slot.room && <span className="next-class__room"> · {next.slot.room}</span>}
           <span className="next-class__time"> · {next.slot.startTime}–{next.slot.endTime}</span>
         </p>

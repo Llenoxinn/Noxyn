@@ -36,6 +36,10 @@
 .task-row__course { display: inline-flex; align-items: center; gap: var(--space-1); }
 .task-row__due { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .task-row__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+@media (max-width: 600px) {
+  .task-row { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .task-row__actions { grid-column: 2; justify-content: flex-start; margin-left: calc(var(--space-2) * -1); }
+}
 
 /* Sections */
 .task-section { margin-top: var(--space-6); }

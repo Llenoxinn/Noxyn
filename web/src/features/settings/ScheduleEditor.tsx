@@ -66,7 +66,7 @@ export function ScheduleEditor({ addOpen, onAddOpenChange }: { addOpen: boolean;
                     </span>
                     <Badge>{slot.kind === 'lab' ? 'Lab' : slot.kind === 'lecture' ? 'Lecture' : 'Other'}</Badge>
                     <IconButton label={`Edit ${slot.courseCode} ${DAY_NAMES[dow]} ${slot.startTime}`} icon={<Pencil size={16} />} onClick={() => setEditing(slot)} />
-                    <IconButton label={`Delete ${slot.courseCode} ${DAY_NAMES[dow]} ${slot.startTime}`} icon={<Trash2 size={16} />} variant="danger" onClick={() => setDeleting(slot)} />
+                    <IconButton label={`Delete ${slot.courseCode} ${DAY_NAMES[dow]} ${slot.startTime}`} icon={<Trash2 size={16} />} onClick={() => setDeleting(slot)} />
                   </li>
                 ))}
               </ul>

@@ -62,7 +62,7 @@ export function WeekGrid({ days, today, tasksMap, slots, onOpenDay }: WeekViewPr
       </div>
       <div className="cal-week__body">
         <div className="cal-week__hours" aria-hidden="true">
-          {HOURS.map((h) => (
+          {HOURS.slice(0, -1).map((h) => (
             <span key={h} style={{ top: pct(h * 60) }}>{hourLabel(h)}</span>
           ))}
         </div>

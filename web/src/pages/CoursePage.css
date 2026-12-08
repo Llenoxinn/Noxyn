@@ -1,4 +1,6 @@
 .course-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.course-next { margin-bottom: var(--space-4); }
+.course-section .ui-btn { justify-self: start; }
 .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-4); align-items: start; }
 .course-section { display: grid; gap: var(--space-3); align-content: start; }
 .course-section--bare { grid-column: 1 / -1; }

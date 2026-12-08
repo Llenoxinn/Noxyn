@@ -9,6 +9,7 @@
   color: var(--text);
   overflow-wrap: break-word;
 }
+.md p { white-space: pre-line; }
 .md > :first-child { margin-top: 0; }
 .md > :last-child { margin-bottom: 0; }
 .md p, .md ul, .md ol, .md blockquote, .md pre, .md .md-table-wrap, .md .katex-display, .md .md-mermaid { margin: 0 0 1.1em; }

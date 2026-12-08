@@ -82,7 +82,7 @@ export default function DfaTool() {
           <h2 className="tool__grow">Machine</h2>
           <Button variant="secondary" size="sm" onClick={loadSample}>Load sample: ends in 01</Button>
         </div>
-        <div className="tool__row">
+        <div className="tool__row tool__row--top">
           <div className="tool__grow">
             <Input
               label="States"
