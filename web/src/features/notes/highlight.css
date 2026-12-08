@@ -1,0 +1,62 @@
+/* highlight.js theme for note code blocks. Syntax colours are local tokens; light and dark both defined
+   (system dark and explicit data-theme="dark" blocks: keep in sync). */
+.md {
+  --syn-keyword: #a626a4;
+  --syn-string: #1f7a3d;
+  --syn-number: #a35200;
+  --syn-comment: #6b6b73;
+  --syn-title: #0b5fc4;
+  --syn-type: #8a5a00;
+  --syn-meta: #5f5f66;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .md {
+    --syn-keyword: #d98cf0;
+    --syn-string: #7fdc98;
+    --syn-number: #ffb067;
+    --syn-comment: #9a9aa2;
+    --syn-title: #6cb6ff;
+    --syn-type: #ffd180;
+    --syn-meta: #a1a1a6;
+  }
+}
+
+:root[data-theme='dark'] .md {
+  --syn-keyword: #d98cf0;
+  --syn-string: #7fdc98;
+  --syn-number: #ffb067;
+  --syn-comment: #9a9aa2;
+  --syn-title: #6cb6ff;
+  --syn-type: #ffd180;
+  --syn-meta: #a1a1a6;
+}
+
+.md .hljs-keyword,
+.md .hljs-selector-tag,
+.md .hljs-literal,
+.md .hljs-built_in,
+.md .hljs-operator { color: var(--syn-keyword); }
+.md .hljs-string,
+.md .hljs-regexp,
+.md .hljs-addition,
+.md .hljs-symbol { color: var(--syn-string); }
+.md .hljs-number,
+.md .hljs-attr,
+.md .hljs-attribute,
+.md .hljs-variable,
+.md .hljs-template-variable { color: var(--syn-number); }
+.md .hljs-comment,
+.md .hljs-quote { color: var(--syn-comment); font-style: italic; }
+.md .hljs-title,
+.md .hljs-section,
+.md .hljs-selector-id,
+.md .hljs-selector-class { color: var(--syn-title); }
+.md .hljs-type,
+.md .hljs-class .hljs-title,
+.md .hljs-params { color: var(--syn-type); }
+.md .hljs-meta,
+.md .hljs-punctuation { color: var(--syn-meta); }
+.md .hljs-deletion { color: var(--danger); }
+.md .hljs-emphasis { font-style: italic; }
+.md .hljs-strong { font-weight: 700; }

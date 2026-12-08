@@ -111,7 +111,11 @@ describe('Keyboard shortcuts', () => {
   })
 
   it('g then k goes to Tasks; g then n goes to Notes', async () => {
-    mockFetch(Response.json(courses))
+    // Real pages fetch their own resources: only /courses returns courses, the rest are empty lists.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => Promise.resolve(Response.json(url.startsWith('/api/courses') ? courses : []))),
+    )
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('gk')
