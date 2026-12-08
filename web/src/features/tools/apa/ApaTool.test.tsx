@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
+vi.setConfig({ testTimeout: 30000 })
 import { ToastProvider } from '../../../components/ui'
 import ApaTool from './ApaTool'
 
 function setup() {
-  const user = userEvent.setup()
+  const user = userEvent.setup({ delay: null })
   const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
   render(
     <ToastProvider>

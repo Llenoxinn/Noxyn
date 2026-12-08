@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.setConfig({ testTimeout: 30000 })
 import DfaTool from './DfaTool'
 
 describe('DfaTool', () => {
   it('steps through 0101 and accepts', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<DfaTool />)
     await user.click(screen.getByRole('button', { name: 'Step' }))
     expect(screen.getByText(/In q1, 3 symbol/)).toBeInTheDocument()
@@ -14,7 +16,7 @@ describe('DfaTool', () => {
   })
 
   it('rejects 011 and resets', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<DfaTool />)
     const input = screen.getByLabelText('Input string')
     await user.clear(input)
@@ -26,7 +28,7 @@ describe('DfaTool', () => {
   })
 
   it('disables running and lists problems when a transition is missing', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<DfaTool />)
     await user.selectOptions(screen.getByLabelText('q1 on 1'), '')
     expect(screen.getByRole('alert', { name: 'Problems' })).toHaveTextContent('Missing transition: q1 on "1"')

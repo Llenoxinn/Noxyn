@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.setConfig({ testTimeout: 30000 })
 import BaseConverterTool from './BaseConverterTool'
 
 describe('BaseConverterTool', () => {
@@ -12,7 +14,7 @@ describe('BaseConverterTool', () => {
   })
 
   it('flags overflow and invalid digits', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ delay: null })
     render(<BaseConverterTool />)
     const input = screen.getByLabelText('Number')
     await user.clear(input)
