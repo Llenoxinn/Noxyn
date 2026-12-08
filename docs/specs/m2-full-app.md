@@ -115,3 +115,20 @@ Real Google Classroom or Calendar access (M0, deferred by the owner), UVEC, noti
 - [ ] **G — Notes + Markdown + review mode** (`feat/ui-notes`, from D).
 - [ ] **H — Course pages + 4 tools + Classroom placeholder + Apps launcher** (`feat/ui-courses-tools`, from D).
 - [ ] Integration: merge in the order B, C, D, then E–H; run all checks; independent review; owner walkthrough.
+
+## Adopted from research (`docs/research/inspiration.md`)
+
+Numbers refer to the research file's "Patterns to adopt now" table.
+
+- **#1 Natural-language quick-add** (E). One input, e.g. `DFA set fri 5pm #cmsc141 !high`. `chrono-node` parses the date and the hint is read as Manila time. `#code` matches a course code with spaces and case ignored, and `!low|!high` sets priority. Parsed chips show live, and an "More options" toggle opens the full fields. Library: `chrono-node`, the de-facto natural-language date parser.
+- **#2 Command palette** (D owns the component, E wires the commands). `Ctrl+K` / `Cmd+K` jumps to any screen, course, note or tool, or creates a task. `N` still opens quick-add.
+- **#3 Today sections** (E): Overdue, Due today, This evening (due at 18:00 or later Manila time), Next 7 days, Unscheduled (no due date). Each is capped at 5 rows with "Show N more".
+- **#4 Overdue triage** (E): one quiet bar, "N overdue · Reschedule all to [Today|Tomorrow|Pick date]", with per-row Done, Tomorrow and Drop (delete with Undo). No red walls.
+- **#5 Next class card** (E on Today, H on the course page): "CMSC 141 in 42 min · Room" from the schedule, or "No more classes today".
+- **#6 Workload strip** (F): a 7-day (week view) and per-day (month view) load indicator from open tasks due plus class hours, always with a text label and never color alone.
+- **#8 Flashcards** (G): `Q:` / `A:` line pairs in a note become cards, with a "Practice" button on the note and the course page. Session-only (shuffle, Again/Got it, a score at the end); nothing is persisted in M2.
+- **#10 Course hub** (H): the course page as specified, plus the next-class card and tool shortcuts.
+- **#11 Shortcuts** (D): `g t` Today, `g k` Tasks, `g c` Calendar, `g n` Notes, `?` opens a shortcuts sheet. Shortcuts never fire while typing in a field.
+- **#12 Pin as task** (H): each sample Classroom item has "Add as task", which creates a normal manual task through `POST /api/tasks`.
+
+Deferred, needing API changes or being large: #7 timeline with drag-from-inbox, #9 note backlinks, persisted spaced repetition, and the recent-first ordering on Apps.
