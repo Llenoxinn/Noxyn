@@ -1,3 +1,4 @@
+import { format } from 'date-fns'
 import type { ScheduleSlot, TaskItem } from '../api/types'
 import { manilaDateKey } from './dates'
 
@@ -61,6 +62,12 @@ export function monthMatrix(anchor: DayKey): DayKey[][] {
 export function weekRange(key: DayKey): DayKey[] {
   const start = addDays(key, -dayOfWeekOf(key))
   return Array.from({ length: 7 }, (_, i) => addDays(start, i))
+}
+
+/** Format a day key with a date-fns pattern, e.g. formatDayKey('2026-12-08', 'EEEE, d MMMM'). */
+export function formatDayKey(key: DayKey, pattern: string): string {
+  const [y, m, d] = key.split('-').map(Number)
+  return format(new Date(y, m - 1, d), pattern)
 }
 
 /** "HH:mm" -> minutes after midnight. */
@@ -130,4 +137,23 @@ export function workloadForDay(key: DayKey, tasksMap: Map<DayKey, TaskItem[]>, s
   const open = (tasksMap.get(key) ?? []).filter((t) => !t.completedAt).length
   const minutes = slotsForDate(slots, key).reduce((sum, s) => sum + slotMinutes(s), 0)
   return workloadFor(open, minutes)
+}
+
+/** "10:00–11:30 · Lecture · Rm 204" */
+export function slotLabel(slot: Pick<ScheduleSlot, 'startTime' | 'endTime' | 'kind' | 'room'>): string {
+  const kind = slot.kind === 'other' ? '' : ` · ${slot.kind === 'lab' ? 'Lab' : 'Lecture'}`
+  return `${slot.startTime}–${slot.endTime}${kind}${slot.room ? ` · ${slot.room}` : ''}`
+}
+
+/** The next focused day for a key press, or null if the key is not a navigation key. */
+export function nextFocusKey(key: DayKey, pressed: string): DayKey | null {
+  switch (pressed) {
+    case 'ArrowLeft': return addDays(key, -1)
+    case 'ArrowRight': return addDays(key, 1)
+    case 'ArrowUp': return addDays(key, -7)
+    case 'ArrowDown': return addDays(key, 7)
+    case 'PageUp': return addMonths(key, -1)
+    case 'PageDown': return addMonths(key, 1)
+    default: return null
+  }
 }
