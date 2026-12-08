@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<NoxynDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Noxyn") ?? "Data Source=noxyn.db"));
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IClassroomSource, SampleClassroomSource>();
 
 var app = builder.Build();
 
@@ -31,6 +33,7 @@ app.MapCourseEndpoints();
 app.MapTaskEndpoints();
 app.MapScheduleEndpoints();
 app.MapNoteEndpoints();
+app.MapClassroomEndpoints();
 
 app.Run();
 
