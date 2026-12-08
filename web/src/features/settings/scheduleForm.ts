@@ -68,3 +68,5 @@ export function mapApiErrors(fieldErrors: Record<string, string>): SlotFormError
   }
   return out
 }
+
+export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
