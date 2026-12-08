@@ -1,0 +1,46 @@
+import { lazy } from 'react'
+import type { ComponentType, LazyExoticComponent } from 'react'
+
+export interface ToolDef {
+  /** URL slug: /tools/:id */
+  id: string
+  name: string
+  courseCode: string
+  description: string
+  /** Lazy-loaded, so a tool's code (and sql.js / mermaid) only downloads when it is opened. */
+  component: LazyExoticComponent<ComponentType>
+}
+
+export const TOOLS: ToolDef[] = [
+  {
+    id: 'dfa',
+    name: 'DFA simulator',
+    courseCode: 'CMSC 141',
+    description: 'Define a deterministic finite automaton, step through an input string and see its diagram.',
+    component: lazy(() => import('../features/tools/dfa/DfaTool')),
+  },
+  {
+    id: 'base-converter',
+    name: 'Base converter',
+    courseCode: 'CMSC 133',
+    description: "Convert between binary, octal, decimal and hex, with two's complement and the steps shown.",
+    component: lazy(() => import('../features/tools/base-converter/BaseConverterTool')),
+  },
+  {
+    id: 'sql',
+    name: 'SQL playground',
+    courseCode: 'CMSC 127',
+    description: 'Run SQL against a sample student database in your browser.',
+    component: lazy(() => import('../features/tools/sql/SqlTool')),
+  },
+  {
+    id: 'apa',
+    name: 'APA citation helper',
+    courseCode: 'CMSC 106',
+    description: 'Build an APA 7 reference for a journal article, book or website, then copy it.',
+    component: lazy(() => import('../features/tools/apa/ApaTool')),
+  },
+]
+
+export const getTool = (id: string) => TOOLS.find((t) => t.id === id)
+export const toolsForCourse = (code: string) => TOOLS.filter((t) => t.courseCode === code)
