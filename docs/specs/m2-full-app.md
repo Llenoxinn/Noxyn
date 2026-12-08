@@ -107,14 +107,15 @@ Real Google Classroom or Calendar access (M0, deferred by the owner), UVEC, noti
 
 ## Work split
 
-- [ ] **B — API:** M1 API plus everything in the API contract, with tests (`feat/api`).
-- [ ] **C — Web skeleton:** M1 web (`feat/web-skeleton`, in progress).
-- [ ] **D — Design system + shell:** tokens, base components (Button, Input, Select, Checkbox, Sheet/Dialog, Toast, Badge, EmptyState, Card), the router with every route as a stub, the typed API client plus query hooks for the whole contract, and the theme. Branches from C (`feat/ui-shell`).
-- [ ] **E — Today + Tasks + task sheet** (`feat/ui-tasks`, from D).
-- [ ] **F — Calendar + Settings schedule editor** (`feat/ui-calendar`, from D).
-- [ ] **G — Notes + Markdown + review mode** (`feat/ui-notes`, from D).
-- [ ] **H — Course pages + 4 tools + Classroom placeholder + Apps launcher** (`feat/ui-courses-tools`, from D).
-- [ ] Integration: merge in the order B, C, D, then E–H; run all checks; independent review; owner walkthrough.
+- [x] **B — API:** M1 API plus everything in the API contract, with tests (`feat/api`).
+- [x] **C — Web skeleton:** M1 web (`feat/web-skeleton`).
+- [x] **D — Design system + shell:** tokens, base components (Button, Input, Select, Checkbox, Sheet/Dialog, Toast, Badge, EmptyState, Card), the router with every route as a stub, the typed API client plus query hooks for the whole contract, and the theme. Branches from C (`feat/ui-shell`).
+- [x] **E — Today + Tasks + task sheet** (`feat/ui-tasks`, from D).
+- [x] **F — Calendar + Settings schedule editor** (`feat/ui-calendar`, from D).
+- [x] **G — Notes + Markdown + review mode** (`feat/ui-notes`, from D).
+- [x] **H — Course pages + 4 tools + Classroom placeholder + Apps launcher** (`feat/ui-courses-tools`, from D).
+- [x] Integration: merged B, C, D, then E–H; all checks pass; polish pass (code splitting, lint, test stability, browser QA).
+- [ ] Independent review (W5) and owner walkthrough.
 
 ## Adopted from research (`docs/research/inspiration.md`)
 

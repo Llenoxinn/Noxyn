@@ -36,4 +36,30 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 
 ## Status
 
-Planning. See [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the first milestone.
+M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
+
+Screenshots from a real browser pass are in [docs/screenshots/](docs/screenshots/).
+
+## Run it
+
+Prerequisites: .NET 10 SDK and Node 24 on Windows 11.
+
+```
+dotnet tool restore
+npm install --prefix web
+
+dotnet run --project src/Noxyn.Api     # API on http://localhost:5180 (creates noxyn.db)
+npm run dev --prefix web               # UI on http://localhost:5173, proxies /api to the API
+```
+
+Open <http://localhost:5173>. Press `Ctrl+K` for the command palette and `?` for shortcuts.
+
+Checks (all must pass before a commit):
+
+```
+dotnet test
+dotnet format --verify-no-changes
+npm run lint --prefix web
+npm test --prefix web
+npm run build --prefix web
+```
