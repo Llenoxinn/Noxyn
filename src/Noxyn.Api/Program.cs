@@ -17,6 +17,8 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 builder.Services.AddDbContext<NoxynDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Noxyn") ?? "Data Source=noxyn.db"));
 
+builder.Services.AddSingleton(TimeProvider.System);
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -26,6 +28,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapCourseEndpoints();
+app.MapTaskEndpoints();
 
 app.Run();
 
