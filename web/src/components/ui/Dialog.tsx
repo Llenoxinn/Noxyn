@@ -50,8 +50,7 @@ export function Dialog({
       panel
     target?.focus()
     return () => previous?.focus?.()
-    // initialFocusRef is read once on open
-  }, [open])
+  }, [open, initialFocusRef])
 
   if (!open) return null
 

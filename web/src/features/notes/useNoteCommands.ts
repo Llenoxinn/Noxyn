@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { useNotes } from '../../api/hooks'
-import { useRegisterCommands } from '../../shell/commands'
-import type { Command } from '../../shell/commands'
+import { useRegisterCommands } from '../../shell/commandsRegistry'
+import type { Command } from '../../shell/commandsRegistry'
 
 /** Registers "New note" and "Open note: <title>" for the command palette while the caller is mounted. */
 export function useNoteCommands() {

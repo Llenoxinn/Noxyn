@@ -1,4 +1,4 @@
-# UI guide (for contributors)
+﻿# UI guide (for contributors)
 
 Apple-like minimal: system fonts, soft surfaces, one accent, light and dark. No UI kit.
 
@@ -61,7 +61,7 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 - Routes live in `App.tsx`; `Shell` renders the sidebar (>= 768px), bottom tab bar (< 768px, with a "More" sheet) and an `<Outlet />`.
 - `useShell()` gives `openTaskSheet()`, `openCommandPalette()`, `openShortcuts()` to any page.
 - Shortcuts are handled only in `shell/useHotkeys.ts` (list shown in the `?` sheet is `SHORTCUTS` in the same file; update both). Ctrl/Cmd+K opens the palette everywhere; plain keys (`N`, `?`, `g` then `t/k/c/n` within 1s) never fire in input/textarea/select/contenteditable or while a dialog is open.
-- Register commands from any page or component: `useRegisterCommands(commands)` from `shell/commands.tsx`, with `{ id, label, group, keywords?, run }`. They are removed on unmount. The shell seeds every route, every course, "New task" and "Keyboard shortcuts".
+- Register commands from any page or component: `useRegisterCommands(commands)` from `shell/commandsRegistry.ts` (the provider is `shell/commands.tsx`), with `{ id, label, group, keywords?, run }`. They are removed on unmount. The shell seeds every route, every course, "New task" and "Keyboard shortcuts".
 
 ## Page ownership
 

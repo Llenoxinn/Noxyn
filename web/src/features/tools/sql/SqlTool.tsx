@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Button, Card, Spinner, Textarea } from '../../../components/ui'
 import '../tools.css'
@@ -13,23 +13,36 @@ export default function SqlTool() {
   const [query, setQuery] = useState(DEFAULT_QUERY)
   const [outcome, setOutcome] = useState<RunOutcome | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      dbRef.current?.close()
-      dbRef.current = await openSampleDatabase()
-      setReady(true)
-    } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'Could not load the SQL engine.')
-    }
-  }, [])
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    void load()
+    let cancelled = false
+    void (async () => {
+      try {
+        const db = await openSampleDatabase()
+        if (cancelled) {
+          db.close()
+          return
+        }
+        dbRef.current?.close()
+        dbRef.current = db
+        setReady(true)
+      } catch (e) {
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Could not load the SQL engine.')
+      }
+    })()
     return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
+
+  useEffect(
+    () => () => {
       dbRef.current?.close()
       dbRef.current = null
-    }
-  }, [load])
+    },
+    [],
+  )
 
   const run = () => {
     if (dbRef.current) setOutcome(runSql(dbRef.current, query))
@@ -62,7 +75,7 @@ export default function SqlTool() {
         />
         <div className="tool__row">
           <Button onClick={run} disabled={!ready}>Run</Button>
-          <Button variant="secondary" onClick={() => { setOutcome(null); setReady(false); setLoadError(null); void load() }}>Reset database</Button>
+          <Button variant="secondary" onClick={() => { setOutcome(null); setReady(false); setLoadError(null); setReloadKey((k) => k + 1) }}>Reset database</Button>
           {!ready && !loadError && <Spinner size={16} label="Loading SQL engine" />}
         </div>
         {loadError && <p role="alert" className="sql-error">{loadError}</p>}

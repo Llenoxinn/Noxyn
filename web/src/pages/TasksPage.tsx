@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CheckSquare, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCourses, useDeleteTask, useTasks } from '../api/hooks'
 import type { TaskItem, TaskType } from '../api/types'
@@ -27,7 +27,11 @@ export function TasksPage() {
   const remove = useDeleteTask()
   const actions = useTaskActions()
   const { toast } = useToast()
-  const now = useMemo(() => new Date(), [tasks.data])
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
 
   const filtered = useMemo(() => (tasks.data ?? []).filter((t) => !type || t.type === type), [tasks.data, type])
   const openGroups = useMemo(

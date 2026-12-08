@@ -8,7 +8,7 @@ import { ScheduleEditor } from '../features/settings/ScheduleEditor'
 import '../features/settings/settings.css'
 import { useTheme } from '../lib/theme'
 import type { ThemePreference } from '../lib/theme'
-import { useRegisterCommands } from '../shell/commands'
+import { useRegisterCommands } from '../shell/commandsRegistry'
 import pkg from '../../package.json'
 
 export function SettingsPage() {

@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from 'react'
+import { courseColor } from './courseColor'
 
 export function Badge({
   tone = 'neutral',
@@ -101,12 +102,6 @@ export function SegmentedControl<T extends string>({
       })}
     </div>
   )
-}
-
-/** Maps a course code ("CMSC 141") to its colour token. Unknown/no course gets a neutral grey. */
-export function courseColor(code: string | null | undefined): string {
-  if (!code) return 'var(--course-none)'
-  return `var(--course-${code.toLowerCase().replace(/\s+/g, '')}, var(--course-none))`
 }
 
 /** Small coloured dot identifying a course. Decorative; pair it with the code as text. */

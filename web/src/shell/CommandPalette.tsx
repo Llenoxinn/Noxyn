@@ -1,17 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Dialog } from '../components/ui'
-import { useCommandList } from './commands'
-import type { Command } from './commands'
-
-export function filterCommands(commands: Command[], query: string): Command[] {
-  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (tokens.length === 0) return commands
-  return commands.filter((command) => {
-    const haystack = [command.label, command.group, ...(command.keywords ?? [])].join(' ').toLowerCase()
-    return tokens.every((token) => haystack.includes(token))
-  })
-}
+import { useCommandList } from './commandsRegistry'
+import type { Command } from './commandsRegistry'
+import { filterCommands } from './filterCommands'
 
 /** Ctrl/Cmd+K palette: filter input (combobox) + list (listbox). Arrows move, Enter runs, Esc closes. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {

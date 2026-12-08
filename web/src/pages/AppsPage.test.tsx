@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { CommandsProvider, useCommandList } from '../shell/commands'
+import { CommandsProvider } from '../shell/commands'
+import { useCommandList } from '../shell/commandsRegistry'
 import { APPS } from '../data/apps'
 import { useLauncherCommands } from '../data/launcherCommands'
 import { AppsPage } from './AppsPage'
@@ -13,10 +14,12 @@ vi.setConfig({ testTimeout: 30000 })
 function CommandProbe() {
   useLauncherCommands()
   const getCommands = useCommandList()
-  const [labels, setLabels] = useState('')
+  const ref = useRef<HTMLOutputElement>(null)
   // Sibling effects run in order, so AppsPage has registered by the time this reads.
-  useEffect(() => setLabels(getCommands().map((c) => c.label).join('|')), [getCommands])
-  return <output aria-label="commands">{labels}</output>
+  useEffect(() => {
+    if (ref.current) ref.current.textContent = getCommands().map((c) => c.label).join('|')
+  }, [getCommands])
+  return <output ref={ref} aria-label="commands" />
 }
 
 const tree = (

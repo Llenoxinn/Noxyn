@@ -11,7 +11,7 @@ import '../features/calendar/calendar.css'
 import { addDays, addMonths, formatDayKey, tasksByDay, weekRange } from '../lib/calendar'
 import type { DayKey } from '../lib/calendar'
 import { todayKey } from '../lib/dates'
-import { useRegisterCommands } from '../shell/commands'
+import { useRegisterCommands } from '../shell/commandsRegistry'
 
 type View = 'month' | 'week'
 

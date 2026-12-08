@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
-import { useRegisterCommands } from '../shell/commands'
-import type { Command } from '../shell/commands'
+import { useRegisterCommands } from '../shell/commandsRegistry'
+import type { Command } from '../shell/commandsRegistry'
 import { APPS } from './apps'
 import { TOOLS } from './tools'
 
