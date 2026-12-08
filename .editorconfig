@@ -17,3 +17,9 @@ dotnet_sort_system_directives_first = true
 csharp_new_line_before_open_brace = all
 csharp_style_var_for_built_in_types = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
+
+[**/Migrations/*.cs]
+generated_code = true
+charset = unset
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.IDE0005.severity = none
