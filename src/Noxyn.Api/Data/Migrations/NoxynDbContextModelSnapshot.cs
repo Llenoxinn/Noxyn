@@ -136,6 +136,37 @@ namespace Noxyn.Api.Data.Migrations
                     b.ToTable("Notes");
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.ReviewCard", b =>
+                {
+                    b.Property<string>("CardKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Box")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CardKey");
+
+                    b.HasIndex("DueAt");
+
+                    b.HasIndex("NoteId");
+
+                    b.ToTable("ReviewCards");
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.ScheduleSlot", b =>
                 {
                     b.Property<int>("Id")
@@ -222,6 +253,15 @@ namespace Noxyn.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("CourseCode")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.ReviewCard", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Note", null)
+                        .WithMany()
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
