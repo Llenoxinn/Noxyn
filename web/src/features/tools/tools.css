@@ -1,0 +1,51 @@
+/* Shared layout for the course tools. Tokens only. */
+.tool { display: grid; gap: var(--space-5); min-width: 0; }
+.tool__section { display: grid; gap: var(--space-4); min-width: 0; }
+.tool__section > h2 { font-size: var(--text-lg); }
+.tool__row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; min-width: 0; }
+.tool__row > * { min-width: 0; }
+.tool__row--top { align-items: flex-start; }
+.tool__grow { flex: 1 1 14rem; }
+.tool__scroll { overflow-x: auto; max-width: 100%; }
+.tool__problems { margin: 0; padding-left: var(--space-5); color: var(--danger); font-size: var(--text-sm); }
+.tool__mono { font-family: var(--font-mono); }
+.tool__muted { color: var(--text-muted); font-size: var(--text-sm); }
+.tool__fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.tool__fieldset legend { font-size: var(--text-sm); font-weight: 550; color: var(--text-muted); margin-bottom: var(--space-2); }
+
+.tool-table { border-collapse: collapse; font-size: var(--text-sm); }
+.tool-table th, .tool-table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.tool-table th { color: var(--text-muted); font-weight: 600; }
+.tool-table td.tool-table__cell { font-family: var(--font-mono); }
+.tool-table tr[data-current='true'] th { color: var(--accent); }
+
+/* DFA */
+.dfa-tape { font-family: var(--font-mono); font-size: var(--text-xl); letter-spacing: 0.08em; min-height: 2rem; overflow-wrap: anywhere; }
+.dfa-tape__done { color: var(--text-faint); }
+.dfa-tape__next { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.dfa-states { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.dfa-state { padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); border: 1px solid var(--border); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--text-muted); transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+.dfa-state[data-accept='true'] { border-width: 2px; border-style: double; }
+.dfa-state[data-current='true'] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+.dfa-diagram { overflow-x: auto; max-width: 100%; }
+.dfa-diagram svg { max-width: 100%; height: auto; }
+.dfa-result { font-weight: 600; }
+
+/* Converter */
+.conv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-3); }
+.conv-out { display: grid; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-2); min-width: 0; }
+.conv-out dt { font-size: var(--text-xs); color: var(--text-muted); }
+.conv-out dd { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.conv-steps { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+
+/* SQL */
+.sql-editor { font-family: var(--font-mono); font-size: var(--text-sm); }
+.sql-error { color: var(--danger); font-family: var(--font-mono); font-size: var(--text-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* APA */
+.apa-preview { padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); padding-left: calc(var(--space-6) + var(--space-4)); text-indent: calc(-1 * var(--space-6)); overflow-wrap: anywhere; line-height: 1.6; }
+.apa-authors { display: grid; gap: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dfa-state { transition: none; }
+}

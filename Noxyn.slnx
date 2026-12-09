@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Noxyn.Api/Noxyn.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Noxyn.Api.Tests/Noxyn.Api.Tests.csproj" />
+  </Folder>
+</Solution>

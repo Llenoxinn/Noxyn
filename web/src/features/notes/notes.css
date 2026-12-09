@@ -1,0 +1,140 @@
+/* Notes: reading typography (.md), spoilers, mermaid, practice dialog, list and editor. Tokens only. */
+
+/* ---------- reading typography ---------- */
+.md {
+  max-width: 70ch;
+  min-width: 0;
+  font-size: var(--text-lg);
+  line-height: 1.7;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+.md p { white-space: pre-line; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol, .md blockquote, .md pre, .md .md-table-wrap, .md .katex-display, .md .md-mermaid { margin: 0 0 1.1em; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 1.9em 0 0.5em; line-height: 1.25; }
+.md h1 { font-size: var(--text-3xl); line-height: 1.12; letter-spacing: -0.02em; }
+.md h2 { font-size: var(--text-2xl); letter-spacing: -0.018em; padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+.md h3 { font-size: var(--text-xl); }
+.md h4 { font-size: var(--text-lg); }
+.md h5, .md h6 { font-size: var(--text-base); color: var(--text-muted); }
+.md ul, .md ol { padding-left: 1.5em; }
+.md li { margin: 0.25em 0; }
+.md li > ul, .md li > ol { margin: 0.25em 0 0; }
+.md li::marker { color: var(--text-faint); }
+.md input[type='checkbox'] { margin-right: var(--space-2); }
+.md a { text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.md a:hover { text-decoration-color: currentColor; }
+.md strong { font-weight: 650; }
+.md hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+.md blockquote { padding: 0 0 0 var(--space-4); border-left: 3px solid var(--border-strong); color: var(--text-muted); }
+.md blockquote > :last-child { margin-bottom: 0; }
+.md img { border-radius: var(--radius-md); }
+
+.md :not(pre) > code {
+  padding: 0.12em 0.4em;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.88em;
+}
+.md pre {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  overflow-x: auto;
+  line-height: 1.55;
+  font-size: var(--text-base);
+  tab-size: 2;
+}
+.md pre code { padding: 0; background: none; font-size: 0.88em; }
+
+.md .md-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.md table { width: 100%; border-collapse: collapse; font-size: var(--text-base); line-height: 1.45; }
+.md th, .md td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--border); }
+.md th { font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+.md tr:last-child td { border-bottom: 0; }
+
+.md .katex { font-size: 1.08em; }
+.md .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--space-1) 0; }
+
+/* ---------- spoilers (review mode) ---------- */
+.md-spoiler {
+  display: inline;
+  padding: 0 0.25em;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.md-spoiler__text { transition: filter var(--duration-base) var(--ease-out); filter: blur(0.45em); user-select: none; }
+.md-spoiler[aria-expanded='true'] { background: none; cursor: default; padding: 0; }
+.md-spoiler[aria-expanded='true'] .md-spoiler__text { filter: none; user-select: text; }
+
+/* ---------- mermaid ---------- */
+.md-mermaid { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow-x: auto; text-align: center; }
+.md-mermaid svg { max-width: 100%; height: auto; }
+.md-mermaid--loading { color: var(--text-faint); font-size: var(--text-sm); }
+.md-mermaid--error { text-align: left; border-color: var(--danger); background: var(--danger-soft); color: var(--danger); font-size: var(--text-sm); }
+.md-mermaid--error pre { margin: var(--space-2) 0 0; padding: 0; border: 0; background: none; color: inherit; white-space: pre-wrap; font-size: var(--text-xs); }
+
+/* ---------- practice ---------- */
+.practice { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.practice__progress { height: 4px; border-radius: var(--radius-full); background: var(--surface-2); overflow: hidden; }
+.practice__progress span { display: block; height: 100%; background: var(--accent); transition: width var(--duration-base) var(--ease-out); }
+.practice__count { font-size: var(--text-sm); color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.practice__q { font-size: var(--text-xl); line-height: 1.35; font-weight: 600; white-space: pre-wrap; }
+.practice__a { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-2); white-space: pre-wrap; line-height: 1.6; }
+.practice__actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
+.practice__score { font-size: var(--text-3xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.practice__sub { color: var(--text-muted); }
+
+/* ---------- notes list ---------- */
+.notes-tools { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-5); }
+.notes-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.notes-chip {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 2rem; padding: 0 var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-full);
+  background: var(--surface); color: var(--text); font-size: var(--text-sm); cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+.notes-chip:hover { background: var(--surface-hover); }
+.notes-chip[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); }
+.notes-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); list-style: none; margin: 0; padding: 0; }
+.note-card {
+  display: flex; flex-direction: column; gap: var(--space-2); height: 100%;
+  padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); text-decoration: none; min-width: 0;
+  transition: box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+}
+.note-card:hover { text-decoration: none; border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.note-card__course { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+.note-card__title { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.note-card__excerpt { color: var(--text-muted); font-size: var(--text-sm); line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.note-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: auto; padding-top: var(--space-1); font-size: var(--text-xs); color: var(--text-faint); }
+.note-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* ---------- editor ---------- */
+.note-meta { display: grid; gap: var(--space-3); grid-template-columns: 1fr; margin-bottom: var(--space-4); }
+@media (min-width: 768px) { .note-meta { grid-template-columns: 2fr 1fr 1.4fr; } }
+.note-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.note-bar__spacer { flex: 1; }
+.note-status { font-size: var(--text-sm); color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.note-status--dirty { color: var(--warning); }
+.note-status--error { color: var(--danger); }
+.note-panes { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.note-panes--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.note-textarea {
+  width: 100%; min-height: 60vh; resize: vertical; padding: var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface);
+  font-family: var(--font-mono); font-size: var(--text-base); line-height: 1.6; tab-size: 2;
+}
+.note-preview { padding: var(--space-4) 0; min-width: 0; }
+.note-panes--split .note-preview { padding: 0 var(--space-2); max-height: 70vh; overflow-y: auto; }
+.note-panes--split .md { font-size: var(--text-base); }
+.note-hint { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-faint); }

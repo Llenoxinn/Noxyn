@@ -1,0 +1,113 @@
+// Types for the local API contract (docs/specs/m2-full-app.md).
+// Dates are ISO 8601 UTC strings; show them in Asia/Manila via lib/dates.ts.
+
+export interface Course {
+  code: string
+  title: string
+  type: 'GE' | 'Major' | 'PE'
+  units: number
+  credited: boolean
+}
+
+export type TaskType = 'assignment' | 'exam' | 'quiz' | 'reading' | 'project' | 'other'
+export type Priority = 'low' | 'normal' | 'high'
+
+export interface TaskItem {
+  id: number
+  title: string
+  details: string | null
+  courseCode: string | null
+  type: TaskType
+  priority: Priority
+  dueAt: string | null
+  completedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** title 1-200 chars */
+export interface TaskInput {
+  title: string
+  details?: string | null
+  courseCode?: string | null
+  type: TaskType
+  priority: Priority
+  dueAt?: string | null
+}
+
+export interface ScheduleSlot {
+  id: number
+  courseCode: string
+  dayOfWeek: 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
+  startTime: string // "HH:mm"
+  endTime: string // "HH:mm", after startTime
+  room: string | null
+  kind: 'lecture' | 'lab' | 'other'
+}
+export type ScheduleSlotInput = Omit<ScheduleSlot, 'id'>
+
+export interface NoteSummary {
+  id: number
+  courseCode: string
+  title: string
+  tags: string[]
+  updatedAt: string
+  excerpt: string // at most 160 chars of plain text
+}
+
+/** body is Markdown */
+export interface Note extends Omit<NoteSummary, 'excerpt'> {
+  body: string
+  createdAt: string
+}
+
+/** title 1-200 chars */
+export interface NoteInput {
+  courseCode: string
+  title: string
+  body: string
+  tags: string[]
+}
+
+export interface ClassroomStatus {
+  connected: boolean
+  mode: 'sample'
+}
+
+export interface ClassroomItem {
+  id: string
+  courseCode: string
+  title: string
+  dueAt: string | null
+  state: 'assigned' | 'turned_in' | 'graded'
+  sample: true
+}
+
+export interface ClassroomAnnouncement {
+  id: string
+  courseCode: string
+  text: string
+  postedAt: string
+  sample: true
+}
+
+export interface TaskFilters {
+  courseCode?: string
+  status?: 'open' | 'done' | 'all'
+  from?: string
+  to?: string
+}
+
+export interface NoteFilters {
+  courseCode?: string
+  q?: string
+}
+
+/** ASP.NET Core ValidationProblemDetails (400 responses). */
+export interface ValidationProblemDetails {
+  type?: string
+  title?: string
+  status?: number
+  detail?: string
+  errors?: Record<string, string[]>
+}

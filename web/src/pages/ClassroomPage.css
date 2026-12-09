@@ -1,0 +1,12 @@
+.classroom-card { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); }
+.classroom-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.classroom-card p { margin: 0; }
+.classroom-muted { color: var(--text-muted); font-size: var(--text-sm); }
+.classroom-section { display: grid; gap: var(--space-4); margin-bottom: var(--space-6); }
+.classroom-group { display: grid; gap: var(--space-2); }
+.classroom-course { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-base); }
+.classroom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.classroom-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.classroom-row__main { display: grid; gap: var(--space-1); flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.classroom-row__title { font-weight: 550; }
+.classroom-row__badges { display: flex; gap: var(--space-1); flex-wrap: wrap; }
