@@ -4,11 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MarkdownView } from './MarkdownView'
 
 const render_ = vi.fn()
-const initialize = vi.fn()
-vi.mock('./loadMermaid', () => ({
-  loadMermaid: vi.fn(() => Promise.resolve({ initialize, render: render_ })),
-}))
-import { loadMermaid } from './loadMermaid'
+vi.mock('../../lib/mermaid', () => ({ renderMermaid: (...args: unknown[]) => render_(...args) }))
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -42,11 +38,10 @@ describe('MarkdownView', () => {
 
   it('lazy-loads mermaid only for mermaid blocks and shows the svg', async () => {
     render(<MarkdownView source="no diagram here" />)
-    expect(loadMermaid).not.toHaveBeenCalled()
+    expect(render_).not.toHaveBeenCalled()
 
     render(<MarkdownView source={'```mermaid\ngraph TD; A-->B\n```'} />)
     await waitFor(() => expect(screen.getByRole('img', { name: 'Diagram' })).toBeInTheDocument())
-    expect(loadMermaid).toHaveBeenCalledTimes(1)
     expect(render_).toHaveBeenCalledWith(expect.any(String), 'graph TD; A-->B')
   })
 

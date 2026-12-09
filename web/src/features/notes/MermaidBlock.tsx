@@ -1,13 +1,7 @@
 import { useEffect, useId, useState } from 'react'
-import { loadMermaid } from './loadMermaid'
+import { renderMermaid } from '../../lib/mermaid'
 
 type State = { status: 'loading' } | { status: 'ready'; svg: string } | { status: 'error'; message: string }
-
-function isDark() {
-  const explicit = document.documentElement.dataset.theme
-  if (explicit) return explicit === 'dark'
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-}
 
 /** Renders one Mermaid diagram. The library is imported only when a block exists; failures show inline. */
 export function MermaidBlock({ code }: { code: string }) {
@@ -18,15 +12,8 @@ export function MermaidBlock({ code }: { code: string }) {
   useEffect(() => {
     let cancelled = false
     const setState = (next: State) => setResult({ code, state: next })
-    loadMermaid()
-      .then(async (mermaid) => {
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          theme: isDark() ? 'dark' : 'default',
-          fontFamily: 'inherit',
-        })
-        const { svg } = await mermaid.render(id, code)
+    renderMermaid(id, code)
+      .then(({ svg }) => {
         if (!cancelled) setState({ status: 'ready', svg })
       })
       .catch((error: unknown) => {
