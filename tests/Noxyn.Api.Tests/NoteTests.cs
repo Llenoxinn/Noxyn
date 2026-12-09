@@ -153,4 +153,12 @@ public class NoteTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         Assert.Equal(expected, NoteEndpoints.MakeExcerpt(body));
     }
+
+    [Fact]
+    public void MakeExcerpt_never_splits_a_surrogate_pair()
+    {
+        var excerpt = NoteEndpoints.MakeExcerpt(new string('x', 159) + "😀 tail");
+        Assert.Equal(new string('x', 159), excerpt);
+        Assert.All(excerpt, c => Assert.False(char.IsSurrogate(c)));
+    }
 }

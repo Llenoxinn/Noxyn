@@ -64,7 +64,14 @@ public static partial class NoteEndpoints
         text = Link().Replace(text, "$1");
         text = MarkdownSymbols().Replace(text, "");
         text = Whitespace().Replace(text, " ").Trim();
-        return text.Length <= ExcerptLength ? text : text[..ExcerptLength].TrimEnd();
+        if (text.Length <= ExcerptLength)
+        {
+            return text;
+        }
+
+        // Cutting between the halves of a surrogate pair would leave a broken character.
+        var cut = char.IsHighSurrogate(text[ExcerptLength - 1]) ? ExcerptLength - 1 : ExcerptLength;
+        return text[..cut].TrimEnd();
     }
 
     public static void MapNoteEndpoints(this IEndpointRouteBuilder app)
