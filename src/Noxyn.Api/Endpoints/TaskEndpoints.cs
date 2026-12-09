@@ -141,6 +141,11 @@ public static class TaskEndpoints
             v.Add("priority", "Priority is required.");
         }
 
+        if (input.DueAt is { Kind: DateTimeKind.Unspecified })
+        {
+            v.Add("dueAt", "Due date must include a UTC offset, e.g. 2026-03-10T23:59:00+08:00.");
+        }
+
         return v;
     }
 

@@ -191,4 +191,23 @@ public class TaskTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty(missing, out _));
     }
+
+    [Theory]
+    [InlineData("2026-03-10T23:59:00")]
+    [InlineData("2026-03-10")]
+    public async Task Post_dueAt_without_an_offset_is_400_keyed_by_dueAt(string dueAt)
+    {
+        var response = await _client.PostAsJsonAsync("/api/tasks", Input("no offset", dueAt: dueAt));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty("dueAt", out _));
+    }
+
+    [Fact]
+    public async Task Put_dueAt_without_an_offset_is_400()
+    {
+        var created = await _client.PostJsonAsync("/api/tasks", Input("has offset", dueAt: "2026-03-10T10:00:00Z"));
+        var response = await _client.PutAsJsonAsync($"/api/tasks/{created.GetProperty("id").GetInt32()}", Input("has offset", dueAt: "2026-03-11T10:00:00"));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty("dueAt", out _));
+    }
 }
