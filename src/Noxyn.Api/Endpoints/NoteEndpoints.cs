@@ -13,6 +13,38 @@ public static partial class NoteEndpoints
 {
     private const int ExcerptLength = 160;
 
+    [GeneratedRegex(@"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex FencedCode();
+
+    [GeneratedRegex(@"\$\$.*?\$\$", RegexOptions.Singleline)]
+    private static partial Regex DisplayMath();
+
+    [GeneratedRegex(@"\$(?=\S)([^$\n]*?\S)\$")]
+    private static partial Regex InlineMath();
+
+    [GeneratedRegex(@"\\([A-Za-z]+)")]
+    private static partial Regex TexCommand();
+
+    [GeneratedRegex(@"\|\|(.+?)\|\|")]
+    private static partial Regex Spoiler();
+
+    private static readonly Dictionary<string, string> TexSymbols = new()
+    {
+        ["alpha"] = "α",
+        ["beta"] = "β",
+        ["gamma"] = "γ",
+        ["delta"] = "δ",
+        ["epsilon"] = "ε",
+        ["theta"] = "θ",
+        ["lambda"] = "λ",
+        ["mu"] = "μ",
+        ["pi"] = "π",
+        ["sigma"] = "σ",
+        ["phi"] = "φ",
+        ["varphi"] = "φ",
+        ["omega"] = "ω",
+    };
+
     [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
     private static partial Regex Link();
 
@@ -22,10 +54,14 @@ public static partial class NoteEndpoints
     [GeneratedRegex(@"\s+")]
     private static partial Regex Whitespace();
 
-    /// <summary>First 160 characters of the body as plain text (simple Markdown symbol stripping).</summary>
+    /// <summary>First 160 characters of the body as readable plain text: code, math blocks and Mermaid are dropped, inline math keeps its content, spoilers keep their text.</summary>
     public static string MakeExcerpt(string body)
     {
-        var text = Link().Replace(body, "$1");
+        var text = FencedCode().Replace(body.Replace("\r\n", "\n"), " ");
+        text = DisplayMath().Replace(text, " ");
+        text = InlineMath().Replace(text, m => TexCommand().Replace(m.Groups[1].Value, c => TexSymbols.GetValueOrDefault(c.Groups[1].Value, "")));
+        text = Spoiler().Replace(text, "$1");
+        text = Link().Replace(text, "$1");
         text = MarkdownSymbols().Replace(text, "");
         text = Whitespace().Replace(text, " ").Trim();
         return text.Length <= ExcerptLength ? text : text[..ExcerptLength].TrimEnd();
