@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, NotebookText } from 'lucide-react'
-import { useCourses, useNote } from '../api/hooks'
+import { useCourses, useNote, useNotes } from '../api/hooks'
 import { ApiError } from '../api/client'
 import { PageHeader } from '../components/PageHeader'
 import { Button, EmptyState, Skeleton } from '../components/ui'
@@ -11,6 +11,7 @@ export function NotePage() {
   const noteId = id !== undefined && /^\d+$/.test(id) ? Number(id) : undefined
   const note = useNote(noteId)
   const courses = useCourses()
+  const allNotes = useNotes()
 
   const back = (
     <Link to="/notes">
@@ -50,7 +51,7 @@ export function NotePage() {
   return (
     <>
       <PageHeader title="Note" actions={back} />
-      <NoteEditor key={note.data.id} note={note.data} courses={courses.data ?? []} />
+      <NoteEditor key={note.data.id} note={note.data} courses={courses.data ?? []} notes={allNotes.data ?? []} />
     </>
   )
 }
