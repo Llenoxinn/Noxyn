@@ -61,6 +61,7 @@ describe('TaskSheet', () => {
       dueAt: '2026-03-13T09:00:00Z', completedAt: null, createdAt: '', updatedAt: '',
     })
     expect(screen.getByLabelText('Title')).toHaveValue('Essay')
+    expect(screen.getByLabelText('Title')).toHaveAttribute('maxlength', '200') // same limit as the API
     expect(screen.getByLabelText('Due (Manila time)')).toHaveValue('2026-03-13T17:00')
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(posts).toHaveLength(1))
