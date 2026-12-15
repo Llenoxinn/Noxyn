@@ -41,7 +41,7 @@ Both F# projects in `Noxyn.slnx`, the project reference, and one endpoint with a
 ### F1: Regex lab (CMSC 141, `/tools/regex-lab`)
 
 - Syntax: single-character symbols, `|`, `*`, postfix `+`, `?`, parentheses, `ε` and `∅`. Syntax errors give the position.
-- Pipeline: parse, Thompson NFA, subset construction, minimal DFA. Each stage shows a diagram and a transition table.
+- Pipeline: parse, Thompson NFA, subset construction, minimal DFA. Every DFA is complete: a missing transition goes to an explicit dead state. Each stage shows a diagram and a transition table.
 - `POST /api/theory/regex/compile`. Limits: 200 characters and 512 DFA states.
 
 ### F2: Equivalence checker (in the regex lab)
