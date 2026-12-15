@@ -39,6 +39,7 @@ public class ReviewLogicTests
         Assert.Equal(key, CardParser.CardKey(1, "  what is a dfa? "));
         Assert.NotEqual(key, CardParser.CardKey(2, "What is a DFA?"));
         Assert.NotEqual(key, CardParser.CardKey(1, "What is an NFA?"));
+        Assert.NotEqual(CardParser.CardKey(1, "2x"), CardParser.CardKey(12, "x"));
         Assert.Matches("^[0-9a-f]{40}$", key);
     }
 

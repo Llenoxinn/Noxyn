@@ -78,10 +78,10 @@ public static partial class CardParser
         return cards.Where(c => c.Question.Length > 0 && c.Answer.Length > 0).ToList();
     }
 
-    /// <summary>sha1(noteId + normalized question) as lowercase hex. Normalized = trimmed, whitespace collapsed, lower case.</summary>
+    /// <summary>sha1(noteId + ":" + normalized question) as lowercase hex. Normalized = trimmed, whitespace collapsed, lower case.</summary>
     public static string CardKey(int noteId, string question)
     {
         var normalized = Whitespace().Replace(question.Trim(), " ").ToLowerInvariant();
-        return Convert.ToHexStringLower(SHA1.HashData(Encoding.UTF8.GetBytes($"{noteId}{normalized}")));
+        return Convert.ToHexStringLower(SHA1.HashData(Encoding.UTF8.GetBytes($"{noteId}:{normalized}")));
     }
 }
