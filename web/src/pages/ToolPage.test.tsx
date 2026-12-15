@@ -36,8 +36,8 @@ describe('ToolPage', () => {
     expect(await screen.findByText('There is no tool with that name')).toBeInTheDocument()
   })
 
-  it('registers one tool per course with unique ids', () => {
+  it('registers tools with unique ids, each for a course', () => {
     expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length)
-    expect(TOOLS.map((t) => t.courseCode).sort()).toEqual(['CMSC 106', 'CMSC 127', 'CMSC 133', 'CMSC 141'])
+    expect([...new Set(TOOLS.map((t) => t.courseCode))].sort()).toEqual(['CMSC 106', 'CMSC 127', 'CMSC 133', 'CMSC 141'])
   })
 })

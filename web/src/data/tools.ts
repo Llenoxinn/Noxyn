@@ -20,6 +20,13 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('../features/tools/dfa/DfaTool')),
   },
   {
+    id: 'regex-lab',
+    name: 'Regex lab',
+    courseCode: 'CMSC 141',
+    description: 'Turn a regular expression into an NFA, a DFA and the minimal DFA, one step at a time.',
+    component: lazy(() => import('../features/tools/regex-lab/RegexLabTool')),
+  },
+  {
     id: 'base-converter',
     name: 'Base converter',
     courseCode: 'CMSC 133',

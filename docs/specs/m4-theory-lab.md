@@ -99,8 +99,8 @@ Pushdown automata, nondeterministic or multi-tape machines, saved practice progr
 
 ## Work split
 
-- [ ] F0 Walking skeleton
-- [ ] F1 Regex lab
+- [x] F0 Walking skeleton
+- [x] F1 Regex lab
 - [ ] F2 Equivalence checker
 - [ ] F3 Grammar lab
 - [ ] F4 Turing machine simulator

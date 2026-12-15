@@ -1,0 +1,7 @@
+/* Shared by the theory tools. Tokens only. */
+.theory-diagram { margin: 0; min-width: 0; overflow-x: auto; }
+.theory-diagram .md-mermaid { text-align: center; }
+/* Wide machines scroll sideways instead of shrinking until the labels are unreadable. */
+.theory-diagram .md-mermaid svg { min-width: calc(var(--states) * 5.5rem); height: auto; }
+.theory-rounds { margin: 0; padding-left: var(--space-5); font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.theory-break { overflow-wrap: anywhere; }
