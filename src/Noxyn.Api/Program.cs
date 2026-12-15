@@ -5,6 +5,7 @@ using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
+using Noxyn.Api.Review;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +27,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<NoxynDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
+    db.Database.Migrate();
+    await CardSync.SyncAllAsync(db, app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime);
 }
 
 app.MapCourseEndpoints();
