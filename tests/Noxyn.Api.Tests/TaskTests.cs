@@ -210,4 +210,16 @@ public class TaskTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty("dueAt", out _));
     }
+
+    [Theory]
+    [InlineData("""{ "title": "x", "type": "homework", "priority": "low" }""", "type")]
+    [InlineData("""{ "title": "x", "type": "other", "priority": "urgent" }""", "priority")]
+    [InlineData("""{ "title": 5, "type": "other", "priority": "low" }""", "title")]
+    [InlineData("not json", "body")]
+    public async Task Unreadable_json_is_a_validation_problem_keyed_by_field(string json, string field)
+    {
+        var response = await _client.PostAsync("/api/tasks", new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.JsonAsync()).GetProperty("errors").TryGetProperty(field, out _));
+    }
 }
