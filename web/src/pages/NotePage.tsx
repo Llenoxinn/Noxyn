@@ -4,6 +4,7 @@ import { useCourses, useNote, useNotes } from '../api/hooks'
 import { ApiError } from '../api/client'
 import { PageHeader } from '../components/PageHeader'
 import { Button, EmptyState, Skeleton } from '../components/ui'
+import { BacklinksPanel } from '../features/notes/BacklinksPanel'
 import { NoteEditor } from '../features/notes/NoteEditor'
 
 export function NotePage() {
@@ -52,6 +53,7 @@ export function NotePage() {
     <>
       <PageHeader title="Note" actions={back} />
       <NoteEditor key={note.data.id} note={note.data} courses={courses.data ?? []} notes={allNotes.data ?? []} />
+      <BacklinksPanel key={`links-${note.data.id}`} noteId={note.data.id} />
     </>
   )
 }

@@ -124,6 +124,15 @@ export function useNote(id: number | undefined) {
   })
 }
 
+/** Notes whose body contains `[[<this note's title>]]`. Refreshed by any note mutation. */
+export function useBacklinks(id: number | undefined) {
+  return useQuery({
+    queryKey: [...keys.notes, 'backlinks', id],
+    queryFn: () => api<NoteSummary[]>(`/notes/${id}/backlinks`),
+    enabled: id !== undefined && Number.isFinite(id),
+  })
+}
+
 export function useCreateNote() {
   const qc = useQueryClient()
   return useMutation({
