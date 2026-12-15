@@ -26,7 +26,7 @@ For each item:
 
 After F2, stop and show me the regex lab running before you continue.
 
-At the end: update `README.md`, tick only what passes, run the W5 review, show me the findings, and give me the W8 walkthrough.
+At the end: leave `README.md` to Session A until M3 has merged, then add the theory tools to it. Tick only what passes, run the W5 review, show me the findings, and give me the W8 walkthrough.
 
 ## Facts already checked
 
