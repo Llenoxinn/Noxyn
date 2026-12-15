@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Noxyn.Api.Domain;
 
 public enum TaskType
@@ -30,4 +32,8 @@ public class TaskItem
     public DateTime? CompletedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+
+    /// <summary>Set when the task is deleted. Deleted tasks are hidden, can be restored, and are purged after 30 days.</summary>
+    [JsonIgnore]
+    public DateTime? DeletedAt { get; set; }
 }

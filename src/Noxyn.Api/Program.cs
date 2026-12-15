@@ -28,7 +28,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<NoxynDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
+    db.Database.Migrate();
+    await TaskEndpoints.PurgeDeletedAsync(db, app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime);
 }
 
 app.UseJsonFieldErrors();
