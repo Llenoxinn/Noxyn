@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { parseCards } from './parseCards'
+
+// Same cases the C# CardParser runs (tests/fixtures/cards.json), so the two parsers cannot drift. Vitest runs in web/.
+const shared = JSON.parse(readFileSync('../tests/fixtures/cards.json', 'utf8')) as {
+  name: string
+  input: string
+  expected: { question: string; answer: string }[]
+}[]
+
+describe('parseCards shared cases', () => {
+  it.each(shared)('$name', ({ input, expected }) => {
+    expect(parseCards(input)).toEqual(expected)
+  })
+})
 
 describe('parseCards', () => {
   it('pairs Q: and A: lines', () => {
