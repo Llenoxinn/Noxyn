@@ -83,3 +83,23 @@ The owner's BELaude app already covers grades and honors planning, so Noxyn link
 ## Out of scope
 
 Grades (BELaude), Google APIs (M0), notifications or OS alerts, recurring tasks (M5), sync between devices.
+
+## Work split
+
+- [ ] R1 Reject date-times without an offset
+- [ ] R2 Shared Mermaid setup
+- [ ] R3 Task actions use the latest task
+- [ ] R4 Task title limit of 200
+- [ ] R5 Surrogate-safe excerpts
+- [ ] R6 Size caps
+- [ ] R7 Readable excerpts
+- [ ] R8 Next-class card at 360 px
+- [ ] R9 Non-ASCII note search
+- [ ] R10 Enum errors keyed by field
+- [ ] R11 Soft delete and restore
+- [ ] S Spaced-repetition review
+- [ ] T Note backlinks
+- [ ] U Day timeline and inbox
+- [ ] W Focus timer and study stats
+- [ ] Integration on `feat/m3-app`
+- [ ] Independent review (W5) and owner walkthrough
