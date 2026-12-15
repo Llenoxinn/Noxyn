@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- F# compiles files in this order: a file can only use the ones above it. -->
+  <ItemGroup>
+    <Compile Include="Regex.fs" />
+  </ItemGroup>
+
+</Project>

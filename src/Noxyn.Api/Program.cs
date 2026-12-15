@@ -35,6 +35,7 @@ app.MapScheduleEndpoints();
 app.MapNoteEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
+app.MapTheoryEndpoints();
 
 app.Run();
 
