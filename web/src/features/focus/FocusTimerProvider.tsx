@@ -116,10 +116,9 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const value = useMemo<FocusTimerValue>(
+  // Actions never change identity, so command lists built from them are not re-registered every tick.
+  const actions = useMemo(
     () => ({
-      state,
-      remainingMs: remaining,
       start: (config: TimerConfig) => {
         if (stateRef.current.phase === 'running' || stateRef.current.phase === 'paused') return
         const { focusMin, breakMin, courseCode, taskId } = config
@@ -129,13 +128,17 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
       resume: () => commit(resume(stateRef.current, Date.now())),
       skip: () => apply(skip(stateRef.current, Date.now()), false),
       stop: () => apply(stop(stateRef.current, Date.now()), false),
-      soundOn,
       setSoundOn: (on: boolean) => {
         setSoundState(on)
         saveSound(on)
       },
     }),
-    [state, remaining, soundOn, commit, apply],
+    [commit, apply],
+  )
+
+  const value = useMemo<FocusTimerValue>(
+    () => ({ state, remainingMs: remaining, soundOn, ...actions }),
+    [state, remaining, soundOn, actions],
   )
 
   return <FocusTimerContext.Provider value={value}>{children}</FocusTimerContext.Provider>
