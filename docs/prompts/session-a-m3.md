@@ -6,7 +6,7 @@ Paste everything below the line into the first Claude session.
 
 You are Session A on Noxyn. Finish M3, which is about half-built. Another session (B) is building M4 in F# at the same time.
 
-**Set up first:** from any Noxyn checkout, create a new worktree on a new branch `feat/m3-app` from `docs/m4-plan`. Run `dotnet tool restore` and `npm ci --prefix web` in it.
+**Set up first:** from any Noxyn checkout, create a new worktree on a new branch `feat/m3-app` from `docs/m4-plan`. This is a deliberate exception to G7: the plan is not on `main` yet, and all worktrees share this local repo. Run `dotnet tool restore` and `npm ci --prefix web` in it.
 
 **Then read, in that new worktree:** `AGENTS.md`, the top entry of `docs/devlog.md`, and `docs/specs/m3-more.md`. The copies in the older worktrees are out of date.
 
