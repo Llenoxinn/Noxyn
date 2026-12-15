@@ -32,7 +32,7 @@ Run `git worktree list` to find each branch's folder. The agents that made them 
 3. **Integrate** on `feat/m3-app`. Merge in this order: `fix/m2-review`, `feat/backlinks`, `feat/review`, `feat/timeline`, `feat/focus`. Run the checks after each merge.
    - Expect conflicts in `NoteEndpoints.cs`, `ExportEndpoints.cs`, `NoxynDbContext.cs`, `Program.cs`, `App.tsx`, `nav.ts`, `useHotkeys.ts` and `TodayPage.tsx`. Keep both sides.
    - Never hand-merge `NoxynDbContextModelSnapshot.cs`. When a branch's migration conflicts, keep the snapshot already on `feat/m3-app`, drop the incoming migration files, and generate that migration again with `dotnet ef migrations add <same name> --project src/Noxyn.Api`.
-   - Test the migrations on an empty database and on a copy of an M2 database that has data.
+   - Test the migrations on an empty database and on an M2 database with data. To make one, run the API from `origin/main` with `ConnectionStrings__Noxyn` pointing to a file outside the repo, then add a few tasks, slots and notes through the API.
 4. **Verify in a browser.** Go through the spec's expected behaviors at desktop width and 360 px.
 5. **Wrap up.** Update `README.md`, tick only what passes, run the W5 review, show me the findings, and give me the W8 walkthrough.
 
