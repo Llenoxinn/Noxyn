@@ -82,6 +82,15 @@ export function useDeleteTask() {
   })
 }
 
+/** Undoes a delete: the task comes back with its original id. */
+export function useRestoreTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<TaskItem>(`/tasks/${id}/restore`, { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
 // ---- schedule ----
 export function useSchedule() {
   return useQuery({ queryKey: keys.schedule, queryFn: () => api<ScheduleSlot[]>('/schedule') })

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCompleteTask, useCreateTask, useDeleteTask, useUpdateTask } from '../../api/hooks'
+import { useCompleteTask, useDeleteTask, useRestoreTask, useUpdateTask } from '../../api/hooks'
 import type { TaskInput, TaskItem } from '../../api/types'
 import { useToast } from '../../components/ui'
 import { latestTask } from './latestTask'
@@ -24,7 +24,7 @@ export function useTaskActions() {
   const complete = useCompleteTask()
   const update = useUpdateTask()
   const remove = useDeleteTask()
-  const create = useCreateTask()
+  const restore = useRestoreTask()
   const { toast } = useToast()
 
   function setDone(task: TaskItem, completed: boolean) {
@@ -58,7 +58,7 @@ export function useTaskActions() {
     await remove.mutateAsync(task.id)
     toast({
       message: `Dropped "${task.title}"`,
-      action: { label: 'Undo', onClick: () => create.mutate(taskToInput(task)) },
+      action: { label: 'Undo', onClick: () => restore.mutate(task.id) },
     })
   }
 
