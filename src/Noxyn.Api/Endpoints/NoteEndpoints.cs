@@ -86,13 +86,14 @@ public static partial class NoteEndpoints
                 query = query.Where(n => n.CourseCode == courseCode);
             }
 
+            var notes = await query.OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id).ToListAsync();
             if (!string.IsNullOrWhiteSpace(q))
             {
-                var needle = q.Trim().ToLower();
-                query = query.Where(n => n.Title.ToLower().Contains(needle) || n.Body.ToLower().Contains(needle));
+                // Filtered here because SQLite's lower() only folds ASCII, so "É" would not match "é".
+                var needle = q.Trim();
+                notes = notes.Where(n => n.Title.Contains(needle, StringComparison.OrdinalIgnoreCase) || n.Body.Contains(needle, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            var notes = await query.OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id).ToListAsync();
             return notes.Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
         });
 

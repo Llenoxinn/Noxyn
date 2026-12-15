@@ -161,4 +161,15 @@ public class NoteTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(new string('x', 159), excerpt);
         Assert.All(excerpt, c => Assert.False(char.IsSurrogate(c)));
     }
+
+    [Fact]
+    public async Task Search_ignores_case_for_non_ascii_text()
+    {
+        await _client.PostJsonAsync("/api/notes", Input("ARTS 1", "PEÑAFRANCIA", "ÉTUDE and Σ"));
+        foreach (var q in new[] { "peñafrancia", "étude", "σ" })
+        {
+            var json = await _client.GetFromJsonAsync<JsonElement>($"/api/notes?courseCode=ARTS%201&q={Uri.EscapeDataString(q)}");
+            Assert.Contains(json.EnumerateArray(), n => n.GetProperty("title").GetString() == "PEÑAFRANCIA");
+        }
+    }
 }
