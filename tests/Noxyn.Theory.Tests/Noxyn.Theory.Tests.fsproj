@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <Compile Include="RegexTests.fs" />
+    <Compile Include="AutomataTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
