@@ -22,7 +22,7 @@ Weekly repeats on chosen days until an end date, such as a lab report every Frid
 ### D4: Calendar file import
 
 - Upload an `.ics` file that the owner exported by hand, for example from UVEC if it offers one. Noxyn never fetches a URL or logs in (P1).
-- Preview before saving. Items are keyed by source and event UID, so importing the same file twice adds nothing (P5), and fields the owner edited are kept.
+- Preview before saving. Items are keyed by source and event UID, so importing the same file twice adds nothing (P5), and fields the owner edited are kept. If the file has a new value for an edited field, the owner's edit wins and the preview shows the new value beside it.
 
 ### D5: Absence tracker
 
