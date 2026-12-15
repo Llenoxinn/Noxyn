@@ -66,4 +66,52 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var regex = "(0|1)*0" + string.Concat(Enumerable.Repeat("(0|1)", 30));
         Assert.Equal("This regex needs more than 512 DFA states.", Error(await Compile(regex, HttpStatusCode.BadRequest), "regex"));
     }
+
+    private Task<JsonElement> Compare(string? first, string? second, HttpStatusCode expected = HttpStatusCode.OK)
+        => _client.PostJsonAsync("/api/theory/regex/compare", new { first, second }, expected);
+
+    [Fact]
+    public async Task Compare_finds_equivalent_regexes()
+    {
+        var result = await Compare("(a|b)*", "(a*b*)*");
+        Assert.True(result.GetProperty("equivalent").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, result.GetProperty("counterexample").ValueKind);
+        Assert.Equal(JsonValueKind.Null, result.GetProperty("acceptedBy").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("a*", "a+", "", "first")]
+    [InlineData("a", "a|b", "b", "second")]
+    public async Task Compare_returns_a_shortest_counterexample_and_who_accepts_it(string first, string second, string word, string acceptedBy)
+    {
+        var result = await Compare(first, second);
+        Assert.False(result.GetProperty("equivalent").GetBoolean());
+        Assert.Equal(word, result.GetProperty("counterexample").GetString());
+        Assert.Equal(acceptedBy, result.GetProperty("acceptedBy").GetString());
+    }
+
+    [Fact]
+    public async Task Compare_lists_the_visited_pairs()
+    {
+        var result = await Compare("a*", "a+");
+        Assert.Equal(1, result.GetProperty("visitCount").GetInt32());
+        Assert.Equal("""[{"word":"","first":0,"second":0,"firstAccepts":true,"secondAccepts":false}]""", result.GetProperty("visits").GetRawText());
+    }
+
+    [Fact]
+    public async Task Compare_reports_errors_on_both_fields_at_once()
+    {
+        var problem = await Compare("a(", new string('a', 201), HttpStatusCode.BadRequest);
+        Assert.StartsWith("Position 3:", Error(problem, "first"));
+        Assert.Equal("Use 200 characters or fewer.", Error(problem, "second"));
+    }
+
+    [Fact]
+    public async Task Compare_names_the_regex_that_needs_too_many_states()
+    {
+        var regex = "(0|1)*0" + string.Concat(Enumerable.Repeat("(0|1)", 30));
+        var problem = await Compare("0", regex, HttpStatusCode.BadRequest);
+        Assert.Equal("This regex needs more than 512 DFA states.", Error(problem, "second"));
+        Assert.False(problem.GetProperty("errors").TryGetProperty("first", out _));
+    }
 }

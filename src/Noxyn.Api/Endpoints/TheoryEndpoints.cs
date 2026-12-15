@@ -1,3 +1,4 @@
+using Microsoft.FSharp.Collections;
 using Noxyn.Theory;
 
 namespace Noxyn.Api.Endpoints;
@@ -20,11 +21,20 @@ public record CompileResult(
     IEnumerable<int[]> Rounds,
     IEnumerable<DfaStateDto> Minimal);
 
+public record CompareInput(string? First, string? Second);
+
+/// <summary>Word leads the two minimal DFAs to the states First and Second.</summary>
+public record VisitDto(string Word, int First, int Second, bool FirstAccepts, bool SecondAccepts);
+
+/// <summary>When not equivalent, only AcceptedBy ("first" or "second") accepts the counterexample.</summary>
+public record CompareResult(bool Equivalent, string? Counterexample, string? AcceptedBy, IEnumerable<VisitDto> Visits, int VisitCount);
+
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
     private const int MaxRegexLength = 200;
     private const int MaxDfaStates = 512;
+    private const int ShownVisits = 50;
 
     public static void MapTheoryEndpoints(this IEndpointRouteBuilder app)
     {
@@ -55,6 +65,26 @@ public static class TheoryEndpoints
                 rounds,
                 ToDto(minimal)));
         });
+
+        group.MapPost("/regex/compare", (CompareInput input) =>
+        {
+            var v = new Validator();
+            var alphabet = Regex.alphabet(input.First + input.Second);
+            var first = MinimalDfa(v, "first", input.First, alphabet);
+            var second = MinimalDfa(v, "second", input.Second, alphabet);
+            if (first is null || second is null)
+            {
+                return v.ToResult();
+            }
+
+            var result = Equivalence.compare(ShownVisits, first, second);
+            var visits = result.Visits.Select(p => new VisitDto(
+                p.Word, p.Left, p.Right, first.States[p.Left].Accepting, second.States[p.Right].Accepting));
+
+            var counterexample = result.Counterexample?.Value;
+            var acceptedBy = counterexample is null ? null : Automata.accepts(first, counterexample) ? "first" : "second";
+            return Results.Ok(new CompareResult(counterexample is null, counterexample, acceptedBy, visits, result.VisitCount));
+        });
     }
 
     private static string TooManyStates => $"This regex needs more than {MaxDfaStates} DFA states.";
@@ -82,6 +112,22 @@ public static class TheoryEndpoints
         }
 
         return result.ResultValue;
+    }
+
+    private static Automata.Dfa? MinimalDfa(Validator v, string field, string? text, FSharpList<char> alphabet)
+    {
+        if (ParseRegex(v, field, text) is not { } regex)
+        {
+            return null;
+        }
+
+        if (Automata.toDfa(MaxDfaStates, alphabet, Automata.toNfa(regex))?.Value is not { } dfa)
+        {
+            v.Add(field, TooManyStates);
+            return null;
+        }
+
+        return Automata.minimize(dfa).Item1;
     }
 
     private static IEnumerable<DfaStateDto> ToDto(Automata.Dfa dfa)
