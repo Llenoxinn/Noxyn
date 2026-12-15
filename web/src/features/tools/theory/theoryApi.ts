@@ -34,6 +34,16 @@ export interface CompileResult {
   minimal: DfaState[]
 }
 
+export interface CompareResult {
+  equivalent: boolean
+  /** A shortest string that only `acceptedBy` accepts. '' is the empty string; null when equivalent. */
+  counterexample: string | null
+  acceptedBy: 'first' | 'second' | null
+  /** The first pairs of minimal DFA states the search visited. */
+  visits: { word: string; first: number; second: number; firstAccepts: boolean; secondAccepts: boolean }[]
+  visitCount: number
+}
+
 /** Posts to a theory endpoint. The same input always gives the same answer, so results are cached. */
 export function useTheory<T>(path: string, body: object) {
   return useQuery({

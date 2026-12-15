@@ -23,7 +23,7 @@ export const TOOLS: ToolDef[] = [
     id: 'regex-lab',
     name: 'Regex lab',
     courseCode: 'CMSC 141',
-    description: 'Turn a regular expression into an NFA, a DFA and the minimal DFA, one step at a time.',
+    description: 'Turn a regular expression into an NFA, a DFA and the minimal DFA step by step, or check whether two are equivalent.',
     component: lazy(() => import('../features/tools/regex-lab/RegexLabTool')),
   },
   {

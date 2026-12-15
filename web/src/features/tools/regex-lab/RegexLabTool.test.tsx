@@ -86,3 +86,50 @@ describe('RegexLabTool', () => {
     expect(await screen.findByText(/31 states is too many to draw/)).toBeInTheDocument()
   })
 })
+
+describe('comparing two regexes', () => {
+  const different = {
+    equivalent: false,
+    counterexample: '',
+    acceptedBy: 'first',
+    visits: [{ word: '', first: 0, second: 0, firstAccepts: true, secondAccepts: false }],
+    visitCount: 1,
+  }
+
+  const openCompare = async (body: object, status = 200) => {
+    const user = userEvent.setup({ delay: null })
+    renderTool()
+    await screen.findByRole('table', { name: /minimal DFA/i })
+    fetchMock.mockImplementation(() => Promise.resolve(Response.json(body, { status })))
+    await user.click(screen.getByRole('radio', { name: 'Compare two' }))
+    return user
+  }
+
+  it('opens with a working example and says when they are equivalent', async () => {
+    await openCompare({ equivalent: true, counterexample: null, acceptedBy: null, visits: [], visitCount: 1 })
+    expect(await screen.findByText('Equivalent')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/theory/regex/compare', expect.objectContaining({ body: '{"first":"(a|b)*","second":"(a*b*)*"}' }))
+  })
+
+  it('shows the counterexample, who accepts it and the pairs that were checked', async () => {
+    await openCompare(different)
+    expect(await screen.findByText('Not equivalent')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Only the first regex accepts ε (the empty string).')
+    expect(screen.getByRole('row', { name: 'ε M0, accepts M0, rejects' })).toBeInTheDocument()
+  })
+
+  it('submits both typed regexes', async () => {
+    const user = await openCompare(different)
+    const second = screen.getByLabelText('Second regex')
+    await user.clear(second)
+    await user.type(second, 'b{Enter}')
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/theory/regex/compare', expect.objectContaining({ body: '{"first":"(a|b)*","second":"b"}' }))
+  })
+
+  it('shows an error under the field it belongs to', async () => {
+    await openCompare({ errors: { second: ['Position 1: nope.'] } }, 400)
+    expect(await screen.findByText('Position 1: nope.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Second regex')).toBeInvalid()
+    expect(screen.getByLabelText('First regex')).toBeValid()
+  })
+})

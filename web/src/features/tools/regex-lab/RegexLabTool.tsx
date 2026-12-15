@@ -1,47 +1,10 @@
 import { useState } from 'react'
-import { Button, Card, Input, Spinner } from '../../../components/ui'
-import { MermaidBlock } from '../../notes/MermaidBlock'
-import '../tools.css'
-import '../theory/theory.css'
+import { Button, Card, Input, SegmentedControl, Spinner } from '../../../components/ui'
+import { Diagram, StateTable } from '../theory/MachineView'
 import { theoryErrors, useTheory } from '../theory/theoryApi'
 import type { CompileResult, DfaState, Nfa } from '../theory/theoryApi'
+import { ComparePanel } from './ComparePanel'
 import { dfaEdges, groups, nfaEdges, setOf, toMermaid } from './regexLab'
-
-const MAX_DRAWN = 30
-const MAX_ROWS = 100
-
-function Diagram({ states, source }: { states: number; source: string }) {
-  if (states > MAX_DRAWN) return <p className="tool__muted">{states} states is too many to draw. Use the table.</p>
-  return (
-    <figure className="theory-diagram" tabIndex={0} aria-label="State diagram, scrolls sideways" style={{ '--states': states } as React.CSSProperties}>
-      <MermaidBlock code={source} />
-    </figure>
-  )
-}
-
-function StateTable({ caption, headings, rows }: { caption: string; headings: string[]; rows: string[][] }) {
-  return (
-    <div className="tool__scroll" tabIndex={0} role="region" aria-label={caption}>
-      <table className="tool-table">
-        <caption className="tool__muted" style={{ textAlign: 'left', paddingBottom: 'var(--space-2)' }}>
-          {caption}
-          {rows.length > MAX_ROWS && ` (first ${MAX_ROWS} of ${rows.length} states)`}
-        </caption>
-        <thead>
-          <tr>{headings.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.slice(0, MAX_ROWS).map(([state, ...cells]) => (
-            <tr key={state}>
-              <th scope="row" className="tool__mono">{state}</th>
-              {cells.map((cell, i) => <td key={i} className="tool-table__cell">{cell}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
 
 const kind = (start: boolean, accepting: boolean, dead: boolean) =>
   [start && 'start', accepting && 'accepting', dead && 'dead'].filter(Boolean).join(', ')
@@ -98,7 +61,7 @@ function DfaTable({ name, prefix, membersOf, membersHeading, states, alphabet }:
   )
 }
 
-export default function RegexLabTool() {
+function CompilePanel() {
   const [text, setText] = useState('(0|1)*01')
   const [regex, setRegex] = useState(text)
   const { data, error, isFetching, refetch } = useTheory<CompileResult>('regex/compile', { regex })
@@ -111,7 +74,7 @@ export default function RegexLabTool() {
   }
 
   return (
-    <div className="tool">
+    <>
       <Card className="tool__section">
         <h2>1. Regex</h2>
         <form className="tool__section" onSubmit={compile}>
@@ -157,6 +120,23 @@ export default function RegexLabTool() {
           </Card>
         </>
       )}
+    </>
+  )
+}
+
+export default function RegexLabTool() {
+  const [mode, setMode] = useState<'compile' | 'compare'>('compile')
+  return (
+    <div className="tool">
+      <div>
+        <SegmentedControl
+          label="Mode"
+          value={mode}
+          onChange={setMode}
+          options={[{ value: 'compile', label: 'Compile one' }, { value: 'compare', label: 'Compare two' }]}
+        />
+      </div>
+      {mode === 'compile' ? <CompilePanel /> : <ComparePanel />}
     </div>
   )
 }
