@@ -79,5 +79,5 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 |---|---|
 | Palette commands for tools, apps and notes | Registered once in `shell/Shell.tsx` (`useLauncherCommands`, `useNoteCommands`). Pages must not call them again. |
 | Next class card | `components/NextClassCard.tsx` (E). Optional `courseCode` filters to one course (used on `CoursePage`). |
-| Flashcard practice | `features/notes/PracticeDialog.tsx` (G): `PracticeButton` for one body, `CoursePracticeButton` pools the cards of all of a course's notes. |
+| Flashcard practice | `features/notes/PracticeDialog.tsx` (G): `PracticeButton` for one body (session only). Saved progress is on `/review`, which the course page links to. |
 | Route code splitting | `App.tsx` lazy-loads every page behind one `Suspense` with a skeleton fallback. |

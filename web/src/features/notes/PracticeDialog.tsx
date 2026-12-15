@@ -1,9 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Layers } from 'lucide-react'
-import { useQueries } from '@tanstack/react-query'
-import { api } from '../../api/client'
-import { keys } from '../../api/hooks'
-import type { Note } from '../../api/types'
 import { Button, Dialog } from '../../components/ui'
 import { parseCards } from './parseCards'
 import type { Card } from './parseCards'
@@ -122,16 +118,4 @@ export function PracticeButton({ markdown }: { markdown: string }) {
       <PracticeDialog cards={cards} open={open} onClose={() => setOpen(false)} />
     </>
   )
-}
-
-/** Practice button for a whole course: loads each note's body (shared cache with the note editor) and pools the Q:/A: cards. */
-export function CoursePracticeButton({ noteIds }: { noteIds: number[] }) {
-  const bodies = useQueries({
-    queries: noteIds.map((id) => ({
-      queryKey: [...keys.notes, 'detail', id],
-      queryFn: () => api<Note>(`/notes/${id}`),
-    })),
-    combine: (results) => results.map((r) => r.data?.body ?? '').join('\n\n'),
-  })
-  return <PracticeButton markdown={bodies} />
 }
