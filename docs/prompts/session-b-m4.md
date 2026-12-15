@@ -44,6 +44,10 @@ You both edit `Program.cs`: add only `app.MapTheoryEndpoints();`.
 
 M3 merges first. After it does, merge `main` into your branch (no rebase) and run the checks again.
 
+## Devlog
+
+Write your entry in the main checkout's `docs/devlog.md` (the first folder in `git worktree list`), because each worktree has its own copy. Re-read it just before writing, and add only your own entry.
+
 ## Memory limit
 
 This PC has 5.7 GB of RAM, and web tests crash when it runs out. Run them as `npm test --prefix web -- --maxWorkers=2`, run one check at a time, and do not start subagents in parallel. If a worker crashes or times out without a failed assertion, the other session is probably testing: wait and re-run before changing code.

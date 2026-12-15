@@ -44,6 +44,10 @@ Stop there and wait. M5 (`docs/specs/m5-daily-use.md`) is next for you, but only
 
 You both edit `Program.cs`: add only your own `Map…Endpoints()` lines.
 
+## Devlog
+
+Write your entry in the main checkout's `docs/devlog.md` (the first folder in `git worktree list`), because each worktree has its own copy. Re-read it just before writing, and add only your own entry.
+
 ## Memory limit
 
 This PC has 5.7 GB of RAM, and web tests crash when it runs out. Run them as `npm test --prefix web -- --maxWorkers=2`, run one check at a time, and do not start subagents in parallel. If a worker crashes or times out without a failed assertion, the other session is probably testing: wait and re-run before changing code.
