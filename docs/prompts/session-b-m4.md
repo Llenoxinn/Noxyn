@@ -6,7 +6,7 @@ Paste everything below the line into the second Claude session.
 
 You are Session B on Noxyn. Build M4, a set of course tools written in F#. Another session (A) is finishing M3 at the same time.
 
-**Set up first:** from any Noxyn checkout, create your own worktree on a new branch `feat/theory-lab` from `docs/m4-plan`, and work only there. Run `npm ci --prefix web` in it.
+**Set up first:** from any Noxyn checkout, create your own worktree on a new branch `feat/theory-lab` from `docs/m4-plan`, and work only there. This is a deliberate exception to G7: the plan is not on `main` yet, and all worktrees share this local repo. Run `npm ci --prefix web` in it.
 
 **Then read:** `AGENTS.md`, the top entry of `docs/devlog.md`, and `docs/specs/m4-theory-lab.md`. Look at `web/src/features/tools/dfa/` and `web/src/data/tools.ts` to see how a tool is built today.
 
