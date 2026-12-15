@@ -15,6 +15,8 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
 
+builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
+
 builder.Services.AddDbContext<NoxynDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Noxyn") ?? "Data Source=noxyn.db"));
 
@@ -26,8 +28,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<NoxynDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
+    db.Database.Migrate();
+    await TaskEndpoints.PurgeDeletedAsync(db, app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime);
 }
+
+app.UseJsonFieldErrors();
 
 app.MapCourseEndpoints();
 app.MapTaskEndpoints();

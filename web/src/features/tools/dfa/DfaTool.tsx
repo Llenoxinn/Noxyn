@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Card, Checkbox, Input, Select } from '../../../components/ui'
+import { renderMermaid } from '../../../lib/mermaid'
 import '../tools.css'
 import { endsIn01, initialRun, step, toMermaid, validateDfa } from './dfa'
 import type { Dfa, DfaRun } from './dfa'
@@ -14,12 +15,7 @@ function Diagram({ source }: { source: string }) {
     let cancelled = false
     ;(async () => {
       try {
-        const { default: mermaid } = await import('mermaid') // lazy: only when the panel is open
-        const dark = document.documentElement.dataset.theme
-          ? document.documentElement.dataset.theme === 'dark'
-          : window.matchMedia?.('(prefers-color-scheme: dark)').matches
-        mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'neutral' })
-        const { svg } = await mermaid.render(`dfa-${Math.random().toString(36).slice(2)}`, source)
+        const { svg } = await renderMermaid(`dfa-${Math.random().toString(36).slice(2)}`, source)
         if (!cancelled && host.current) {
           host.current.innerHTML = svg
           setError(null)

@@ -57,7 +57,11 @@ export function useUpdateTask() {
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: TaskInput }) =>
       api<TaskItem>(`/tasks/${id}`, { method: 'PUT', body: input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+    onSuccess: (saved) => {
+      // Put the saved copy in the cache first, so an Undo pressed before the refetch lands is built from it.
+      qc.setQueriesData<TaskItem[]>({ queryKey: keys.tasks }, (list) => list?.map((t) => (t.id === saved.id ? saved : t)))
+      return qc.invalidateQueries({ queryKey: keys.tasks })
+    },
   })
 }
 
@@ -74,6 +78,15 @@ export function useDeleteTask() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api<void>(`/tasks/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
+/** Undoes a delete: the task comes back with its original id. */
+export function useRestoreTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<TaskItem>(`/tasks/${id}/restore`, { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
   })
 }
