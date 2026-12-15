@@ -130,6 +130,7 @@ public static class TaskEndpoints
     {
         var v = new Validator();
         v.Title(input.Title);
+        v.MaxLength("details", "Details", input.Details, 5_000);
         await v.CourseCodeAsync(db, input.CourseCode, required: false);
         if (input.Type is null)
         {

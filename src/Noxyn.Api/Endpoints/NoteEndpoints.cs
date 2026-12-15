@@ -156,14 +156,30 @@ public static partial class NoteEndpoints
         var v = new Validator();
         v.Title(input.Title);
         await v.CourseCodeAsync(db, input.CourseCode, required: true);
+        v.MaxLength("body", "Body", input.Body, 200_000);
+        var tags = CleanTags(input.Tags);
+        if (tags.Count > 20)
+        {
+            v.Add("tags", "A note can have at most 20 tags.");
+        }
+
+        if (tags.Any(t => t.Length > 40))
+        {
+            v.Add("tags", "Each tag must be 40 characters or fewer.");
+        }
+
         return v;
     }
+
+    /// <summary>Trims tags, drops blank ones, and keeps the first of any that differ only by case.</summary>
+    private static List<string> CleanTags(List<string>? tags)
+        => (tags ?? []).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private static void Apply(Note note, NoteInput input)
     {
         note.CourseCode = input.CourseCode!;
         note.Title = input.Title!.Trim();
         note.Body = input.Body ?? "";
-        note.Tags = input.Tags ?? [];
+        note.Tags = CleanTags(input.Tags);
     }
 }
