@@ -1,7 +1,8 @@
 .next-class { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .next-class__icon { color: var(--text-muted); flex: none; }
 .next-class__text { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.next-class__room { color: var(--text-muted); }
-.next-class__time { color: var(--text-muted); font-family: var(--font-mono); font-size: var(--text-sm); }
-.next-class__room, .next-class__time { white-space: nowrap; }
-.next-class__when { white-space: nowrap; }
+/* Gaps, not "·" separators, so nothing is left dangling when a long room name wraps. */
+.next-class__line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-2); margin: 0; min-width: 0; }
+.next-class__line > * { min-width: 0; }
+.next-class__line--sub { align-items: baseline; color: var(--text-muted); font-size: var(--text-sm); }
+.next-class__time { font-family: var(--font-mono); white-space: nowrap; }

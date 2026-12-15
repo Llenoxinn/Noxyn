@@ -74,7 +74,8 @@ describe('TodayPage', () => {
     expect(within(screen.getByRole('region', { name: 'Unscheduled' })).getByText('Someday')).toBeInTheDocument()
     expect(screen.getByText('Tuesday, 10 March')).toBeInTheDocument()
     expect(await screen.findByText('in 3 h')).toBeInTheDocument()
-    expect(screen.getByText(/Rm 204/)).toBeInTheDocument()
+    expect(screen.getByText('Rm 204').closest('p')).toHaveTextContent('13:00–14:30Rm 204')
+    expect(screen.getByText('in 3 h').closest('p')).toHaveTextContent('CMSC 141in 3 h')
   })
 
   it('only asks the API for open tasks', async () => {
