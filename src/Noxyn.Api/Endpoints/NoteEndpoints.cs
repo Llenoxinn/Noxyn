@@ -102,6 +102,23 @@ public static partial class NoteEndpoints
                 ? Results.Ok(note)
                 : Results.NotFound());
 
+        group.MapGet("/{id:int}/backlinks", async (int id, NoxynDbContext db) =>
+        {
+            var title = await db.Notes.AsNoTracking().Where(n => n.Id == id).Select(n => n.Title).FirstOrDefaultAsync();
+            if (title is null)
+            {
+                return Results.NotFound();
+            }
+
+            var marker = $"[[{title.Trim()}]]";
+            var candidates = await db.Notes.AsNoTracking().Where(n => n.Id != id && n.Body.Contains("[[")).ToListAsync();
+            var linking = candidates
+                .Where(n => n.Body.Contains(marker, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id)
+                .Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
+            return Results.Ok(linking);
+        });
+
         group.MapPost("/", async (NoteInput input, NoxynDbContext db, TimeProvider clock) =>
         {
             var v = await ValidateAsync(db, input);

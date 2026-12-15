@@ -1,15 +1,16 @@
-import { useCallback, useDeferredValue, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ChangeEvent, KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Trash2 } from 'lucide-react'
-import { useDeleteNote, useUpdateNote } from '../../api/hooks'
+import { useCreateNote, useDeleteNote, useUpdateNote } from '../../api/hooks'
 import { ApiError } from '../../api/client'
 import type { Course, Note } from '../../api/types'
 import { Button, Checkbox, Dialog, Input, SegmentedControl, Select, useToast } from '../../components/ui'
-import { parseTags, relativeSaved } from './editorUtils'
+import { findWikiQuery, parseTags, relativeSaved, suggestTitles } from './editorUtils'
 import { MarkdownView } from './MarkdownView'
 import { PracticeButton } from './PracticeDialog'
 import { useUnsavedGuard } from './useUnsavedGuard'
+import type { WikiLinkOptions } from './wikiLinkContext'
 import './notes.css'
 
 type Mode = 'edit' | 'preview' | 'split'
@@ -38,11 +39,12 @@ interface Draft {
 const toDraft = (note: Note): Draft => ({ title: note.title, courseCode: note.courseCode, tags: note.tags.join(', '), body: note.body })
 
 /** Editor for one note. Mount with `key={note.id}` so state resets between notes. */
-export function NoteEditor({ note, courses }: { note: Note; courses: Course[] }) {
+export function NoteEditor({ note, courses, notes = [] }: { note: Note; courses: Course[]; notes?: { id: number; title: string }[] }) {
   const navigate = useNavigate()
   const { toast } = useToast()
   const update = useUpdateNote()
   const remove = useDeleteNote()
+  const create = useCreateNote()
   const wide = useIsWide()
 
   const [draft, setDraft] = useState<Draft>(() => toDraft(note))
@@ -55,6 +57,9 @@ export function NoteEditor({ note, courses }: { note: Note; courses: Course[] })
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const escapedRef = useRef(false)
+  const bodyRef = useRef<HTMLTextAreaElement>(null)
+  const listId = useId()
+  const [suggest, setSuggest] = useState<{ start: number; query: string; active: number; dismissed?: boolean } | null>(null)
 
   const effectiveMode: Mode = mode === 'split' && !wide ? 'edit' : mode
   const dirty = draft.title !== saved.title || draft.courseCode !== saved.courseCode || draft.tags !== saved.tags || draft.body !== saved.body
@@ -105,7 +110,57 @@ export function NoteEditor({ note, courses }: { note: Note; courses: Course[] })
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const wikiLinks = useMemo<WikiLinkOptions>(
+    () => ({
+      notes,
+      onCreate: (title) =>
+        create.mutate(
+          { courseCode: note.courseCode, title, body: '', tags: [] },
+          {
+            onSuccess: (created) => navigate(`/notes/${created.id}`),
+            onError: () => setError('Could not create the note.'),
+          },
+        ),
+    }),
+    [notes, create, note.courseCode, navigate],
+  )
+
+  const suggestions = suggest && !suggest.dismissed ? suggestTitles(notes.map((n) => n.title), suggest.query, note.title) : []
+  const listOpen = suggestions.length > 0
+  const activeIndex = Math.min(suggest?.active ?? 0, Math.max(suggestions.length - 1, 0))
+
+  function updateSuggest(el: HTMLTextAreaElement) {
+    const found = findWikiQuery(el.value, el.selectionStart)
+    setSuggest((prev) => (found ? { ...found, active: prev && prev.query === found.query ? prev.active : 0, dismissed: prev?.dismissed && prev.start === found.start && found.query.startsWith(prev.query) } : null))
+  }
+
+  function insertTitle(title: string) {
+    const el = bodyRef.current
+    if (!el || !suggest) return
+    const caret = el.selectionStart
+    const after = el.value.slice(caret).startsWith(']]') ? 2 : 0
+    el.setRangeText(`${title}]]`, suggest.start, caret + after, 'end')
+    setDraft((d) => ({ ...d, body: el.value }))
+    setSuggest(null)
+  }
+
   function onBodyKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (listOpen) {
+      const move = (delta: number) => {
+        event.preventDefault()
+        setSuggest((s) => (s ? { ...s, active: (activeIndex + delta + suggestions.length) % suggestions.length } : s))
+      }
+      if (event.key === 'ArrowDown') return move(1)
+      if (event.key === 'ArrowUp') return move(-1)
+      if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
+        event.preventDefault()
+        return insertTitle(suggestions[activeIndex])
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        return setSuggest((s) => (s ? { ...s, dismissed: true } : s))
+      }
+    }
     if (event.key === 'Escape') {
       escapedRef.current = true // lets the next Tab leave the field (no keyboard trap)
       return
@@ -186,20 +241,57 @@ export function NoteEditor({ note, courses }: { note: Note; courses: Course[] })
       <div className={`note-panes${effectiveMode === 'split' ? ' note-panes--split' : ''}`}>
         {showEditor && (
           <div>
-            <textarea
-              className="note-textarea"
-              aria-label="Note body (Markdown)"
-              value={draft.body}
-              onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))}
-              onKeyDown={onBodyKeyDown}
-              spellCheck
-            />
-            <p className="note-hint">Tab indents. Press Esc, then Tab, to leave the field. Ctrl+S saves.</p>
+            <div className="note-field">
+              <textarea
+                ref={bodyRef}
+                className="note-textarea"
+                aria-label="Note body (Markdown)"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                aria-expanded={listOpen}
+                aria-controls={listOpen ? listId : undefined}
+                aria-activedescendant={listOpen ? `${listId}-${activeIndex}` : undefined}
+                value={draft.body}
+                onChange={(e) => {
+                  setDraft((d) => ({ ...d, body: e.target.value }))
+                  updateSuggest(e.target)
+                }}
+                onKeyDown={onBodyKeyDown}
+                onKeyUp={(e) => {
+                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') updateSuggest(e.currentTarget)
+                }}
+                onClick={(e) => updateSuggest(e.currentTarget)}
+                onBlur={() => setSuggest(null)}
+                spellCheck
+              />
+              {listOpen && (
+                <ul id={listId} role="listbox" aria-label="Linkable notes" className="note-suggest">
+                  {suggestions.map((title, i) => (
+                    <li
+                      key={title}
+                      id={`${listId}-${i}`}
+                      role="option"
+                      aria-selected={i === activeIndex}
+                      className="note-suggest__item"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => insertTitle(title)}
+                    >
+                      {title}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="sr-only" aria-live="polite">
+                {listOpen ? `${suggestions.length} linkable ${suggestions.length === 1 ? 'note' : 'notes'}. Use up and down arrows, Enter to insert.` : ''}
+              </div>
+            </div>
+            <p className="note-hint">Tab indents. Press Esc, then Tab, to leave the field. Ctrl+S saves. Type [[ to link a note.</p>
           </div>
         )}
         {showPreview && (
           <div className="note-preview">
-            {previewBody.trim() ? <MarkdownView source={previewBody} review={review} /> : <p className="note-hint">Nothing to preview yet.</p>}
+            {previewBody.trim() ? <MarkdownView source={previewBody} review={review} wikiLinks={wikiLinks} /> : <p className="note-hint">Nothing to preview yet.</p>}
           </div>
         )}
       </div>

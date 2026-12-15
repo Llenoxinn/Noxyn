@@ -9,6 +9,10 @@ import remarkMath from 'remark-math'
 import 'katex/dist/katex.min.css'
 import { MermaidBlock } from './MermaidBlock'
 import { SPOILER_CLASS, remarkSpoiler } from './remarkSpoiler'
+import { WikiLink } from './WikiLink'
+import { WikiLinkContext } from './wikiLinkContext'
+import type { WikiLinkOptions } from './wikiLinkContext'
+import { WIKILINK_CLASS, remarkWikiLinks } from './remarkWikiLinks'
 import './notes.css'
 import './highlight.css'
 
@@ -47,6 +51,7 @@ function Spoiler({ children }: { children?: ReactNode }) {
 const components: Components = {
   span({ node: _node, className, children, ...rest }: ComponentPropsWithoutRef<'span'> & { node?: unknown }) {
     if (className?.split(' ').includes(SPOILER_CLASS)) return <Spoiler>{children}</Spoiler>
+    if (className?.split(' ').includes(WIKILINK_CLASS)) return <WikiLink title={(rest as { 'data-title'?: string })['data-title'] ?? ''} />
     return (
       <span className={className} {...rest}>
         {children}
@@ -73,13 +78,16 @@ const components: Components = {
  * Renders note Markdown: GFM, KaTeX math, highlighted code, lazy Mermaid. Raw HTML is not
  * enabled (no rehype-raw), so note content cannot inject markup. `review` blurs `||text||`.
  */
-export function MarkdownView({ source, review = false }: { source: string; review?: boolean }) {
-  const remarkPlugins = useMemo(() => (review ? [remarkGfm, remarkMath, remarkSpoiler] : [remarkGfm, remarkMath]), [review])
+export function MarkdownView({ source, review = false, wikiLinks }: { source: string; review?: boolean; wikiLinks?: WikiLinkOptions }) {
+  const hasWiki = wikiLinks !== undefined
+  const remarkPlugins = useMemo(() => [remarkGfm, remarkMath, ...(hasWiki ? [remarkWikiLinks] : []), ...(review ? [remarkSpoiler] : [])], [review, hasWiki])
   return (
+    <WikiLinkContext.Provider value={wikiLinks ?? null}>
     <div className="md">
       <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={REHYPE} components={components}>
         {source}
       </ReactMarkdown>
     </div>
+    </WikiLinkContext.Provider>
   )
 }
