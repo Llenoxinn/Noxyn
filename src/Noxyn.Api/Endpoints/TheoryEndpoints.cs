@@ -4,11 +4,28 @@ namespace Noxyn.Api.Endpoints;
 
 public record CompileInput(string? Regex);
 
-public record CompileResult(IEnumerable<char> Alphabet);
+/// <summary>A null symbol is an ε edge.</summary>
+public record NfaEdgeDto(int From, char? Symbol, int To);
+
+public record NfaDto(int Start, int Accept, IEnumerable<NfaEdgeDto> Edges);
+
+/// <summary>State 0 is the start. Next has one target per alphabet symbol, in alphabet order.</summary>
+public record DfaStateDto(IEnumerable<int> Members, bool Accepting, bool Dead, int[] Next);
+
+public record CompileResult(
+    IEnumerable<char> Alphabet,
+    string Parsed,
+    NfaDto Nfa,
+    IEnumerable<DfaStateDto> Dfa,
+    IEnumerable<int[]> Rounds,
+    IEnumerable<DfaStateDto> Minimal);
 
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
+    private const int MaxRegexLength = 200;
+    private const int MaxDfaStates = 512;
+
     public static void MapTheoryEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/theory");
@@ -16,13 +33,57 @@ public static class TheoryEndpoints
         group.MapPost("/regex/compile", (CompileInput input) =>
         {
             var v = new Validator();
-            if (string.IsNullOrWhiteSpace(input.Regex))
+            if (ParseRegex(v, "regex", input.Regex) is not { } regex)
             {
-                v.Add("regex", "Enter a regex. Use ε for the empty string.");
                 return v.ToResult();
             }
 
-            return Results.Ok(new CompileResult(Regex.alphabet(input.Regex)));
+            var alphabet = Regex.alphabet(input.Regex);
+            var nfa = Automata.toNfa(regex);
+            if (Automata.toDfa(MaxDfaStates, alphabet, nfa)?.Value is not { } dfa)
+            {
+                v.Add("regex", TooManyStates);
+                return v.ToResult();
+            }
+
+            var (minimal, rounds) = Automata.minimize(dfa);
+            return Results.Ok(new CompileResult(
+                alphabet,
+                Regex.show(regex),
+                new NfaDto(nfa.Start, nfa.Accept, nfa.Edges.Select(e => new NfaEdgeDto(e.Item1, e.Item2?.Value, e.Item3))),
+                ToDto(dfa),
+                rounds,
+                ToDto(minimal)));
         });
     }
+
+    private static string TooManyStates => $"This regex needs more than {MaxDfaStates} DFA states.";
+
+    /// <summary>Returns null after adding a field error when the text is missing, too long or not a regex.</summary>
+    private static Regex.Regex? ParseRegex(Validator v, string field, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            v.Add(field, "Enter a regex. Use ε for the empty string.");
+            return null;
+        }
+
+        if (text.Length > MaxRegexLength)
+        {
+            v.Add(field, $"Use {MaxRegexLength} characters or fewer.");
+            return null;
+        }
+
+        var result = Regex.parse(text);
+        if (result.IsError)
+        {
+            v.Add(field, $"Position {result.ErrorValue.Position}: {result.ErrorValue.Message}");
+            return null;
+        }
+
+        return result.ResultValue;
+    }
+
+    private static IEnumerable<DfaStateDto> ToDto(Automata.Dfa dfa)
+        => dfa.States.Select((s, i) => new DfaStateDto(s.Members, s.Accepting, Automata.isDead(dfa, i), s.Next));
 }
