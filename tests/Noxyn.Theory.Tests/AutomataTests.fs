@@ -14,10 +14,6 @@ let private nfa text = toNfa (regex text)
 let private dfa text =
     toDfa 512 (Regex.alphabet text) (nfa text) |> Option.get
 
-let private accepts (dfa: Dfa) (input: string) =
-    let next state symbol = dfa.States[state].Next[List.findIndex ((=) symbol) dfa.Alphabet]
-    dfa.States[Seq.fold next 0 input].Accepting
-
 /// Every string over the alphabet up to the given length.
 let rec private strings alphabet length =
     if length = 0 then

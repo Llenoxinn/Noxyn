@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="Regex.fs" />
     <Compile Include="Automata.fs" />
+    <Compile Include="Equivalence.fs" />
   </ItemGroup>
 
 </Project>

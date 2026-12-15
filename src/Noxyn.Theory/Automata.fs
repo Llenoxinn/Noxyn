@@ -145,6 +145,13 @@ let toDfa (limit: int) (alphabet: char list) (nfa: Nfa) : Dfa option =
                          Accepting = subset.Contains nfa.Accept
                          Next = next } |] }
 
+/// Runs the DFA on a word. Every symbol of the word must be in the alphabet.
+let accepts (dfa: Dfa) (word: string) : bool =
+    let step state symbol =
+        dfa.States[state].Next[List.findIndex ((=) symbol) dfa.Alphabet]
+
+    dfa.States[Seq.fold step 0 word].Accepting
+
 /// A dead state rejects and can never be left.
 let isDead (dfa: Dfa) (index: int) : bool =
     not dfa.States[index].Accepting && dfa.States[index].Next |> Array.forall ((=) index)
