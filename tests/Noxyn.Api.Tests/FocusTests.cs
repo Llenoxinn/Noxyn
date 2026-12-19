@@ -108,6 +108,24 @@ public class FocusTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Post_rejects_times_without_an_offset()
+    {
+        var problem = await _client.PostJsonAsync("/api/focus", Body(start: "2026-12-09T14:00:00", end: "2026-12-09T14:25:00"), HttpStatusCode.BadRequest);
+        Assert.Equal("Start time must include a UTC offset, e.g. 2026-03-10T14:00:00+08:00.", problem.GetProperty("errors").GetProperty("startedAt")[0].GetString());
+        Assert.True(problem.GetProperty("errors").TryGetProperty("endedAt", out _));
+    }
+
+    [Fact]
+    public async Task Get_rejects_a_range_without_an_offset()
+    {
+        var r = await _client.GetAsync("/api/focus/stats?from=2026-12-09&to=2026-12-10T00:00:00%2B08:00");
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        var problem = await r.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(problem.GetProperty("errors").TryGetProperty("from", out _));
+        Assert.False(problem.GetProperty("errors").TryGetProperty("to", out _));
+    }
+
+    [Fact]
     public async Task Get_rejects_a_bad_date()
     {
         var r = await _client.GetAsync("/api/focus/stats?from=banana");

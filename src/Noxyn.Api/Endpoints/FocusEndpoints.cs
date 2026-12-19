@@ -28,6 +28,17 @@ public static class FocusEndpoints
                 v.Add("endedAt", "End time is required.");
             }
 
+            // Without an offset the time is ambiguous, and guessing UTC moves sessions to the wrong Manila day.
+            if (input.StartedAt is { Kind: DateTimeKind.Unspecified })
+            {
+                v.Add("startedAt", "Start time must include a UTC offset, e.g. 2026-03-10T14:00:00+08:00.");
+            }
+
+            if (input.EndedAt is { Kind: DateTimeKind.Unspecified })
+            {
+                v.Add("endedAt", "End time must include a UTC offset, e.g. 2026-03-10T14:25:00+08:00.");
+            }
+
             if (input.StartedAt is { } s && input.EndedAt is { } e && e <= s)
             {
                 v.Add("endedAt", "End time must be after start time.");
@@ -113,9 +124,16 @@ public static class FocusEndpoints
             return null;
         }
 
-        if (DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed))
+        // RoundtripKind leaves a time without an offset as Unspecified, so it can be refused.
+        if (DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var parsed))
         {
-            return parsed.UtcDateTime;
+            if (parsed.Kind != DateTimeKind.Unspecified)
+            {
+                return parsed.ToUniversalTime();
+            }
+
+            v.Add(field, "Must include a UTC offset, e.g. 2026-03-10T00:00:00+08:00.");
+            return null;
         }
 
         v.Add(field, "Must be an ISO 8601 date.");
