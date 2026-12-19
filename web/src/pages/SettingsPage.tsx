@@ -3,11 +3,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { exportUrl, useClassroomStatus } from '../api/hooks'
 import { PageHeader } from '../components/PageHeader'
-import { Badge, Card, SegmentedControl } from '../components/ui'
+import { Badge, Card } from '../components/ui'
 import { ScheduleEditor } from '../features/settings/ScheduleEditor'
 import '../features/settings/settings.css'
-import { useTheme } from '../lib/theme'
-import type { ThemePreference } from '../lib/theme'
+import { THEMES, useTheme } from '../lib/theme'
 import { useRegisterCommands } from '../shell/commandsRegistry'
 import pkg from '../../package.json'
 
@@ -42,16 +41,33 @@ export function SettingsPage() {
 
         <Card role="region" aria-labelledby="set-appearance">
           <h2 id="set-appearance" className="set-section__title">Appearance</h2>
-          <SegmentedControl<ThemePreference>
-            label="Theme"
-            value={theme}
-            onChange={setTheme}
-            options={[
-              { value: 'system', label: 'System' },
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-            ]}
-          />
+          <fieldset className="theme-fieldset">
+            <legend className="sr-only">Theme</legend>
+            <div className="theme-grid">
+              {THEMES.map((option) => {
+                const selected = theme === option.id
+                return (
+                  <label key={option.id} className={selected ? 'theme-card is-selected' : 'theme-card'}>
+                    <input
+                      type="radio"
+                      name="noxyn-theme"
+                      value={option.id}
+                      checked={selected}
+                      onChange={() => setTheme(option.id)}
+                      className="theme-card__input"
+                    />
+                    <span className="theme-card__swatches" aria-hidden="true">
+                      {option.swatches.map((color, idx) => (
+                        <span key={idx} className="theme-card__swatch" style={{ background: color }} />
+                      ))}
+                    </span>
+                    <span className="theme-card__label">{option.label}</span>
+                    <span className="theme-card__hint">{option.hint}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </fieldset>
         </Card>
 
         <Card role="region" aria-labelledby="set-data">

@@ -54,7 +54,7 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 
 ## Theme (`lib/theme.ts`)
 
-`useTheme()` returns `{ theme: 'system'|'light'|'dark', setTheme }`; stored in `localStorage` (try/catch) and applied to `<html>`. `applyStoredTheme()` runs in `main.tsx`. Use it in Settings with a `SegmentedControl`.
+`useTheme()` returns `{ theme, setTheme }` for `system | light | dark | paper | midnight | forest | rose`; stored in `localStorage` (try/catch) and applied to `<html>` with transition suppression. `applyStoredTheme()` runs in `main.tsx`. `THEMES` drives both the Settings swatch picker and the Command Palette theme commands.
 
 ## Shell, shortcuts and command palette (`shell/`)
 
