@@ -32,6 +32,15 @@ public class BacklinkTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Matches_links_with_spaces_inside_the_brackets()
+    {
+        var target = await CreateAsync("Spaced target", "body");
+        var linker = await CreateAsync("Spaced linker", "See [[  spaced TARGET ]].");
+        var list = await _client.GetFromJsonAsync<JsonElement>($"/api/notes/{target}/backlinks");
+        Assert.Equal([linker], list.EnumerateArray().Select(n => n.GetProperty("id").GetInt32()));
+    }
+
+    [Fact]
     public async Task Excludes_the_note_itself()
     {
         var self = await CreateAsync("Self linker", "I mention [[Self linker]] myself.");

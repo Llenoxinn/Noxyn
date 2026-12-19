@@ -17,6 +17,10 @@ public static partial class NoteEndpoints
     [GeneratedRegex(@"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex FencedCode();
 
+    /// <summary>Same pattern as PATTERN in web/src/features/notes/remarkWikiLinks.ts.</summary>
+    [GeneratedRegex(@"\[\[([^\[\]\n]+?)\]\]")]
+    private static partial Regex WikiLinkPattern();
+
     [GeneratedRegex(@"\$\$.*?\$\$", RegexOptions.Singleline)]
     private static partial Regex DisplayMath();
 
@@ -111,10 +115,11 @@ public static partial class NoteEndpoints
                 return Results.NotFound();
             }
 
-            var marker = $"[[{title.Trim()}]]";
+            // Same rule as the web's remarkWikiLinks: the text inside [[ ]] is trimmed and compared ignoring case.
+            var wanted = title.Trim();
             var candidates = await db.Notes.AsNoTracking().Where(n => n.Id != id && n.Body.Contains("[[")).ToListAsync();
             var linking = candidates
-                .Where(n => n.Body.Contains(marker, StringComparison.OrdinalIgnoreCase))
+                .Where(n => WikiLinkPattern().Matches(n.Body).Any(m => string.Equals(m.Groups[1].Value.Trim(), wanted, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id)
                 .Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
             return Results.Ok(linking);
