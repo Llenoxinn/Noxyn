@@ -12,11 +12,11 @@ function FloatCard({ f }: { f: FloatResult }) {
   return (
     <Card className="tool__section">
       <h2>{title}</h2>
-      <p className="float-bits tool__mono" aria-label={`${f.format} bits: sign ${f.sign}, exponent ${f.exponentBits}, fraction ${f.fractionBits}`}>
+      <div role="group" className="float-bits tool__mono" aria-label={`${f.format} bits: sign ${f.sign}, exponent ${f.exponentBits}, fraction ${f.fractionBits}`}>
         <span className="float-bits__sign">{f.sign}</span>
         <span className="float-bits__exponent">{f.exponentBits}</span>
         <span className="float-bits__fraction">{f.fractionBits}</span>
-      </p>
+      </div>
       <dl className="float-fields">
         <dt>Hex</dt>
         <dd className="tool__mono">{f.hex}</dd>
