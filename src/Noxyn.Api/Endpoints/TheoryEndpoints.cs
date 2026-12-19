@@ -54,6 +54,22 @@ public record AnalyzeResult(
     SynthesisDto Synthesis,
     BcnfDto Bcnf);
 
+/// <summary>From is "decimal" (the default) or "hex".</summary>
+public record FloatInput(string? Value, string? From);
+
+/// <summary>Kind is zero, subnormal, normal, infinity or nan. Exponent is the stored (biased) field.</summary>
+public record FloatDto(
+    string Format,
+    string Hex,
+    int Sign,
+    string ExponentBits,
+    string FractionBits,
+    int Exponent,
+    int Bias,
+    int Unbiased,
+    string Kind,
+    string Exact);
+
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
@@ -111,6 +127,28 @@ public static class TheoryEndpoints
             return Results.Ok(new CompareResult(counterexample is null, counterexample, acceptedBy, visits, result.VisitCount));
         });
 
+        group.MapPost("/float/inspect", (FloatInput input) =>
+        {
+            if (input.From is not (null or "decimal" or "hex"))
+            {
+                var v = new Validator();
+                v.Add("from", "Use decimal or hex.");
+                return v.ToResult();
+            }
+
+            var text = input.Value ?? "";
+            if (input.From == "hex")
+            {
+                var read = Float.fromHex(text);
+                return read.IsOk ? Results.Ok(new[] { ToDto(read.ResultValue) }) : FloatError(read.ErrorValue);
+            }
+
+            var parsed = Float.fromDecimal(text);
+            return parsed.IsOk
+                ? Results.Ok(new[] { ToDto(parsed.ResultValue.Item1), ToDto(parsed.ResultValue.Item2) })
+                : FloatError(parsed.ErrorValue);
+        });
+
         group.MapPost("/fd/analyze", (AnalyzeInput input) =>
         {
             var parsed = Normalization.parse(input.Attributes ?? "", input.Dependencies ?? "");
@@ -161,6 +199,25 @@ public static class TheoryEndpoints
                     lost.Select(Dep))));
         });
     }
+
+    private static IResult FloatError(string message)
+    {
+        var v = new Validator();
+        v.Add("value", message);
+        return v.ToResult();
+    }
+
+    private static FloatDto ToDto(Float.Inspection f) => new(
+        f.Format.IsSingle ? "single" : "double",
+        Float.hex(f),
+        f.Sign,
+        Float.exponentBits(f),
+        Float.fractionBits(f),
+        f.Exponent,
+        Float.bias(f.Format),
+        Float.unbiased(f),
+        f.Kind.ToString().ToLowerInvariant(),
+        Float.exact(f));
 
     private static string FormName(Normalization.NormalForm form) => form.Tag switch
     {

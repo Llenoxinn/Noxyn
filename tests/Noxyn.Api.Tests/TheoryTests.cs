@@ -115,6 +115,36 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.False(problem.GetProperty("errors").TryGetProperty("first", out _));
     }
 
+    private Task<JsonElement> Inspect(string? value, string? from = null, HttpStatusCode expected = HttpStatusCode.OK)
+        => _client.PostJsonAsync("/api/theory/float/inspect", new { value, from }, expected);
+
+    [Fact]
+    public async Task Inspect_returns_single_and_double_for_a_decimal()
+    {
+        var result = await Inspect("-6.25");
+        Assert.Equal(
+            """{"format":"single","hex":"C0C80000","sign":1,"exponentBits":"10000001","fractionBits":"10010000000000000000000","exponent":129,"bias":127,"unbiased":2,"kind":"normal","exact":"-6.25"}""",
+            result[0].GetRawText());
+        Assert.Equal("double", result[1].GetProperty("format").GetString());
+        Assert.Equal("C019000000000000", result[1].GetProperty("hex").GetString());
+    }
+
+    [Fact]
+    public async Task Inspect_reads_hex_back()
+    {
+        var result = await Inspect("3DCCCCCD", "hex");
+        Assert.Equal(1, result.GetArrayLength());
+        Assert.Equal("0.100000001490116119384765625", result[0].GetProperty("exact").GetString());
+    }
+
+    [Fact]
+    public async Task Inspect_rejects_bad_input()
+    {
+        Assert.Equal("abc is not a number.", Error(await Inspect("abc", expected: HttpStatusCode.BadRequest), "value"));
+        Assert.Equal("Enter 8 hex digits for a single or 16 for a double.", Error(await Inspect("C0", "hex", HttpStatusCode.BadRequest), "value"));
+        Assert.Equal("Use decimal or hex.", Error(await Inspect("1", "octal", HttpStatusCode.BadRequest), "from"));
+    }
+
     private Task<JsonElement> Analyze(string? attributes, string? dependencies, HttpStatusCode expected = HttpStatusCode.OK)
         => _client.PostJsonAsync("/api/theory/fd/analyze", new { attributes, dependencies }, expected);
 
