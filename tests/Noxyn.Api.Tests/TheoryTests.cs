@@ -114,4 +114,58 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("This regex needs more than 512 DFA states.", Error(problem, "second"));
         Assert.False(problem.GetProperty("errors").TryGetProperty("first", out _));
     }
+
+    private Task<JsonElement> Analyze(string? attributes, string? dependencies, HttpStatusCode expected = HttpStatusCode.OK)
+        => _client.PostJsonAsync("/api/theory/fd/analyze", new { attributes, dependencies }, expected);
+
+    [Fact]
+    public async Task Analyze_returns_every_step_for_the_address_schema()
+    {
+        var result = await Analyze("Street, City, Zip", "Street, City -> Zip\nZip -> City");
+
+        Assert.Equal("""[["Street","City"],["Street","Zip"]]""", result.GetProperty("keys").GetRawText());
+        Assert.Equal("""["Street","City","Zip"]""", result.GetProperty("prime").GetRawText());
+        Assert.Equal("3NF", result.GetProperty("normalForm").GetString());
+        Assert.Equal("""{"left":["Zip"],"right":["City"]}""", result.GetProperty("violation").GetRawText());
+        Assert.Equal("""{"relations":[["Street","City","Zip"]],"keyAdded":false}""", result.GetProperty("synthesis").GetRawText());
+
+        var bcnf = result.GetProperty("bcnf");
+        Assert.Equal("""[["City","Zip"],["Street","Zip"]]""", bcnf.GetProperty("relations").GetRawText());
+        Assert.Equal("""[{"left":["Street","City"],"right":["Zip"]}]""", bcnf.GetProperty("lost").GetRawText());
+        Assert.Equal(
+            """[{"relation":["Street","City","Zip"],"violation":{"left":["Zip"],"right":["City"]},"first":["City","Zip"],"second":["Street","Zip"]}]""",
+            bcnf.GetProperty("steps").GetRawText());
+    }
+
+    [Fact]
+    public async Task Analyze_returns_closures_with_their_steps()
+    {
+        var result = await Analyze("A, B, C, D", "A -> B\nB -> C");
+        var first = result.GetProperty("closures")[0];
+        Assert.Equal("""["A"]""", first.GetProperty("of").GetRawText());
+        Assert.Equal("""["A","B","C"]""", first.GetProperty("closure").GetRawText());
+        Assert.Equal("""[{"dependency":{"left":["A"],"right":["B"]},"added":["B"]},{"dependency":{"left":["B"],"right":["C"]},"added":["C"]}]""", first.GetProperty("steps").GetRawText());
+        Assert.Equal("""[["A","D"]]""", result.GetProperty("keys").GetRawText());
+        Assert.Equal("1NF", result.GetProperty("normalForm").GetString());
+        Assert.Equal(4, result.GetProperty("closures").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Analyze_accepts_missing_dependencies()
+    {
+        var result = await Analyze("A, B", null);
+        Assert.Equal("BCNF", result.GetProperty("normalForm").GetString());
+        Assert.Equal(JsonValueKind.Null, result.GetProperty("violation").ValueKind);
+    }
+
+    [Fact]
+    public async Task Analyze_rejects_bad_input_and_input_over_the_limits()
+    {
+        Assert.Equal("Enter at least one attribute.", Error(await Analyze(null, null, HttpStatusCode.BadRequest), "attributes"));
+        Assert.Equal("Line 1: C is not in the attribute list.", Error(await Analyze("A, B", "A -> C", HttpStatusCode.BadRequest), "dependencies"));
+        Assert.Equal("Use 10 attributes or fewer.", Error(await Analyze("A B C D E F G H I J K", "", HttpStatusCode.BadRequest), "attributes"));
+
+        var tooMany = string.Join('\n', Enumerable.Repeat("A -> B", 21));
+        Assert.Equal("Use 20 dependencies or fewer.", Error(await Analyze("A B", tooMany, HttpStatusCode.BadRequest), "dependencies"));
+    }
 }

@@ -29,6 +29,31 @@ public record VisitDto(string Word, int First, int Second, bool FirstAccepts, bo
 /// <summary>When not equivalent, only AcceptedBy ("first" or "second") accepts the counterexample.</summary>
 public record CompareResult(bool Equivalent, string? Counterexample, string? AcceptedBy, IEnumerable<VisitDto> Visits, int VisitCount);
 
+public record AnalyzeInput(string? Attributes, string? Dependencies);
+
+/// <summary>Attribute lists are in the order the attributes were entered.</summary>
+public record DependencyDto(IEnumerable<string> Left, IEnumerable<string> Right);
+
+public record ClosureStepDto(DependencyDto Dependency, IEnumerable<string> Added);
+
+public record ClosureDto(IEnumerable<string> Of, IEnumerable<string> Closure, IEnumerable<ClosureStepDto> Steps);
+
+public record SynthesisDto(IEnumerable<IEnumerable<string>> Relations, bool KeyAdded);
+
+public record SplitDto(IEnumerable<string> Relation, DependencyDto Violation, IEnumerable<string> First, IEnumerable<string> Second);
+
+public record BcnfDto(IEnumerable<IEnumerable<string>> Relations, IEnumerable<SplitDto> Steps, IEnumerable<DependencyDto> Lost);
+
+/// <summary>Violation breaks the next normal form up, or is null at BCNF.</summary>
+public record AnalyzeResult(
+    IEnumerable<ClosureDto> Closures,
+    IEnumerable<IEnumerable<string>> Keys,
+    IEnumerable<string> Prime,
+    string NormalForm,
+    DependencyDto? Violation,
+    SynthesisDto Synthesis,
+    BcnfDto Bcnf);
+
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
@@ -85,7 +110,65 @@ public static class TheoryEndpoints
             var acceptedBy = counterexample is null ? null : Automata.accepts(first, counterexample) ? "first" : "second";
             return Results.Ok(new CompareResult(counterexample is null, counterexample, acceptedBy, visits, result.VisitCount));
         });
+
+        group.MapPost("/fd/analyze", (AnalyzeInput input) =>
+        {
+            var parsed = Normalization.parse(input.Attributes ?? "", input.Dependencies ?? "");
+            if (parsed.IsError)
+            {
+                var v = new Validator();
+                v.Add(parsed.ErrorValue.Field, parsed.ErrorValue.Message);
+                return v.ToResult();
+            }
+
+            var schema = parsed.ResultValue;
+            var order = schema.Attributes.ToList();
+
+            // F# sets sort by name; show attributes in the order the owner typed them instead.
+            string[] Names(FSharpSet<string> set) => set.OrderBy(order.IndexOf).ToArray();
+            DependencyDto Dep(Normalization.Dependency d) => new(Names(d.Left), Names(d.Right));
+
+            var closures = order.Select(a =>
+            {
+                var start = SetModule.Singleton(a);
+                var steps = Normalization.closureSteps(schema.Dependencies, start);
+                return new ClosureDto([a], Names(Normalization.closure(schema.Dependencies, start)),
+                    steps.Select(s => new ClosureStepDto(Dep(s.Item1), Names(s.Item2))));
+            });
+
+            var keys = Normalization.candidateKeys(schema)
+                .Select(Names)
+                .OrderBy(k => k.Length)
+                .ThenBy(k => string.Join(",", k.Select(a => order.IndexOf(a).ToString("D2"))))
+                .ToList();
+            var prime = order.Where(a => keys.Any(k => k.Contains(a))).ToArray();
+
+            var (form, violation) = Normalization.normalForm(schema);
+            var (synthesized, keyAdded) = Normalization.synthesize(schema);
+            var (relations, splits) = Normalization.decompose(schema);
+            var lost = Normalization.lost(relations, schema.Dependencies);
+
+            return Results.Ok(new AnalyzeResult(
+                closures,
+                keys,
+                prime,
+                FormName(form),
+                violation?.Value is { } broken ? Dep(broken) : null,
+                new SynthesisDto(synthesized.Select(Names), keyAdded),
+                new BcnfDto(
+                    relations.Select(Names),
+                    splits.Select(s => new SplitDto(Names(s.Relation), Dep(s.Violation), Names(s.Parts.Item1), Names(s.Parts.Item2))),
+                    lost.Select(Dep))));
+        });
     }
+
+    private static string FormName(Normalization.NormalForm form) => form.Tag switch
+    {
+        Normalization.NormalForm.Tags.First => "1NF",
+        Normalization.NormalForm.Tags.Second => "2NF",
+        Normalization.NormalForm.Tags.Third => "3NF",
+        _ => "BCNF",
+    };
 
     private static string TooManyStates => $"This regex needs more than {MaxDfaStates} DFA states.";
 
