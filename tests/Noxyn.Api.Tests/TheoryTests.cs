@@ -145,6 +145,42 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("Use decimal or hex.", Error(await Inspect("1", "octal", HttpStatusCode.BadRequest), "from"));
     }
 
+    private Task<JsonElement> Parse(string? grammar, string? input, HttpStatusCode expected = HttpStatusCode.OK)
+        => _client.PostJsonAsync("/api/theory/grammar/parse", new { grammar, input }, expected);
+
+    [Theory]
+    [InlineData("aabb", true)]
+    [InlineData("", true)]
+    [InlineData(null, true)]
+    [InlineData("aab", false)]
+    public async Task Parse_runs_cyk_on_the_cnf_grammar(string? input, bool accepted)
+    {
+        var result = await Parse("S -> aSb | ε", input);
+        Assert.Equal(accepted, result.GetProperty("accepted").GetBoolean());
+        Assert.Equal(accepted ? JsonValueKind.Object : JsonValueKind.Null, result.GetProperty("tree").ValueKind);
+        Assert.Equal(["Original", "START", "DEL", "UNIT", "TERM", "BIN"], result.GetProperty("steps").EnumerateArray().Select(s => s.GetProperty("name").GetString()));
+    }
+
+    [Fact]
+    public async Task Parse_returns_rules_table_and_tree()
+    {
+        var result = await Parse("S -> AB\nA -> a\nB -> b", "ab");
+        Assert.Equal("""{"name":"Original","start":"S","rules":[{"left":"S","right":["A","B"]},{"left":"A","right":["a"]},{"left":"B","right":["b"]}]}""", result.GetProperty("steps")[0].GetRawText());
+        Assert.Equal("""[[["A"],["B"]],[["S"]]]""", result.GetProperty("table").GetRawText());
+        Assert.Equal(
+            """{"symbol":"S","children":[{"symbol":"A","children":[{"symbol":"a","children":[]}]},{"symbol":"B","children":[{"symbol":"b","children":[]}]}]}""",
+            result.GetProperty("tree").GetRawText());
+    }
+
+    [Fact]
+    public async Task Parse_rejects_bad_input_and_input_over_the_limits()
+    {
+        var problem = await Parse("S -> aB", new string('a', 31), HttpStatusCode.BadRequest);
+        Assert.Equal("Line 1: B has no rules.", Error(problem, "grammar"));
+        Assert.Equal("Use 30 characters or fewer.", Error(problem, "input"));
+        Assert.Equal("Use 30 productions or fewer.", Error(await Parse("S -> " + string.Join(" | ", Enumerable.Repeat("a", 31)), "", HttpStatusCode.BadRequest), "grammar"));
+    }
+
     private Task<JsonElement> Analyze(string? attributes, string? dependencies, HttpStatusCode expected = HttpStatusCode.OK)
         => _client.PostJsonAsync("/api/theory/fd/analyze", new { attributes, dependencies }, expected);
 

@@ -70,6 +70,19 @@ public record FloatDto(
     string Kind,
     string Exact);
 
+public record GrammarInput(string? Grammar, string? Input);
+
+/// <summary>An empty Right is ε.</summary>
+public record RuleDto(string Left, IEnumerable<string> Right);
+
+public record GrammarStepDto(string Name, string Start, IEnumerable<RuleDto> Rules);
+
+/// <summary>A tree with no children is a terminal (or ε).</summary>
+public record TreeDto(string Symbol, IEnumerable<TreeDto> Children);
+
+/// <summary>Table[length - 1][i] holds the nonterminals deriving the substring of that length at i.</summary>
+public record GrammarResult(IEnumerable<GrammarStepDto> Steps, IEnumerable<IEnumerable<IEnumerable<string>>> Table, bool Accepted, TreeDto? Tree);
+
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
@@ -149,6 +162,42 @@ public static class TheoryEndpoints
                 : FloatError(parsed.ErrorValue);
         });
 
+        group.MapPost("/grammar/parse", (GrammarInput input) =>
+        {
+            var v = new Validator();
+            var text = input.Input ?? "";
+            if (text.Length > Grammar.MaxInput)
+            {
+                v.Add("input", $"Use {Grammar.MaxInput} characters or fewer.");
+            }
+
+            var parsed = Grammar.parse(input.Grammar ?? "");
+            if (parsed.IsError)
+            {
+                v.Add("grammar", parsed.ErrorValue);
+            }
+
+            if (!v.IsValid)
+            {
+                return v.ToResult();
+            }
+
+            var converted = Grammar.toCnf(parsed.ResultValue);
+            if (converted.IsError)
+            {
+                v.Add("grammar", converted.ErrorValue);
+                return v.ToResult();
+            }
+
+            var steps = converted.ResultValue;
+            var result = Grammar.cyk(steps.Last().Grammar, text);
+            return Results.Ok(new GrammarResult(
+                steps.Select(s => new GrammarStepDto(s.Name, s.Grammar.Start, s.Grammar.Rules.Select(r => new RuleDto(r.Item1, r.Item2)))),
+                result.Table,
+                result.Tree is not null,
+                result.Tree?.Value is { } tree ? ToDto(tree) : null));
+        });
+
         group.MapPost("/fd/analyze", (AnalyzeInput input) =>
         {
             var parsed = Normalization.parse(input.Attributes ?? "", input.Dependencies ?? "");
@@ -199,6 +248,8 @@ public static class TheoryEndpoints
                     lost.Select(Dep))));
         });
     }
+
+    private static TreeDto ToDto(Grammar.Tree tree) => new(tree.Symbol, tree.Children.Select(ToDto));
 
     private static IResult FloatError(string message)
     {
