@@ -3,7 +3,7 @@ import { Badge, Button, Card, Input, Spinner, Textarea } from '../../../componen
 import { StateTable } from '../theory/MachineView'
 import { theoryErrors, useTheory } from '../theory/theoryApi'
 import type { GrammarResult, ParseTree } from '../theory/theoryApi'
-import { ruleLines, treeText } from './grammarLab'
+import { addEpsilon, ruleLines, treeText } from './grammarLab'
 
 const EXAMPLE = { grammar: 'S -> aSb | ε', input: 'aabb' }
 
@@ -123,7 +123,7 @@ export default function GrammarLabTool() {
           />
           <div className="tool__row">
             <Button type="submit" variant="primary" loading={isFetching}>Parse</Button>
-            <Button onClick={() => setForm({ ...form, grammar: form.grammar + 'ε' })}>Add ε</Button>
+            <Button onClick={() => setForm({ ...form, grammar: addEpsilon(form.grammar) })}>Add ε</Button>
           </div>
         </form>
         {general && <p role="alert" className="tool__problems">{general}</p>}

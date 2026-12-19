@@ -12,6 +12,13 @@ export function ruleLines(rules: Rule[]): string[] {
   return [...byLeft].map(([left, alternatives]) => `${left} → ${alternatives.join(' | ')}`)
 }
 
+/** Adds ε as an alternative of the last rule, keeping any trailing new lines. */
+export function addEpsilon(text: string): string {
+  const body = text.trimEnd()
+  const tail = text.slice(body.length)
+  return /(->|→|\|)$/.test(body) ? `${body} ε${tail}` : `${body} | ε${tail}`
+}
+
 /** Bracket form, like [S [A a] b]. */
 export function treeText(tree: ParseTree): string {
   return tree.children.length ? `[${tree.symbol} ${tree.children.map(treeText).join(' ')}]` : tree.symbol

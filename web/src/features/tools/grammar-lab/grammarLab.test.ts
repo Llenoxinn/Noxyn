@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ruleLines, treeText } from './grammarLab'
+import { addEpsilon, ruleLines, treeText } from './grammarLab'
 
 describe('ruleLines', () => {
   it('groups alternatives by left side, in first-seen order, with ε for empty', () => {
@@ -9,6 +9,18 @@ describe('ruleLines', () => {
       { left: 'S0', right: [] },
       { left: 'S', right: ['<a>', 'B'] },
     ])).toEqual(['S0 → S | ε', 'S → a S b | <a> B'])
+  })
+})
+
+describe('addEpsilon', () => {
+  it('adds ε as a new alternative of the last rule', () => {
+    expect(addEpsilon('S -> a')).toBe('S -> a | ε')
+    expect(addEpsilon('S -> aSb\nA -> b\n')).toBe('S -> aSb\nA -> b | ε\n')
+  })
+
+  it('fills an empty alternative', () => {
+    expect(addEpsilon('S -> a |')).toBe('S -> a | ε')
+    expect(addEpsilon('S ->')).toBe('S -> ε')
   })
 })
 
