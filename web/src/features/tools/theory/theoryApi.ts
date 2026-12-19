@@ -122,3 +122,25 @@ export interface GrammarResult {
   accepted: boolean
   tree: ParseTree | null
 }
+
+export type PracticeKind = 'regex' | 'keys'
+
+/** A regex exercise fills alphabet and states (a minimal DFA); a keys exercise fills attributes and dependencies. */
+export interface PracticeExercise {
+  kind: PracticeKind
+  seed: number
+  alphabet: string[] | null
+  states: DfaState[] | null
+  attributes: string[] | null
+  dependencies: Dependency[] | null
+}
+
+/** Regex answers fill counterexample and acceptedBy; key answers fill wrong and missing. */
+export interface PracticeResult {
+  correct: boolean
+  /** '' is the empty string. */
+  counterexample: string | null
+  acceptedBy: 'yours' | 'expected' | null
+  wrong: { key: string[]; reason: 'not a superkey' | 'not minimal' }[] | null
+  missing: number | null
+}

@@ -34,6 +34,13 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('../features/tools/grammar-lab/GrammarLabTool')),
   },
   {
+    id: 'regex-practice',
+    name: 'Regex practice',
+    courseCode: 'CMSC 141',
+    description: 'Write a regex for a generated DFA. Any correct regex passes; a wrong one gets a counterexample.',
+    component: lazy(() => import('../features/tools/practice/PracticeTool').then((m) => ({ default: m.RegexPracticeTool }))),
+  },
+  {
     id: 'base-converter',
     name: 'Base converter',
     courseCode: 'CMSC 133',
@@ -60,6 +67,13 @@ export const TOOLS: ToolDef[] = [
     courseCode: 'CMSC 127',
     description: 'Enter attributes and functional dependencies to get closures, candidate keys, the normal form, a 3NF synthesis and a BCNF decomposition.',
     component: lazy(() => import('../features/tools/normalization/NormalizationTool')),
+  },
+  {
+    id: 'keys-practice',
+    name: 'Key practice',
+    courseCode: 'CMSC 127',
+    description: 'Find every candidate key of a generated relation, with feedback on wrong and missing keys.',
+    component: lazy(() => import('../features/tools/practice/PracticeTool').then((m) => ({ default: m.KeysPracticeTool }))),
   },
   {
     id: 'apa',
