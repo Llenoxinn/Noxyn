@@ -1,25 +1,9 @@
-import { Link } from 'react-router'
 import type { ScheduleSlot, TaskItem } from '../../api/types'
-import { courseColor } from '../../components/ui'
-import {
-  WEEK_END_HOUR,
-  WEEK_START_HOUR,
-  formatDayKey,
-  slotLabel,
-  slotsForDate,
-  timeToMinutes,
-  workloadForDay,
-} from '../../lib/calendar'
+import { formatDayKey, workloadForDay } from '../../lib/calendar'
 import type { DayKey } from '../../lib/calendar'
-import { formatManila } from '../../lib/dates'
 import { DayList } from './DayPanel'
+import { HourAxis, TimeColumn } from './TimeColumn'
 import { WorkloadMeter } from './WorkloadMeter'
-
-const RANGE_MIN = WEEK_START_HOUR * 60
-const RANGE_SPAN = (WEEK_END_HOUR - WEEK_START_HOUR) * 60
-const HOURS = Array.from({ length: WEEK_END_HOUR - WEEK_START_HOUR + 1 }, (_, i) => WEEK_START_HOUR + i)
-
-const pct = (minutes: number) => `${(Math.min(Math.max(minutes - RANGE_MIN, 0), RANGE_SPAN) / RANGE_SPAN) * 100}%`
 
 interface WeekViewProps {
   days: DayKey[]
@@ -27,10 +11,6 @@ interface WeekViewProps {
   tasksMap: Map<DayKey, TaskItem[]>
   slots: ScheduleSlot[]
   onOpenDay: (key: DayKey) => void
-}
-
-function hourLabel(hour: number) {
-  return `${hour % 12 === 0 ? 12 : hour % 12} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
 /** Desktop week: 7 columns on a 7:00 to 21:00 time grid. Hidden under 768px (agenda shows instead). */
@@ -61,52 +41,10 @@ export function WeekGrid({ days, today, tasksMap, slots, onOpenDay }: WeekViewPr
         })}
       </div>
       <div className="cal-week__body">
-        <div className="cal-week__hours" aria-hidden="true">
-          {HOURS.slice(0, -1).map((h) => (
-            <span key={h} style={{ top: pct(h * 60) }}>{hourLabel(h)}</span>
-          ))}
-        </div>
-        {days.map((key) => {
-          const tasks = (tasksMap.get(key) ?? []).filter((t) => !t.completedAt)
-          return (
-            <div key={key} className={['cal-week__col', key === today && 'is-today'].filter(Boolean).join(' ')} role="group" aria-label={formatDayKey(key, 'EEEE d MMMM')}>
-              {HOURS.map((h) => (
-                <span key={h} className="cal-week__line" style={{ top: pct(h * 60) }} aria-hidden="true" />
-              ))}
-              {slotsForDate(slots, key).map((slot) => (
-                <div
-                  key={slot.id}
-                  className="cal-block"
-                  style={{
-                    top: pct(timeToMinutes(slot.startTime)),
-                    height: `calc(${pct(timeToMinutes(slot.endTime))} - ${pct(timeToMinutes(slot.startTime))})`,
-                    ['--block' as string]: courseColor(slot.courseCode),
-                  }}
-                >
-                  <strong>{slot.courseCode}</strong>
-                  <span>{slotLabel(slot)}</span>
-                </div>
-              ))}
-              {tasks.map((task, index) => {
-                const time = formatManila(task.dueAt!, 'HH:mm')
-                // nudge markers that share a half hour so they do not cover each other
-                const bucket = Math.floor(timeToMinutes(time) / 30)
-                const stacked = tasks.slice(0, index).filter((t) => Math.floor(timeToMinutes(formatManila(t.dueAt!, 'HH:mm')) / 30) === bucket).length
-                return (
-                  <Link
-                    key={task.id}
-                    to="/tasks"
-                    className="cal-marker"
-                    style={{ top: `calc(${pct(timeToMinutes(time))} + ${stacked} * var(--space-6))`, ['--block' as string]: courseColor(task.courseCode) }}
-                    title={`${task.title}, due ${time}`}
-                  >
-                    <span className="cal-marker__time">{time}</span> {task.title}
-                  </Link>
-                )
-              })}
-            </div>
-          )
-        })}
+        <HourAxis />
+        {days.map((key) => (
+          <TimeColumn key={key} dayKey={key} today={today} slots={slots} tasks={(tasksMap.get(key) ?? []).filter((t) => !t.completedAt)} />
+        ))}
       </div>
     </div>
   )
