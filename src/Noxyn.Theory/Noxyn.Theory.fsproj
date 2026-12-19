@@ -10,6 +10,7 @@
     <Compile Include="Regex.fs" />
     <Compile Include="Automata.fs" />
     <Compile Include="Equivalence.fs" />
+    <Compile Include="Normalization.fs" />
   </ItemGroup>
 
 </Project>
