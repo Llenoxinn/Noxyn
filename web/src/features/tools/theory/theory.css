@@ -5,3 +5,12 @@
 .theory-diagram .md-mermaid svg { min-width: calc(var(--states) * 5.5rem); height: auto; }
 .theory-rounds { margin: 0; padding-left: var(--space-5); font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .theory-break { overflow-wrap: anywhere; }
+/* Float inspector: sign, exponent and fraction bits in three tints. */
+.float-bits { margin: 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.float-bits > span { padding: 0 var(--space-1); border-radius: var(--radius-sm); }
+.float-bits__sign { background: color-mix(in oklab, var(--danger) 18%, transparent); }
+.float-bits__exponent { background: color-mix(in oklab, var(--accent) 18%, transparent); }
+.float-bits__fraction { background: var(--surface-2); }
+.float-fields { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
+.float-fields dt { color: var(--text-muted); }
+.float-fields dd { margin: 0; }

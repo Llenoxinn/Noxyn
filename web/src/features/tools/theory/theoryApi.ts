@@ -85,3 +85,19 @@ export interface AnalyzeResult {
     lost: Dependency[]
   }
 }
+
+export interface FloatResult {
+  format: 'single' | 'double'
+  hex: string
+  sign: 0 | 1
+  exponentBits: string
+  fractionBits: string
+  /** The stored (biased) exponent field. */
+  exponent: number
+  bias: number
+  /** The power of two actually used; 1 − bias for zero and subnormals. */
+  unbiased: number
+  kind: 'zero' | 'subnormal' | 'normal' | 'infinity' | 'nan'
+  /** The stored value written out in full, with no rounding. */
+  exact: string
+}

@@ -105,6 +105,6 @@ Pushdown automata, nondeterministic or multi-tape machines, saved practice progr
 - [ ] F3 Grammar lab
 - [ ] F4 Turing machine simulator
 - [x] F5 Normalization lab
-- [ ] F6 Float inspector
+- [x] F6 Float inspector
 - [ ] F7 Practice generator
 - [ ] Independent review (W5) and owner walkthrough

@@ -34,6 +34,13 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('../features/tools/base-converter/BaseConverterTool')),
   },
   {
+    id: 'float',
+    name: 'Float inspector',
+    courseCode: 'CMSC 133',
+    description: 'See how a number is stored as an IEEE 754 single and double: sign, exponent and fraction bits, hex and the exact value.',
+    component: lazy(() => import('../features/tools/float/FloatTool')),
+  },
+  {
     id: 'sql',
     name: 'SQL playground',
     courseCode: 'CMSC 127',
