@@ -61,3 +61,27 @@ export function theoryErrors(error: Error | null): { fields: Record<string, stri
   const general = error && Object.keys(fields).length === 0 ? 'Could not reach the API. Check that it is running, then try again.' : null
   return { fields, general }
 }
+
+/** Attribute lists keep the order the attributes were entered. */
+export interface Dependency {
+  left: string[]
+  right: string[]
+}
+
+export interface AnalyzeResult {
+  /** The closure of each single attribute, with the dependencies that fired in order. */
+  closures: { of: string[]; closure: string[]; steps: { dependency: Dependency; added: string[] }[] }[]
+  keys: string[][]
+  prime: string[]
+  normalForm: '1NF' | '2NF' | '3NF' | 'BCNF'
+  /** A dependency that breaks the next normal form up; null at BCNF. */
+  violation: Dependency | null
+  /** keyAdded: the last relation was added only to hold a candidate key. */
+  synthesis: { relations: string[][]; keyAdded: boolean }
+  bcnf: {
+    relations: string[][]
+    steps: { relation: string[]; violation: Dependency; first: string[]; second: string[] }[]
+    /** Dependencies that no relation (or combination of them) can check any more. */
+    lost: Dependency[]
+  }
+}

@@ -41,6 +41,13 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('../features/tools/sql/SqlTool')),
   },
   {
+    id: 'normalization',
+    name: 'Normalization lab',
+    courseCode: 'CMSC 127',
+    description: 'Enter attributes and functional dependencies to get closures, candidate keys, the normal form, a 3NF synthesis and a BCNF decomposition.',
+    component: lazy(() => import('../features/tools/normalization/NormalizationTool')),
+  },
+  {
     id: 'apa',
     name: 'APA citation helper',
     courseCode: 'CMSC 106',
