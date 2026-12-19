@@ -13,6 +13,7 @@
     <Compile Include="Normalization.fs" />
     <Compile Include="Float.fs" />
     <Compile Include="Grammar.fs" />
+    <Compile Include="Practice.fs" />
   </ItemGroup>
 
 </Project>
