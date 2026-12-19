@@ -17,12 +17,13 @@ public static class ExportEndpoints
             var notes = await db.Notes.AsNoTracking().OrderBy(n => n.Id).ToListAsync();
 
             var reviewCards = await db.ReviewCards.AsNoTracking().OrderBy(c => c.NoteId).ThenBy(c => c.CardKey).ToListAsync();
+            var focus = await db.FocusSessions.AsNoTracking().OrderBy(f => f.Id).ToListAsync();
 
             // The owner lives in Asia/Manila (UTC+8, no DST), so name the file by the Manila date.
             var date = clock.GetUtcNow().AddHours(8).ToString("yyyy-MM-dd");
             http.Response.Headers.ContentDisposition = $"attachment; filename=\"noxyn-export-{date}.json\"";
 
-            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards });
+            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus });
         });
     }
 }

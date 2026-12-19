@@ -43,6 +43,7 @@ app.MapTaskEndpoints();
 app.MapScheduleEndpoints();
 app.MapNoteEndpoints();
 app.MapReviewEndpoints();
+app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 
