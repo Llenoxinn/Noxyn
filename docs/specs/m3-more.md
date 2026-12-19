@@ -86,20 +86,20 @@ Grades (BELaude), Google APIs (M0), notifications or OS alerts, recurring tasks 
 
 ## Work split
 
-- [ ] R1 Reject date-times without an offset
-- [ ] R2 Shared Mermaid setup
-- [ ] R3 Task actions use the latest task
-- [ ] R4 Task title limit of 200
-- [ ] R5 Surrogate-safe excerpts
-- [ ] R6 Size caps
-- [ ] R7 Readable excerpts
-- [ ] R8 Next-class card at 360 px
-- [ ] R9 Non-ASCII note search
-- [ ] R10 Enum errors keyed by field
-- [ ] R11 Soft delete and restore
-- [ ] S Spaced-repetition review
-- [ ] T Note backlinks
-- [ ] U Day timeline and inbox
-- [ ] W Focus timer and study stats
-- [ ] Integration on `feat/m3-app`
+- [x] R1 Reject date-times without an offset
+- [x] R2 Shared Mermaid setup
+- [x] R3 Task actions use the latest task
+- [x] R4 Task title limit of 200
+- [x] R5 Surrogate-safe excerpts
+- [x] R6 Size caps
+- [x] R7 Readable excerpts
+- [x] R8 Next-class card at 360 px
+- [x] R9 Non-ASCII note search
+- [x] R10 Enum errors keyed by field
+- [x] R11 Soft delete and restore
+- [x] S Spaced-repetition review
+- [x] T Note backlinks
+- [x] U Day timeline and inbox
+- [x] W Focus timer and study stats
+- [x] Integration on `feat/m3-app`
 - [ ] Independent review (W5) and owner walkthrough

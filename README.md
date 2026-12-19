@@ -8,6 +8,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 - **Tasks & assignments:** manual tasks, plus coursework pulled read-only from Google Classroom.
 - **Calendar:** deadlines and class schedule in one view.
 - **Notes / reviewer:** Markdown notes per course and topic, with math, diagrams and code.
+- **Review and focus:** spaced-repetition cards from notes, a day timeline for time-blocking, and a Pomodoro focus timer with study stats.
 - **Course tools:** small study tools per course, e.g. an automata simulator for CMSC 141.
 
 ## Courses
@@ -36,7 +37,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 
 ## Status
 
-M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
+M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. M3 is integrated on `feat/m3-app` and waits for review: fixes from the M2 review, spaced-repetition review cards (`/review`), note backlinks with `[[Note title]]`, a calendar day view with an inbox you can drag tasks from, and a focus timer with weekly stats (`/focus`). Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
 
 Screenshots from a real browser pass are in [docs/screenshots/](docs/screenshots/).
 
