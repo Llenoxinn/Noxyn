@@ -11,6 +11,7 @@
     <Compile Include="Automata.fs" />
     <Compile Include="Equivalence.fs" />
     <Compile Include="Normalization.fs" />
+    <Compile Include="Float.fs" />
   </ItemGroup>
 
 </Project>

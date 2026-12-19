@@ -11,6 +11,7 @@
     <Compile Include="AutomataTests.fs" />
     <Compile Include="EquivalenceTests.fs" />
     <Compile Include="NormalizationTests.fs" />
+    <Compile Include="FloatTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
