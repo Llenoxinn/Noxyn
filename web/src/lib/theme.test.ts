@@ -1,10 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useTheme } from './theme'
+import { THEMES, isDarkTheme, readStoredTheme, useTheme } from './theme'
 
 afterEach(() => {
   localStorage.clear()
   document.documentElement.removeAttribute('data-theme')
+  document.documentElement.classList.remove('theme-switching')
   vi.restoreAllMocks()
 })
 
@@ -17,6 +18,29 @@ describe('useTheme', () => {
     expect(localStorage.getItem('noxyn-theme')).toBe('dark')
     act(() => result.current.setTheme('system'))
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false)
+  })
+
+  it('applies curated themes and persists them', () => {
+    const { result } = renderHook(() => useTheme())
+    for (const option of THEMES.filter((t) => t.id !== 'system')) {
+      act(() => result.current.setTheme(option.id))
+      expect(document.documentElement.dataset.theme).toBe(option.id)
+      expect(localStorage.getItem('noxyn-theme')).toBe(option.id)
+    }
+  })
+
+  it('ignores unknown stored theme values', () => {
+    localStorage.setItem('noxyn-theme', 'nonexistent')
+    expect(readStoredTheme()).toBe('system')
+  })
+
+  it('reports dark schemes for dark, midnight, and forest', () => {
+    expect(isDarkTheme('dark')).toBe(true)
+    expect(isDarkTheme('midnight')).toBe(true)
+    expect(isDarkTheme('forest')).toBe(true)
+    expect(isDarkTheme('light')).toBe(false)
+    expect(isDarkTheme('paper')).toBe(false)
+    expect(isDarkTheme('rose')).toBe(false)
   })
 
   it('survives blocked storage', () => {

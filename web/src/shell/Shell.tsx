@@ -17,6 +17,7 @@ import { SidebarNav } from './SidebarNav'
 import { useHotkeys } from './useHotkeys'
 import { useLauncherCommands } from '../data/launcherCommands'
 import { useNoteCommands } from '../features/notes/useNoteCommands'
+import { THEMES, saveTheme } from '../lib/theme'
 
 export function Shell() {
   return (
@@ -63,6 +64,13 @@ function ShellInner() {
         run: () => navigate(item.to),
       })),
       { id: 'go-settings', label: 'Go to Settings', group: 'Go to', keywords: ['theme', 'export', 'schedule'], run: () => navigate('/settings') },
+      ...THEMES.map((t) => ({
+        id: `theme-${t.id}`,
+        label: `Theme: ${t.label}`,
+        group: 'Appearance',
+        keywords: ['theme', 'color', 'mode', t.hint],
+        run: () => saveTheme(t.id),
+      })),
     ]
     for (const course of Array.isArray(courses.data) ? courses.data : []) {
       list.push({
@@ -82,6 +90,7 @@ function ShellInner() {
   return (
     <ShellContext.Provider value={actions}>
       <div className="shell">
+        <a href="#main" className="skip-link">Skip to content</a>
         <aside className="shell__sidebar">
           <div className="shell__brand">Noxyn</div>
           <SidebarNav onNewTask={actions.openTaskSheet} />
