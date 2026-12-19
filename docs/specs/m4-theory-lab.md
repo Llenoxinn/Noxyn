@@ -102,7 +102,7 @@ Pushdown automata, nondeterministic or multi-tape machines, saved practice progr
 - [x] F0 Walking skeleton
 - [x] F1 Regex lab
 - [x] F2 Equivalence checker
-- [ ] F3 Grammar lab
+- [x] F3 Grammar lab
 - [ ] F4 Turing machine simulator
 - [x] F5 Normalization lab
 - [x] F6 Float inspector

@@ -101,3 +101,24 @@ export interface FloatResult {
   /** The stored value written out in full, with no rounding. */
   exact: string
 }
+
+/** An empty `right` is ε. */
+export interface Rule {
+  left: string
+  right: string[]
+}
+
+/** A tree with no children is a terminal (or ε). */
+export interface ParseTree {
+  symbol: string
+  children: ParseTree[]
+}
+
+export interface GrammarResult {
+  /** Original, START, DEL, UNIT, TERM, BIN: the last one is in Chomsky normal form. */
+  steps: { name: string; start: string; rules: Rule[] }[]
+  /** table[length - 1][i]: the nonterminals that derive the substring of that length starting at i. */
+  table: string[][][]
+  accepted: boolean
+  tree: ParseTree | null
+}

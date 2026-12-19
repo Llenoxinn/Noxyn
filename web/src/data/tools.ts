@@ -27,6 +27,13 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('../features/tools/regex-lab/RegexLabTool')),
   },
   {
+    id: 'grammar-lab',
+    name: 'Grammar lab',
+    courseCode: 'CMSC 141',
+    description: 'Convert a context-free grammar to Chomsky normal form step by step, then test a string with the CYK table and see a parse tree.',
+    component: lazy(() => import('../features/tools/grammar-lab/GrammarLabTool')),
+  },
+  {
     id: 'base-converter',
     name: 'Base converter',
     courseCode: 'CMSC 133',

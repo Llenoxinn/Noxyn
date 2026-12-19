@@ -14,3 +14,8 @@
 .float-fields { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
 .float-fields dt { color: var(--text-muted); }
 .float-fields dd { margin: 0; }
+/* Grammar lab */
+.grammar-steps { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-4); }
+.grammar-steps h3 { font-size: var(--text-base); margin: 0; }
+.grammar-rules { margin: var(--space-2) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.grammar-tree, .grammar-tree ul { margin: 0; padding-left: var(--space-5); list-style: disc; }
