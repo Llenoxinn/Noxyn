@@ -9,6 +9,7 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<ScheduleSlot> ScheduleSlots => Set<ScheduleSlot>();
     public DbSet<Note> Notes => Set<Note>();
+    public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -45,6 +46,14 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
         {
             e.HasOne<Course>().WithMany().HasForeignKey(n => n.CourseCode).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(n => n.UpdatedAt);
+        });
+
+        modelBuilder.Entity<ReviewCard>(e =>
+        {
+            e.HasKey(c => c.CardKey);
+            e.HasOne<Note>().WithMany().HasForeignKey(c => c.NoteId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(c => c.DueAt);
+            e.HasIndex(c => c.NoteId);
         });
     }
 }

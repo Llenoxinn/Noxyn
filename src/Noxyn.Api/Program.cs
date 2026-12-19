@@ -5,6 +5,7 @@ using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
+using Noxyn.Api.Review;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +31,9 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
     db.Database.Migrate();
-    await TaskEndpoints.PurgeDeletedAsync(db, app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime);
+    var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
+    await TaskEndpoints.PurgeDeletedAsync(db, now);
+    await CardSync.SyncAllAsync(db, now);
 }
 
 app.UseJsonFieldErrors();
@@ -39,6 +42,7 @@ app.MapCourseEndpoints();
 app.MapTaskEndpoints();
 app.MapScheduleEndpoints();
 app.MapNoteEndpoints();
+app.MapReviewEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 

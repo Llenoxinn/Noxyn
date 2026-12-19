@@ -7,6 +7,7 @@ import { NextClassCard } from '../components/NextClassCard'
 import { PageHeader } from '../components/PageHeader'
 import { TaskSheet } from '../components/TaskSheet'
 import { Button, Card, CourseDot, EmptyState, Spinner } from '../components/ui'
+import { ReviewDueCard } from '../features/review/ReviewDueCard'
 import { endOfManilaDay, groupToday } from '../features/tasks/due'
 import { OverdueTriageBar } from '../features/tasks/OverdueTriageBar'
 import { TaskSection } from '../features/tasks/TaskSection'
@@ -47,6 +48,7 @@ export function TodayPage() {
         actions={<Button variant="primary" icon={<Plus size={16} />} onClick={openTaskSheet}>New task</Button>}
       />
       <NextClassCard now={now} />
+      <ReviewDueCard />
 
       {tasks.isPending ? (
         <div className="today-loading"><Spinner label="Loading tasks" /></div>

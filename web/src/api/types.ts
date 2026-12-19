@@ -111,3 +111,23 @@ export interface ValidationProblemDetails {
   detail?: string
   errors?: Record<string, string[]>
 }
+
+/** A flashcard parsed from a note's Q:/A: pair. Box is the Leitner box 1-5. */
+export interface ReviewCard {
+  cardKey: string
+  noteId: number
+  noteTitle: string
+  courseCode: string
+  question: string
+  answer: string
+  box: number
+  dueAt: string
+}
+
+export interface ReviewStats {
+  total: number
+  byCourse: { courseCode: string; due: number }[]
+  nextDueAt: string | null
+}
+
+export type ReviewResult = 'again' | 'good'

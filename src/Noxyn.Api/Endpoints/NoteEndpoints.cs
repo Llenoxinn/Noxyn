@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
+using Noxyn.Api.Review;
 
 namespace Noxyn.Api.Endpoints;
 
@@ -132,6 +133,8 @@ public static partial class NoteEndpoints
             Apply(note, input);
             db.Notes.Add(note);
             await db.SaveChangesAsync();
+            await CardSync.SyncAsync(db, note, now);
+            await db.SaveChangesAsync();
             return Results.Created($"/api/notes/{note.Id}", note);
         });
 
@@ -151,6 +154,7 @@ public static partial class NoteEndpoints
 
             Apply(note, input);
             note.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+            await CardSync.SyncAsync(db, note, note.UpdatedAt);
             await db.SaveChangesAsync();
             return Results.Ok(note);
         });

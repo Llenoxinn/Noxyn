@@ -1,0 +1,38 @@
+/* Review: session card, summary and the Today card. Tokens only. */
+.review-card, .review-done {
+  display: flex; flex-direction: column; gap: var(--space-4);
+  max-width: 40rem; min-width: 0;
+  padding: var(--space-5);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.review-progress { height: 4px; border-radius: var(--radius-full); background: var(--surface-2); overflow: hidden; }
+.review-progress span { display: block; height: 100%; background: var(--accent); transition: width var(--duration-base) var(--ease-out); }
+.review-card__meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2);
+  font-size: var(--text-sm); color: var(--text-muted); min-width: 0;
+}
+.review-card__meta a { color: inherit; overflow-wrap: anywhere; }
+.review-card__count { margin-left: auto; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.review-card__q { font-size: var(--text-xl); line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-card__a {
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+  background: var(--surface-2); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.review-actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; }
+.review-actions kbd {
+  margin-left: var(--space-2); padding: 0 var(--space-2);
+  font: inherit; font-size: var(--text-xs); opacity: 0.7;
+  border: 1px solid currentColor; border-radius: var(--radius-sm);
+}
+@media (hover: none) { .review-actions kbd { display: none; } }
+
+.review-done__score { font-size: var(--text-3xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.review-done__sub, .review-done__next { color: var(--text-muted); }
+.review-done__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+
+a.ui-btn { text-decoration: none; }
+.review-due { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+.review-due__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.review-due__text span { color: var(--text-muted); font-size: var(--text-sm); }
+
+@media (prefers-reduced-motion: reduce) { .review-progress span { transition: none; } }
