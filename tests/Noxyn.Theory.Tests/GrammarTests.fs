@@ -118,3 +118,21 @@ let ``a grammar that blows up is refused`` () =
     match toCnf (grammar text) with
     | Error error -> Assert.Equal("The Chomsky normal form would need more than 500 rules.", error)
     | Ok _ -> failwith "expected an error"
+
+[<Fact>]
+let ``a grammar that would blow up is refused before it is expanded`` () =
+    // 2^25 versions of S: building them would hang, so the count is checked first.
+    let text = "S -> " + String.replicate 25 "A" + "\nA -> a | ε"
+    let watch = System.Diagnostics.Stopwatch.StartNew()
+
+    match toCnf (grammar text) with
+    | Error error -> Assert.Equal("The Chomsky normal form would need more than 500 rules.", error)
+    | Ok _ -> failwith "expected an error"
+
+    Assert.True(watch.ElapsedMilliseconds < 2000L, $"took {watch.ElapsedMilliseconds} ms")
+
+[<Fact>]
+let ``parse limits the grammar length`` () =
+    match parse ("S -> " + String.replicate 2000 "a") with
+    | Error error -> Assert.Equal("Use 2000 characters or fewer.", error)
+    | Ok _ -> failwith "expected an error"

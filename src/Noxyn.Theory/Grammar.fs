@@ -36,6 +36,9 @@ let MaxInput = 30
 [<Literal>]
 let MaxCnfRules = 500
 
+[<Literal>]
+let MaxGrammarLength = 2000
+
 let nonterminals (g: Grammar) = g.Rules |> List.map fst |> List.distinct
 let isNonterminal (g: Grammar) symbol = g.Rules |> List.exists (fun (left, _) -> left = symbol)
 
@@ -61,6 +64,7 @@ let private tokens (text: string) =
 /// One rule per line, like "S -> aSb | ε". The first left side is the start symbol.
 let parse (text: string) : Result<Grammar, string> =
     let lines =
+        if text.Length > MaxGrammarLength then [] else
         text.Split '\n'
         |> Array.toList
         |> List.indexed
@@ -85,6 +89,7 @@ let parse (text: string) : Result<Grammar, string> =
     let read = lines |> List.map readLine
 
     match read |> List.tryPick (function Error e -> Some e | Ok _ -> None) with
+    | _ when text.Length > MaxGrammarLength -> Error $"Use {MaxGrammarLength} characters or fewer."
     | Some error -> Error error
     | None when lines.IsEmpty -> Error "Enter at least one rule, like S -> aSb | ε."
     | None ->
@@ -136,6 +141,8 @@ let private nullable (g: Grammar) =
 
     grow Set.empty
 
+let private tooMany = $"The Chomsky normal form would need more than {MaxCnfRules} rules."
+
 let private delete (g: Grammar) =
     let canVanish = nullable g
 
@@ -148,13 +155,21 @@ let private delete (g: Grammar) =
             let kept = tails |> List.map (fun t -> s :: t)
             if canVanish.Contains s then kept @ tails else kept
 
-    let rules =
+    // A rule with n nullable symbols has 2^n versions. Count them first: building 2^25 lists would hang.
+    let count =
         g.Rules
-        |> List.collect (fun (left, right) -> variants right |> List.map (fun r -> left, r))
-        |> List.filter (fun (left, right) -> not right.IsEmpty || left = g.Start)
-        |> List.distinct
+        |> List.sumBy (fun (_, right) -> 2.0 ** float (right |> List.filter canVanish.Contains |> List.length))
 
-    { g with Rules = rules }
+    if count > float MaxCnfRules then
+        Error tooMany
+    else
+        let rules =
+            g.Rules
+            |> List.collect (fun (left, right) -> variants right |> List.map (fun r -> left, r))
+            |> List.filter (fun (left, right) -> not right.IsEmpty || left = g.Start)
+            |> List.distinct
+
+        Ok { g with Rules = rules }
 
 let private removeUnits (g: Grammar) =
     let isUnit (_, right) =
@@ -226,19 +241,21 @@ let private binarize (g: Grammar) =
 /// Every intermediate grammar, from the original to CNF.
 let toCnf (g: Grammar) : Result<Step list, string> =
     let stages =
-        [ "START", start; "DEL", delete; "UNIT", removeUnits; "TERM", terminals; "BIN", binarize ]
+        [ "START", start >> Ok
+          "DEL", delete
+          "UNIT", removeUnits >> Ok
+          "TERM", terminals >> Ok
+          "BIN", binarize >> Ok ]
 
     (Ok [ { Name = "Original"; Grammar = g } ], stages)
     ||> List.fold (fun found (name, convert) ->
         match found with
         | Error e -> Error e
         | Ok steps ->
-            let next = convert (List.last steps).Grammar
-
-            if next.Rules.Length > MaxCnfRules then
-                Error $"The Chomsky normal form would need more than {MaxCnfRules} rules."
-            else
-                Ok(steps @ [ { Name = name; Grammar = next } ]))
+            match convert (List.last steps).Grammar with
+            | Error e -> Error e
+            | Ok next when next.Rules.Length > MaxCnfRules -> Error tooMany
+            | Ok next -> Ok(steps @ [ { Name = name; Grammar = next } ]))
 
 /// Runs CYK on a CNF grammar and returns the table and, when the input is accepted, one parse tree.
 let cyk (g: Grammar) (input: string) : CykResult =

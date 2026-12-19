@@ -173,6 +173,14 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Parse_refuses_a_grammar_that_would_blow_up_and_long_text()
+    {
+        var huge = "S -> " + new string('A', 25) + "\nA -> a | ε";
+        Assert.Equal("The Chomsky normal form would need more than 500 rules.", Error(await Parse(huge, "a", HttpStatusCode.BadRequest), "grammar"));
+        Assert.Equal("Use 2000 characters or fewer.", Error(await Parse("S -> " + new string('a', 2000), "a", HttpStatusCode.BadRequest), "grammar"));
+    }
+
+    [Fact]
     public async Task Parse_rejects_bad_input_and_input_over_the_limits()
     {
         var problem = await Parse("S -> aB", new string('a', 31), HttpStatusCode.BadRequest);
