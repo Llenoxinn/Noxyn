@@ -90,6 +90,7 @@ function ShellInner() {
   return (
     <ShellContext.Provider value={actions}>
       <div className="shell">
+        <a href="#main" className="skip-link">Skip to content</a>
         <aside className="shell__sidebar">
           <div className="shell__brand">Noxyn</div>
           <SidebarNav onNewTask={actions.openTaskSheet} />
