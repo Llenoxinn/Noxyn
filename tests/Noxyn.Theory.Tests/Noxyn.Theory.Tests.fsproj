@@ -14,6 +14,7 @@
     <Compile Include="FloatTests.fs" />
     <Compile Include="GrammarTests.fs" />
     <Compile Include="PracticeTests.fs" />
+    <Compile Include="TuringTests.fs" />
   </ItemGroup>
 
   <ItemGroup>

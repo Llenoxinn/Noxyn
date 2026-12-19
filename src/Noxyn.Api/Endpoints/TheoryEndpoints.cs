@@ -103,6 +103,17 @@ public record WrongKeyDto(IEnumerable<string> Key, string Reason);
 /// <summary>Regex answers fill Counterexample and AcceptedBy ("yours" or "expected"); key answers fill Wrong and Missing.</summary>
 public record PracticeResult(bool Correct, string? Counterexample, string? AcceptedBy, IEnumerable<WrongKeyDto>? Wrong, int? Missing);
 
+public record TuringInput(string? Rules, string? Accept, string? Reject, string? Input);
+
+/// <summary>Head is an index into Tape. Blank cells are _.</summary>
+public record ConfigDto(string State, string Tape, int Head);
+
+/// <summary>
+/// Status is accepted, rejected or step-limit. Trace holds the first configurations; Truncated says the run was longer.
+/// Reason says why a rejected run stopped.
+/// </summary>
+public record TuringResult(string Status, string Reason, int Steps, bool Truncated, IEnumerable<ConfigDto> Trace, ConfigDto Final);
+
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
@@ -292,6 +303,40 @@ public static class TheoryEndpoints
                 k.Wrong.Select(w => new WrongKeyDto(w.Item1.OrderBy(order.IndexOf), w.Item2)), k.Missing));
         });
 
+        group.MapPost("/turing/run", (TuringInput input) =>
+        {
+            var v = new Validator();
+            var parsed = Turing.parse(input.Rules ?? "", input.Accept ?? "", input.Reject ?? "");
+            if (parsed.IsError)
+            {
+                var message = parsed.ErrorValue;
+                v.Add(message.Contains("accept state") ? "accept" : message.Contains("reject state") || message.Contains("must differ") ? "reject" : "rules", message);
+                return v.ToResult();
+            }
+
+            var run = Turing.run(parsed.ResultValue, input.Input ?? "");
+            if (run.IsError)
+            {
+                v.Add("input", run.ErrorValue);
+                return v.ToResult();
+            }
+
+            var result = run.ResultValue;
+            var status = result.Status.Tag switch
+            {
+                Turing.Status.Tags.Accepted => "accepted",
+                Turing.Status.Tags.Rejected => "rejected",
+                _ => "step-limit",
+            };
+            return Results.Ok(new TuringResult(
+                status,
+                result.Reason,
+                result.Steps,
+                result.Steps + 1 > result.Trace.Length,
+                result.Trace.Select(ToDto),
+                ToDto(result.Final)));
+        });
+
         group.MapPost("/fd/analyze", (AnalyzeInput input) =>
         {
             var parsed = Normalization.parse(input.Attributes ?? "", input.Dependencies ?? "");
@@ -354,6 +399,8 @@ public static class TheoryEndpoints
         v.Add("kind", "Use regex or keys.");
         return v.ToResult();
     }
+
+    private static ConfigDto ToDto(Turing.Config c) => new(c.State, c.Tape, c.Head);
 
     private static TreeDto ToDto(Grammar.Tree tree) => new(tree.Symbol, tree.Children.Select(ToDto));
 

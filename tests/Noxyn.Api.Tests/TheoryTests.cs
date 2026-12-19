@@ -292,4 +292,68 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var tooMany = string.Join('\n', Enumerable.Repeat("A -> B", 21));
         Assert.Equal("Use 20 dependencies or fewer.", Error(await Analyze("A B", tooMany, HttpStatusCode.BadRequest), "dependencies"));
     }
+
+    private const string AnBn =
+        "q0, a -> q1, X, R\nq0, Y -> q3, Y, R\nq0, _ -> qa, _, S\nq1, a -> q1, a, R\nq1, Y -> q1, Y, R\nq1, b -> q2, Y, L\n"
+        + "q2, a -> q2, a, L\nq2, Y -> q2, Y, L\nq2, X -> q0, X, R\nq3, Y -> q3, Y, R\nq3, _ -> qa, _, S";
+
+    private Task<JsonElement> Turing(string? rules, string? input, HttpStatusCode expected = HttpStatusCode.OK, string? accept = "qa", string? reject = "qr")
+        => _client.PostJsonAsync("/api/theory/turing/run", new { rules, accept, reject, input }, expected);
+
+    [Theory]
+    [InlineData("aabb", "accepted")]
+    [InlineData("", "accepted")]
+    [InlineData(null, "accepted")]
+    [InlineData("abb", "rejected")]
+    public async Task Turing_decides_a_n_b_n(string? input, string status)
+    {
+        var result = await Turing(AnBn, input);
+        Assert.Equal(status, result.GetProperty("status").GetString());
+        Assert.False(result.GetProperty("truncated").GetBoolean());
+        Assert.Equal(result.GetProperty("steps").GetInt32() + 1, result.GetProperty("trace").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Turing_returns_configurations_and_the_reason_for_a_reject()
+    {
+        var result = await Turing(AnBn, "abb");
+        Assert.Equal("""{"state":"q0","tape":"abb","head":0}""", result.GetProperty("trace")[0].GetRawText());
+        Assert.Equal("""{"state":"q1","tape":"Xbb","head":1}""", result.GetProperty("trace")[1].GetRawText());
+        Assert.Equal("no rule for state q3 reading b", result.GetProperty("reason").GetString());
+        Assert.Equal("q3", result.GetProperty("final").GetProperty("state").GetString());
+    }
+
+    [Fact]
+    public async Task Turing_stops_a_machine_that_never_halts_at_10000_steps()
+    {
+        var result = await Turing("q0, _ -> q0, _, R", "");
+        Assert.Equal("step-limit", result.GetProperty("status").GetString());
+        Assert.Equal(10000, result.GetProperty("steps").GetInt32());
+        Assert.Equal(500, result.GetProperty("trace").GetArrayLength());
+        Assert.True(result.GetProperty("truncated").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Turing_reports_rule_errors_with_the_line_number()
+    {
+        Assert.Equal("Line 2: the move must be L, R or S.", Error(await Turing("q0, a -> q0, a, R\nq0, b -> q0, b, Up", "", HttpStatusCode.BadRequest), "rules"));
+        Assert.Equal("Line 2: q0 already has a rule for a; the machine must be deterministic.", Error(await Turing("q0, a -> q0, a, R\nq0, a -> q1, a, L", "", HttpStatusCode.BadRequest), "rules"));
+    }
+
+    [Fact]
+    public async Task Turing_checks_the_accept_and_reject_names_and_the_input()
+    {
+        Assert.Equal("The accept and reject states must differ.", Error(await Turing(AnBn, "", HttpStatusCode.BadRequest, "qa", "qa"), "reject"));
+        Assert.Equal("Name the accept state with letters and digits only.", Error(await Turing(AnBn, "", HttpStatusCode.BadRequest, null), "accept"));
+        Assert.Equal("The input cannot contain spaces or the blank symbol _.", Error(await Turing(AnBn, "a_b", HttpStatusCode.BadRequest), "input"));
+    }
+
+    [Fact]
+    public async Task Turing_accepts_100_rules_and_100_characters_and_rejects_one_more()
+    {
+        string Rules(int n) => string.Join("\n", Enumerable.Range(1, n).Select(i => $"q{i}, a -> q{i}, a, R"));
+        await Turing(Rules(100), new string('a', 100));
+        Assert.Equal("Use 100 rules or fewer.", Error(await Turing(Rules(101), "", HttpStatusCode.BadRequest), "rules"));
+        Assert.Equal("Use 100 characters or fewer.", Error(await Turing(AnBn, new string('a', 101), HttpStatusCode.BadRequest), "input"));
+    }
 }

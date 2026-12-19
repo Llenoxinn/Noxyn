@@ -41,6 +41,13 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('../features/tools/practice/PracticeTool').then((m) => ({ default: m.RegexPracticeTool }))),
   },
   {
+    id: 'turing',
+    name: 'Turing machine',
+    courseCode: 'CMSC 141',
+    description: 'Write a deterministic Turing machine as a rule table, then step through its run and watch the tape and head.',
+    component: lazy(() => import('../features/tools/turing/TuringTool')),
+  },
+  {
     id: 'base-converter',
     name: 'Base converter',
     courseCode: 'CMSC 133',
