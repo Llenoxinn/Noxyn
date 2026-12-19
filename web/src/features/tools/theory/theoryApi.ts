@@ -122,3 +122,22 @@ export interface GrammarResult {
   accepted: boolean
   tree: ParseTree | null
 }
+
+/** A Turing machine configuration. `head` is an index into `tape`; blank cells are _. */
+export interface TuringConfig {
+  state: string
+  tape: string
+  head: number
+}
+
+export interface TuringResult {
+  status: 'accepted' | 'rejected' | 'step-limit'
+  /** Why a rejected run stopped. */
+  reason: string
+  /** Every step taken, even when `trace` was cut short. */
+  steps: number
+  /** True when `trace` holds only the first configurations of a longer run. */
+  truncated: boolean
+  trace: TuringConfig[]
+  final: TuringConfig
+}
