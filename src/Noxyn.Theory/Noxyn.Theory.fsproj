@@ -12,6 +12,7 @@
     <Compile Include="Equivalence.fs" />
     <Compile Include="Normalization.fs" />
     <Compile Include="Float.fs" />
+    <Compile Include="Grammar.fs" />
   </ItemGroup>
 
 </Project>

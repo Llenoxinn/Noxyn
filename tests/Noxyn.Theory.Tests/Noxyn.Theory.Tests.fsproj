@@ -12,6 +12,7 @@
     <Compile Include="EquivalenceTests.fs" />
     <Compile Include="NormalizationTests.fs" />
     <Compile Include="FloatTests.fs" />
+    <Compile Include="GrammarTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
