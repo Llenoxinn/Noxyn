@@ -181,6 +181,56 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("Use 30 productions or fewer.", Error(await Parse("S -> " + string.Join(" | ", Enumerable.Repeat("a", 31)), "", HttpStatusCode.BadRequest), "grammar"));
     }
 
+    private Task<JsonElement> NewExercise(string? kind, int? seed, HttpStatusCode expected = HttpStatusCode.OK)
+        => _client.PostJsonAsync("/api/theory/practice/new", new { kind, seed }, expected);
+
+    private Task<JsonElement> CheckAnswer(string? kind, int? seed, string? answer, HttpStatusCode expected = HttpStatusCode.OK)
+        => _client.PostJsonAsync("/api/theory/practice/check", new { kind, seed, answer }, expected);
+
+    [Fact]
+    public async Task Practice_repeats_an_exercise_for_the_same_seed()
+    {
+        var first = await NewExercise("regex", 42);
+        var again = await NewExercise("regex", 42);
+        Assert.Equal(first.GetRawText(), again.GetRawText());
+        Assert.Equal(42, first.GetProperty("seed").GetInt32());
+        Assert.Equal(JsonValueKind.Array, first.GetProperty("states").ValueKind);
+
+        var keys = await NewExercise("keys", null);
+        Assert.True(keys.GetProperty("seed").GetInt32() > 0);
+        Assert.Equal(JsonValueKind.Array, keys.GetProperty("dependencies").ValueKind);
+    }
+
+    [Fact]
+    public async Task Practice_checks_a_regex_answer()
+    {
+        var wrong = await CheckAnswer("regex", 42, "∅");
+        Assert.False(wrong.GetProperty("correct").GetBoolean());
+        Assert.Equal("expected", wrong.GetProperty("acceptedBy").GetString());
+        Assert.Equal(JsonValueKind.String, wrong.GetProperty("counterexample").ValueKind);
+
+        Assert.Equal("Position 1: This ( is never closed.", Error(await CheckAnswer("regex", 42, "(a", HttpStatusCode.BadRequest), "answer"));
+    }
+
+    [Fact]
+    public async Task Practice_checks_a_keys_answer()
+    {
+        var exercise = await NewExercise("keys", 3);
+        var all = string.Join(",", exercise.GetProperty("attributes").EnumerateArray().Select(a => a.GetString()));
+        var result = await CheckAnswer("keys", 3, all);
+        Assert.False(result.GetProperty("correct").GetBoolean());
+        Assert.Equal("not minimal", result.GetProperty("wrong")[0].GetProperty("reason").GetString());
+        Assert.True(result.GetProperty("missing").GetInt32() >= 1);
+    }
+
+    [Fact]
+    public async Task Practice_rejects_bad_requests()
+    {
+        Assert.Equal("Use regex or keys.", Error(await NewExercise("dfa", 1, HttpStatusCode.BadRequest), "kind"));
+        Assert.Equal("Seed is required.", Error(await CheckAnswer("keys", null, "A", HttpStatusCode.BadRequest), "seed"));
+        Assert.Equal("Use 200 characters or fewer.", Error(await CheckAnswer("regex", 1, new string('a', 201), HttpStatusCode.BadRequest), "answer"));
+    }
+
     private Task<JsonElement> Analyze(string? attributes, string? dependencies, HttpStatusCode expected = HttpStatusCode.OK)
         => _client.PostJsonAsync("/api/theory/fd/analyze", new { attributes, dependencies }, expected);
 

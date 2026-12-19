@@ -83,6 +83,26 @@ public record TreeDto(string Symbol, IEnumerable<TreeDto> Children);
 /// <summary>Table[length - 1][i] holds the nonterminals deriving the substring of that length at i.</summary>
 public record GrammarResult(IEnumerable<GrammarStepDto> Steps, IEnumerable<IEnumerable<IEnumerable<string>>> Table, bool Accepted, TreeDto? Tree);
 
+/// <summary>Kind is "regex" or "keys". A missing seed picks a random one.</summary>
+public record PracticeInput(string? Kind, int? Seed);
+
+/// <summary>A regex exercise fills Alphabet and States (a minimal DFA); a keys exercise fills Attributes and Dependencies.</summary>
+public record PracticeExercise(
+    string Kind,
+    int Seed,
+    IEnumerable<char>? Alphabet,
+    IEnumerable<DfaStateDto>? States,
+    IEnumerable<string>? Attributes,
+    IEnumerable<DependencyDto>? Dependencies);
+
+public record PracticeAnswer(string? Kind, int? Seed, string? Answer);
+
+/// <summary>Reason is "not a superkey" or "not minimal".</summary>
+public record WrongKeyDto(IEnumerable<string> Key, string Reason);
+
+/// <summary>Regex answers fill Counterexample and AcceptedBy ("yours" or "expected"); key answers fill Wrong and Missing.</summary>
+public record PracticeResult(bool Correct, string? Counterexample, string? AcceptedBy, IEnumerable<WrongKeyDto>? Wrong, int? Missing);
+
 /// <summary>HTTP edge of the F# theory library: checks limits and maps F# values to plain records.</summary>
 public static class TheoryEndpoints
 {
@@ -198,6 +218,80 @@ public static class TheoryEndpoints
                 result.Tree?.Value is { } tree ? ToDto(tree) : null));
         });
 
+        group.MapPost("/practice/new", (PracticeInput input) =>
+        {
+            if (PracticeKindError(input.Kind) is { } invalid)
+            {
+                return invalid;
+            }
+
+            var seed = input.Seed ?? Random.Shared.Next(1, 1_000_000);
+            if (input.Kind == "regex")
+            {
+                var exercise = Practice.regexExercise(seed);
+                return Results.Ok(new PracticeExercise("regex", seed, exercise.Dfa.Alphabet, ToDto(exercise.Dfa), null, null));
+            }
+
+            var schema = Practice.keysExercise(seed).Schema;
+            var order = schema.Attributes.ToList();
+            string[] Names(FSharpSet<string> set) => set.OrderBy(order.IndexOf).ToArray();
+            return Results.Ok(new PracticeExercise("keys", seed, null, null, order,
+                schema.Dependencies.Select(d => new DependencyDto(Names(d.Left), Names(d.Right)))));
+        });
+
+        group.MapPost("/practice/check", (PracticeAnswer input) =>
+        {
+            if (PracticeKindError(input.Kind) is { } invalid)
+            {
+                return invalid;
+            }
+
+            var v = new Validator();
+            if (input.Seed is not { } seed)
+            {
+                v.Add("seed", "Seed is required.");
+                return v.ToResult();
+            }
+
+            if ((input.Answer ?? "").Length > MaxRegexLength)
+            {
+                v.Add("answer", $"Use {MaxRegexLength} characters or fewer.");
+                return v.ToResult();
+            }
+
+            if (input.Kind == "regex")
+            {
+                if (string.IsNullOrWhiteSpace(input.Answer))
+                {
+                    v.Add("answer", "Enter a regex. Use ε for the empty string.");
+                    return v.ToResult();
+                }
+
+                var checkedRegex = Practice.checkRegex(seed, input.Answer);
+                if (checkedRegex.IsError)
+                {
+                    v.Add("answer", checkedRegex.ErrorValue);
+                    return v.ToResult();
+                }
+
+                var r = checkedRegex.ResultValue;
+                var word = r.Counterexample?.Value;
+                return Results.Ok(new PracticeResult(r.Correct, word, word is null ? null : r.AcceptedByYours ? "yours" : "expected", null, null));
+            }
+
+            var checkedKeys = Practice.checkKeys(seed, input.Answer ?? "");
+            if (checkedKeys.IsError)
+            {
+                v.Add("answer", checkedKeys.ErrorValue);
+                return v.ToResult();
+            }
+
+            var order = Practice.keysExercise(seed).Schema.Attributes.ToList();
+            var k = checkedKeys.ResultValue;
+            return Results.Ok(new PracticeResult(k.Correct, null, null,
+                k.Wrong.Select(w => new WrongKeyDto(w.Item1.OrderBy(order.IndexOf), w.Item2)), k.Missing));
+        });
+
         group.MapPost("/fd/analyze", (AnalyzeInput input) =>
         {
             var parsed = Normalization.parse(input.Attributes ?? "", input.Dependencies ?? "");
@@ -247,6 +341,18 @@ public static class TheoryEndpoints
                     splits.Select(s => new SplitDto(Names(s.Relation), Dep(s.Violation), Names(s.Parts.Item1), Names(s.Parts.Item2))),
                     lost.Select(Dep))));
         });
+    }
+
+    private static IResult? PracticeKindError(string? kind)
+    {
+        if (kind is "regex" or "keys")
+        {
+            return null;
+        }
+
+        var v = new Validator();
+        v.Add("kind", "Use regex or keys.");
+        return v.ToResult();
     }
 
     private static TreeDto ToDto(Grammar.Tree tree) => new(tree.Symbol, tree.Children.Select(ToDto));
