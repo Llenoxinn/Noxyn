@@ -1,0 +1,1267 @@
+[
+  {
+    "id": "tob-forensics-guide",
+    "kind": "lesson",
+    "category": "forensics",
+    "platform": "trailofbits",
+    "title": "CTF Field Guide: Forensics",
+    "url": "https://trailofbits.github.io/ctf/forensics/",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "The forensics toolbox: file formats, metadata, disk images, memory and pcaps",
+    "pairs": [
+      "cd-webstrike",
+      "cd-the-crime"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "wireshark-users-guide",
+    "kind": "lesson",
+    "category": "forensics",
+    "platform": "wireshark",
+    "title": "Wireshark User's Guide",
+    "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "wireshark"
+    ],
+    "learn": "Capture filters vs display filters, following streams, exporting objects",
+    "pairs": [
+      "cd-webstrike",
+      "cd-poisonedcredentials"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "vol3-windows-tutorial",
+    "kind": "lesson",
+    "category": "forensics",
+    "platform": "volatility",
+    "title": "Volatility 3: Windows tutorial",
+    "url": "https://volatility3.readthedocs.io/en/latest/getting-started-windows-tutorial.html",
+    "rung": 3,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "volatility"
+    ],
+    "learn": "Listing processes, network connections and command lines from a memory image",
+    "pairs": [
+      "cd-ramnit",
+      "cd-reveal"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-webstrike",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "WebStrike",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/webstrike/",
+    "rung": 1,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Trace a web-shell upload and exfiltration in a pcap",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-poisonedcredentials",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "PoisonedCredentials",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/poisonedcredentials/",
+    "rung": 2,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Spot LLMNR/NBT-NS poisoning and stolen NTLM credentials",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "u42-wireshark-quiz-redline-stealer",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "unit42",
+    "title": "Unit 42 Wireshark Quiz: RedLine Stealer",
+    "url": "https://unit42.paloaltonetworks.com/wireshark-quiz-redline-stealer/",
+    "rung": 3,
+    "difficulty": 2,
+    "estMinutes": 75,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Guided pcap questions on stealer exfiltration",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://unit42.paloaltonetworks.com/wireshark-quiz-redline-stealer-answers/",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-tomcat-takeover",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Tomcat Takeover",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/tomcat-takeover/",
+    "rung": 4,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Follow a brute force into Tomcat manager to a reverse shell",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2026-02-28",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Easy As 123",
+    "url": "https://www.malware-traffic-analysis.net/2026/02/28/index.html",
+    "rung": 5,
+    "difficulty": 2,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Identify an infected host, its user and the malware family from traffic",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2026/02/28/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-psexec-hunt",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "PsExec Hunt",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/psexec-hunt/",
+    "rung": 6,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Track lateral movement over SMB with PsExec",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-openfire",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Openfire",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/openfire/",
+    "rung": 7,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Reconstruct exploitation of an Openfire server from a pcap",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-the-crime",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "The Crime",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/the-crime/",
+    "rung": 8,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Pull app data out of an Android extraction with ALEAPP and SQLite",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-insider",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Insider",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/insider/",
+    "rung": 9,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Investigate a suspect's disk image in FTK Imager",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-jetbrains",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "JetBrains",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/jetbrains/",
+    "rung": 10,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Investigate exploitation of a TeamCity server",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-lockdown",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Lockdown",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/lockdown/",
+    "rung": 11,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark",
+      "volatility"
+    ],
+    "learn": "Combine a pcap, a memory image (Volatility 3) and malware strings to trace a server compromise",
+    "warnings": [
+      "large-download",
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-ramnit",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Ramnit",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/ramnit/",
+    "rung": 12,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Find the malicious process and its C2 in a memory dump",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-reveal",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Reveal",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/reveal/",
+    "rung": 13,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Memory forensics of a malicious PowerShell launch",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-xlmrat",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "XLMRat",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/xlmrat/",
+    "rung": 14,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Carve and deobfuscate a RAT delivered over HTTP",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-redline",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "RedLine",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/redline/",
+    "rung": 15,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Identify a RedLine-style stealer and its exfiltration in memory",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2025-01-22",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Download from Fake Software Site",
+    "url": "https://www.malware-traffic-analysis.net/2025/01/22/index.html",
+    "rung": 16,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Trace an infection that starts at a fake download page",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2025/01/22/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-maranhao",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Maranhao",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/maranhao/",
+    "rung": 17,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Windows triage with event logs, registry and prefetch (Eric Zimmerman tools)",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-fakegpt",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "FakeGPT",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/fakegpt/",
+    "rung": 18,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Analyze a malicious browser extension",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "u42-wireshark-quiz-icedid",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "unit42",
+    "title": "Unit 42 Wireshark Quiz: IcedID",
+    "url": "https://unit42.paloaltonetworks.com/wireshark-quiz-icedid/",
+    "rung": 19,
+    "difficulty": 3,
+    "estMinutes": 75,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Guided pcap questions on an IcedID infection",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://unit42.paloaltonetworks.com/wireshark-quiz-icedid-answers/",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2024-07-30",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "You Dirty Rat!",
+    "url": "https://www.malware-traffic-analysis.net/2024/07/30/index.html",
+    "rung": 20,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Identify RAT traffic and the infected Windows host",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2024/07/30/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-acoustic",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Acoustic",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/acoustic/",
+    "rung": 21,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "VoIP forensics: SIP and RTP calls in a pcap",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-hawkeye",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "HawkEye",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/hawkeye/",
+    "rung": 22,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Keylogger exfiltration over SMTP",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2024-08-15",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "WarmCookie",
+    "url": "https://www.malware-traffic-analysis.net/2024/08/15/index.html",
+    "rung": 23,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Recognize WarmCookie loader traffic patterns",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2024/08/15/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-packetmaze",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "PacketMaze",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/packetmaze/",
+    "rung": 24,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Answer many small questions across protocols in one big pcap",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-hammered",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Hammered",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/hammered/",
+    "rung": 25,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Read Linux auth and web logs to reconstruct a brute force",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-hacked",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Hacked",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/hacked/",
+    "rung": 26,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "linux"
+    ],
+    "learn": "Mount a Linux disk image, read logins and crack shadow hashes",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "u42-march-wireshark-gozi",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "unit42",
+    "title": "Unit 42 Wireshark Quiz: Gozi",
+    "url": "https://unit42.paloaltonetworks.com/march-wireshark-gozi/",
+    "rung": 27,
+    "difficulty": 3,
+    "estMinutes": 75,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Guided pcap questions on a Gozi infection",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://unit42.paloaltonetworks.com/march-wireshark-gozi-answers/",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-malware-traffic-analysis-1",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Malware Traffic Analysis 1",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/malware-traffic-analysis-1/",
+    "rung": 28,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark",
+      "suricata"
+    ],
+    "learn": "Triage an infection with Suricata alerts, NetworkMiner and Wireshark",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2024-11-26",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Nemotodes",
+    "url": "https://www.malware-traffic-analysis.net/2024/11/26/index.html",
+    "rung": 29,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Infection chain analysis with multiple stages",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2024/11/26/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-silent-breach",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Silent Breach",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/silent-breach/",
+    "rung": 30,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Disk image triage: browser databases, strings and decoding",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-bluesky-ransomware",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "BlueSky Ransomware",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/bluesky-ransomware/",
+    "rung": 31,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Follow a ransomware intrusion from MSSQL brute force to encryption",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-dumpme",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "DumpMe",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/dumpme/",
+    "rung": 32,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Find an injected process and its C2 in a Windows memory dump",
+    "warnings": [
+      "large-download",
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-africanfalls",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "AfricanFalls",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/africanfalls/",
+    "rung": 33,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Windows disk forensics with Autopsy: recycle bin, prefetch, shellbags",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "u42-feb-wireshark-quiz",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "unit42",
+    "title": "Unit 42 Wireshark Quiz, February 2023",
+    "url": "https://unit42.paloaltonetworks.com/feb-wireshark-quiz/",
+    "rung": 34,
+    "difficulty": 3,
+    "estMinutes": 75,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Guided pcap questions on an infection chain",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://unit42.paloaltonetworks.com/feb-wireshark-quiz-answers/",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2022-02-23",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Sunnystation",
+    "url": "https://www.malware-traffic-analysis.net/2022/02/23/index.html",
+    "rung": 35,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Identify the infected host and malware family from a pcap",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2022/02/23/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-trident",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Trident",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/trident/",
+    "rung": 36,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark"
+    ],
+    "learn": "Trace a phishing email and its shellcode payload through network traffic",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-sysinternals",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Sysinternals",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/sysinternals/",
+    "rung": 37,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Trace a trojanized tool download through registry and event logs",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-brave",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Brave",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/brave/",
+    "rung": 38,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Deeper Volatility work: timelines, files and registry from memory",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-malware-traffic-analysis-2",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Malware Traffic Analysis 2",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/malware-traffic-analysis-2/",
+    "rung": 39,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "wireshark",
+      "suricata"
+    ],
+    "learn": "Second infection-triage pcap with IDS alerts",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2024-09-04",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Big Fish in a Little Pond",
+    "url": "https://www.malware-traffic-analysis.net/2024/09/04/index.html",
+    "rung": 40,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Active Directory environment infection analysis",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2024/09/04/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-spotlight",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Spotlight",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/spotlight/",
+    "rung": 41,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "macOS forensics with mac_apt, plus a steghide twist",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-obfuscated",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Obfuscated",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/obfuscated/",
+    "rung": 42,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Deobfuscate a malicious Office macro with olevba and oledump",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "u42-january-wireshark-quiz",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "unit42",
+    "title": "Unit 42 Wireshark Quiz, January 2023",
+    "url": "https://unit42.paloaltonetworks.com/january-wireshark-quiz/",
+    "rung": 43,
+    "difficulty": 3,
+    "estMinutes": 75,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Guided pcap questions on an infection chain",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://unit42.paloaltonetworks.com/january-wireshark-quiz-answers/",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2022-01-07",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Spoonwatch",
+    "url": "https://www.malware-traffic-analysis.net/2022/01/07/index.html",
+    "rung": 44,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Spambot and infection traffic in an AD environment",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2022/01/07/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-eli",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Eli",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/eli/",
+    "rung": 45,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "ChromeOS forensics: browser and app data with CLEAPP and Unfurl",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2026-01-31",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Lumma in the Room-ah!",
+    "url": "https://www.malware-traffic-analysis.net/2026/01/31/index.html",
+    "rung": 46,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Lumma Stealer infection traffic",
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2026/01/31/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-mrrobot",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "MrRobot",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/mrrobot/",
+    "rung": 47,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Multi-host memory forensics with Volatility 2 and 3",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-seized",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Seized",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/seized/",
+    "rung": 48,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility",
+      "linux"
+    ],
+    "learn": "Linux memory forensics and a rootkit with Volatility",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2021-09-10",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Angry Poutine",
+    "url": "https://www.malware-traffic-analysis.net/2021/09/10/index.html",
+    "rung": 49,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Infection traffic analysis with an incident report",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2021/09/10/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-emprisa-maldoc",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Emprisa Maldoc",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/emprisa-maldoc/",
+    "rung": 50,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders"
+    ],
+    "learn": "Static analysis of a malicious RTF document and its shellcode",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mta-2021-07-14",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "malware-traffic-analysis",
+    "title": "Dualrunning",
+    "url": "https://www.malware-traffic-analysis.net/2021/07/14/index.html",
+    "rung": 51,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "wireshark",
+      "vm"
+    ],
+    "learn": "Two infections in one pcap: separate the hosts and families",
+    "warnings": [
+      "live-malware"
+    ],
+    "writeupUrl": "https://www.malware-traffic-analysis.net/2021/07/14/page2.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-szechuan-sauce",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Szechuan Sauce",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/szechuan-sauce/",
+    "rung": 52,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility",
+      "wireshark"
+    ],
+    "learn": "Full case: disk, memory and pcap across a domain",
+    "warnings": [
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-bankingtroubles",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "Banking Troubles",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/bankingtroubles/",
+    "rung": 53,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Hard memory case: malicious PDF, shellcode and carved files",
+    "warnings": [
+      "large-download",
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-deepdive",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "cyberdefenders",
+    "title": "DeepDive",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/deepdive/",
+    "rung": 54,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "account:cyberdefenders",
+      "volatility"
+    ],
+    "learn": "Hard memory forensics: hunting a stealthy injected process with Volatility 2",
+    "warnings": [
+      "large-download",
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-for-cnc-2",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "rootme",
+    "title": "Command & Control - level 2",
+    "url": "https://www.root-me.org/en/Challenges/Forensic/Command-Control-level-2",
+    "rung": 55,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Find a hostname in a memory dump with Volatility",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-for-logs-web",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "rootme",
+    "title": "Logs analysis - web attack",
+    "url": "https://www.root-me.org/en/Challenges/Forensic/Logs-analysis-web-attack",
+    "rung": 56,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Decode an attack hidden in web server logs",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-for-cnc-5",
+    "kind": "challenge",
+    "category": "forensics",
+    "platform": "rootme",
+    "title": "Command & Control - level 5",
+    "url": "https://www.root-me.org/en/Challenges/Forensic/Command-Control-level-5",
+    "rung": 57,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Recover a password hash from memory",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  }
+]
