@@ -84,6 +84,12 @@ public static class RestoreEndpoints
             return v;
         }
 
+        if (f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!))
+        {
+            v.Add("file", "The lists must not contain empty (null) items.");
+            return v;
+        }
+
         var codes = CourseSeed.All.Select(c => c.Code).ToHashSet(StringComparer.Ordinal);
         void Course(string what, string? code, bool required)
         {
@@ -119,6 +125,10 @@ public static class RestoreEndpoints
         foreach (var s in f.Schedule)
         {
             Course($"Schedule slot {s.Id}", s.CourseCode, required: true);
+            if (s.DayOfWeek is < 0 or > 6)
+            {
+                v.Add("file", $"Schedule slot {s.Id} has day {s.DayOfWeek}; days run from 0 (Sunday) to 6 (Saturday).");
+            }
         }
 
         foreach (var n in f.Notes)

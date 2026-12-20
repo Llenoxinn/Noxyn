@@ -95,6 +95,8 @@ public class RestoreTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     [Theory]
     [InlineData("""{}""", "not a Noxyn export")]
+    [InlineData("""{"courses":[],"tasks":[null],"schedule":[],"notes":[],"reviewCards":[],"focus":[]}""", "empty (null) items")]
+    [InlineData("""{"courses":[],"tasks":[],"schedule":[{"id":1,"courseCode":"ARTS 1","dayOfWeek":9,"startTime":"09:00","endTime":"10:00","kind":"lecture"}],"notes":[],"reviewCards":[],"focus":[]}""", "has day 9")]
     [InlineData("""{"courses":[],"tasks":[],"schedule":[],"notes":[{"id":1,"courseCode":"CMSC 999","title":"x","body":"","tags":[],"createdAt":"2026-03-01T00:00:00Z","updatedAt":"2026-03-01T00:00:00Z"}],"reviewCards":[],"focus":[]}""", "unknown course code 'CMSC 999'")]
     [InlineData("""{"courses":[],"tasks":[{"id":1,"title":"a","type":"other","priority":"low","createdAt":"2026-03-01T00:00:00Z","updatedAt":"2026-03-01T00:00:00Z"},{"id":1,"title":"b","type":"other","priority":"low","createdAt":"2026-03-01T00:00:00Z","updatedAt":"2026-03-01T00:00:00Z"}],"schedule":[],"notes":[],"reviewCards":[],"focus":[]}""", "Task ids must be positive and unique")]
     [InlineData("""{"courses":[],"tasks":[],"schedule":[],"notes":[],"reviewCards":[{"cardKey":"k","noteId":7,"question":"q","answer":"a","box":1,"dueAt":"2026-03-01T00:00:00Z"}],"focus":[]}""", "points at note 7")]
