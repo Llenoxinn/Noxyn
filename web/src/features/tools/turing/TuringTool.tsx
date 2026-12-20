@@ -35,22 +35,24 @@ function Run({ data }: { data: TuringResult }) {
     <Card className="tool__section">
       <h2>2. Run</h2>
       <div className="tool__row">
-        <Button onClick={() => setIndex(Math.max(0, index - 1))} disabled={index === 0}>Back</Button>
-        <Button variant="primary" onClick={() => setIndex(index + 1)} disabled={done}>Step</Button>
-        <Button onClick={() => setIndex(last)} disabled={done}>Run</Button>
-        <Button onClick={() => setIndex(0)} disabled={index === 0}>Reset</Button>
+        <Button onClick={() => index > 0 && setIndex(index - 1)} aria-disabled={index === 0}>Back</Button>
+        <Button variant="primary" onClick={() => !done && setIndex(index + 1)} aria-disabled={done}>Step</Button>
+        <Button onClick={() => !done && setIndex(last)} aria-disabled={done}>Run</Button>
+        <Button onClick={() => index > 0 && setIndex(0)} aria-disabled={index === 0}>Reset</Button>
       </div>
       <p role="status" data-testid="progress">
         Step {index} of {data.steps}, state <code>{config.state}</code>
         {done && !data.truncated && <> <Badge>{data.status === 'step-limit' ? 'Step limit' : data.status === 'accepted' ? 'Accepted' : 'Rejected'}</Badge></>}
       </p>
-      <ul className="turing-tape" aria-label={`Tape, head on cell ${config.head + 1}`}>
-        {tapeCells(config).map((cell, i) => (
-          <li key={i} className={cell.head ? 'turing-cell turing-cell--head' : 'turing-cell'} aria-current={cell.head || undefined}>
-            {cell.symbol}
-          </li>
-        ))}
-      </ul>
+      <div className="turing-tape" tabIndex={0} role="region" aria-label={`Tape, head on cell ${config.head + 1}`}>
+        <ul className="turing-cells">
+          {tapeCells(config).map((cell, i) => (
+            <li key={i} className={cell.head ? 'turing-cell turing-cell--head' : 'turing-cell'} aria-current={cell.head || undefined}>
+              {cell.symbol}
+            </li>
+          ))}
+        </ul>
+      </div>
       <p>{outcomeText(data)}</p>
       {data.truncated && (
         <p className="tool__muted">The run was longer than the {data.trace.length} configurations kept, so stepping ends there. The final configuration is below.</p>
@@ -58,7 +60,7 @@ function Run({ data }: { data: TuringResult }) {
       {data.truncated && (
         <p className="tool__mono theory-break">Final: {data.final.state}, tape {data.final.tape}, head at {data.final.head + 1}</p>
       )}
-      <div className="turing-trace">
+      <div className="turing-trace" tabIndex={0} role="region" aria-label="Trace of configurations">
         <StateTable
           caption="Configurations so far"
           headings={['Step', 'State', 'Tape', 'Head']}
