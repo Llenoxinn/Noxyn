@@ -129,7 +129,9 @@ public static partial class DojoEndpoints
 
             var now = clock.GetUtcNow();
             var today = DojoClock.ManilaDate(now);
-            if (!string.IsNullOrWhiteSpace(input.EarnedOn))
+            var current = await db.CareerProgress.FindAsync(id);
+            // The earned date only counts when earning; other statuses discard it, so it is not checked for them.
+            if (input.Status == "earned" && !string.IsNullOrWhiteSpace(input.EarnedOn))
             {
                 if (!DateOnly.TryParseExact(input.EarnedOn, "yyyy-MM-dd", out var earned))
                 {
@@ -139,6 +141,10 @@ public static partial class DojoEndpoints
                 {
                     v.Add("earnedOn", "Earned date cannot be in the future.");
                 }
+                else if (current?.StartedOn is { } started && earned < DojoClock.Parse(started))
+                {
+                    v.Add("earnedOn", $"Earned date cannot be before the start date ({started}).");
+                }
             }
 
             HttpUrl(v, "credentialUrl", input.CredentialUrl, required: false);
@@ -147,7 +153,6 @@ public static partial class DojoEndpoints
                 return v.ToResult();
             }
 
-            var current = await db.CareerProgress.FindAsync(id);
             var progress = CareerRules.SetStatus(current, id, input.Status!, Clean(input.EarnedOn), input.CredentialUrl, today, now.UtcDateTime);
             if (current is null)
             {

@@ -430,6 +430,10 @@ public class CareerApiTests
         var started = await (await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "in-progress" })).JsonAsync();
         Assert.Equal("2026-12-14", started.GetProperty("progress").GetProperty("startedOn").GetString());
 
+        // Started today, so it cannot have been earned yesterday.
+        var early = await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "earned", earnedOn = "2026-12-13" });
+        Assert.Equal(HttpStatusCode.BadRequest, early.StatusCode);
+
         await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-0", status = "solved", learned = "x", minutes = 5 });
         await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-1", status = "solved", learned = "x", minutes = 5 });
         var list = await (await client.GetAsync("/api/dojo/career/items?track=offensive")).JsonAsync();
