@@ -10,6 +10,8 @@ Make Noxyn dependable and quick enough to open every day of the semester. Starts
 
 The API serves the built UI, so one script starts everything on one port and opens the browser. The two-process development setup stays as it is.
 
+Built as `start.ps1`: it runs `npm run build`, then the API in Release on `http://localhost:5190` with `Noxyn:WebDist` pointing at `web/dist`. Paths that are not files and not `/api` get `index.html`. The database moved to `%LOCALAPPDATA%\Noxyn\noxyn.db` (`Noxyn:DataDir` overrides it), and migrations now run on every start, not only in Development.
+
 ### D2: Backup and restore
 
 - On startup, at most once a day, copy the database with SQLite's online backup and keep the latest 14 copies outside the repo.
@@ -61,7 +63,7 @@ Grades and honors planning (BELaude does this), OS notifications, sync between d
 
 ## Work split
 
-- [ ] D1 One-command start
+- [x] D1 One-command start
 - [ ] D2 Backup and restore
 - [ ] D3 Recurring tasks
 - [ ] D4 Calendar file import

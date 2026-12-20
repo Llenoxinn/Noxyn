@@ -49,7 +49,19 @@ Prerequisites: .NET 10 SDK and Node 24 on Windows 11.
 ```
 dotnet tool restore
 npm install --prefix web
+```
 
+**Daily use, one command:**
+
+```
+powershell -ExecutionPolicy Bypass -File start.ps1
+```
+
+It builds the UI, serves the app and the API together on <http://localhost:5190> and opens the browser. Ctrl+C stops it.
+
+**Development, two processes with hot reload:**
+
+```
 dotnet run --project src/Noxyn.Api     # API on http://localhost:5180
 npm run dev --prefix web               # UI on http://localhost:5173, proxies /api to the API
 ```
