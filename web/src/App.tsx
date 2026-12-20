@@ -14,6 +14,7 @@ const AppsPage = lazy(() => import('./pages/AppsPage').then((m) => ({ default: m
 const CoursePage = lazy(() => import('./pages/CoursePage').then((m) => ({ default: m.CoursePage })))
 const ToolPage = lazy(() => import('./pages/ToolPage').then((m) => ({ default: m.ToolPage })))
 const FocusPage = lazy(() => import('./pages/FocusPage').then((m) => ({ default: m.FocusPage })))
+const DojoPage = lazy(() => import('./pages/DojoPage').then((m) => ({ default: m.DojoPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 
@@ -29,6 +30,8 @@ export default function App() {
         <Route path="notes/:id" element={<NotePage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="focus" element={<FocusPage />} />
+        <Route path="dojo" element={<DojoPage tab="practice" />} />
+        <Route path="dojo/career" element={<DojoPage tab="career" />} />
         <Route path="classroom" element={<ClassroomPage />} />
         <Route path="apps" element={<AppsPage />} />
         <Route path="courses/:code" element={<CoursePage />} />
