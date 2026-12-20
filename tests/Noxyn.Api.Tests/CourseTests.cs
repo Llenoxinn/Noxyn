@@ -7,14 +7,14 @@ namespace Noxyn.Api.Tests;
 public class CourseTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
-    public async Task Get_courses_returns_the_seven_courses_in_readme_order()
+    public async Task Get_courses_returns_the_seven_courses_in_readme_order_then_dojo()
     {
         var response = await factory.CreateClient().GetAsync("/api/courses");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var courses = (await response.JsonAsync()).EnumerateArray().ToList();
         Assert.Equal(
-            ["ARTS 1", "MATH 10", "CMSC 106", "CMSC 127", "CMSC 133", "CMSC 141", "PE 2"],
+            ["ARTS 1", "MATH 10", "CMSC 106", "CMSC 127", "CMSC 133", "CMSC 141", "PE 2", "DOJO"],
             courses.Select(c => c.GetProperty("code").GetString()));
 
         var first = courses[0];
@@ -23,6 +23,7 @@ public class CourseTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(3, first.GetProperty("units").GetInt32());
         Assert.True(first.GetProperty("credited").GetBoolean());
         Assert.Equal("Major", courses[2].GetProperty("type").GetString());
+        Assert.Equal("Practice", courses[7].GetProperty("type").GetString());
     }
 
     [Fact]

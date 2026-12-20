@@ -22,9 +22,15 @@ public class ExportTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Matches(new Regex(@"^noxyn-export-\d{4}-\d{2}-\d{2}\.json$"), disposition.FileName!.Trim('"'));
 
         var export = await response.JsonAsync();
-        Assert.Equal(7, export.GetProperty("courses").GetArrayLength());
+        Assert.Equal(8, export.GetProperty("courses").GetArrayLength());
         Assert.Equal("export me", export.GetProperty("tasks")[0].GetProperty("title").GetString());
         Assert.Equal(2, export.GetProperty("schedule")[0].GetProperty("dayOfWeek").GetInt32());
         Assert.Equal("full **body**", export.GetProperty("notes")[0].GetProperty("body").GetString());
+
+        // Every Dojo table is exported (M7).
+        foreach (var table in new[] { "dojoItems", "dojoDays", "dojoDayItems", "dojoCheckIns", "dojoSettings", "dojoDeadLinks", "careerItems", "careerProgress" })
+        {
+            Assert.Equal(System.Text.Json.JsonValueKind.Array, export.GetProperty(table).ValueKind);
+        }
     }
 }
