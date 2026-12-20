@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Dojo;
+using Noxyn.Api.Dojo.Endpoints;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
 using Noxyn.Api.Review;
@@ -49,6 +50,7 @@ app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 app.MapTheoryEndpoints();
+app.MapDojoEndpoints();
 
 app.Run();
 
