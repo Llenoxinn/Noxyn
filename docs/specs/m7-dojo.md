@@ -33,13 +33,13 @@ interface DojoItem {
   rung: number;               // ladder order within category+kind; setup items use rung 0
   difficulty: 1 | 2 | 3 | 4 | 5;
   estMinutes: number;
-  requires: string[];         // "account:portswigger", "linux", "gdb", "ghidra", "wireshark", "vpn", "burp", "docker"
+  requires: string[];         // "account:portswigger", "linux", "gdb", "ghidra", "wireshark", "vm", "burp", "docker"
   learn: string;              // one line: the technique this teaches
   warnings?: Warning[];       // shown before the link opens (see Warnings)
   writeupUrl?: string;        // known solution, unlocked by the two-strikes rule
   forItem?: string;           // writeups: the challenge id they solve, if any
   pairs?: string[];           // lessons: easy challenge ids that use the lesson (Learn mode)
-  verified: 'verified' | 'manual'; // verified = fetched with title match, or listed on the platform's own public index when the page needs a login; manual = owner checks in browser
+  verified: 'verified' | 'manual'; // verified = fetched with title match, or listed on the platform's own public challenge list when the page needs a login (RingZer0's /challenges); manual = owner checks in browser
   checkedAt: string;          // ISO date of the last link check
   source: 'seed' | 'user';
 }
@@ -56,7 +56,7 @@ type Warning = 'live-malware' | 'untrusted-binary' | 'large-download';
 - **`large-download`:** a memory or disk image, usually 1 GB or more. The UI shows an amber badge: "Large download. Check disk space; analysing it with 5.7 GB of RAM may need the VM closed or a smaller tool profile."
 - All badges also appear on the Dojo page catalog browser and in check-in sheets. The selector never hides warned items; it only labels them.
 
-Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20 each for stego and OSINT, about 40 standalone writeups, plus about 14 setup items. Until the writeups batch lands, the writeup slot uses unlocked `writeupUrl`s only and is otherwise empty. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
+Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20–40 each for stego and OSINT, about 40 standalone writeups, plus about 14 setup items. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
 
 ## Daily flow
 
@@ -71,7 +71,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
    - Any day whose category has no eligible item falls back to the Saturday rule.
    - Sat the weakest of the four focus categories: the lowest share of its `challenge` items solved (lessons, writeups and setup do not count); ties break in Mon–Thu order.
    - Sun review: resurfaced items and writeups only, no new challenges. If nothing is due, Light.
-4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today (a skipped item is eligible again from the next Manila day), and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, the next unfinished Rung 0 setup item is offered instead.
+4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today (a skipped item is eligible again from the next Manila day), and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, the setup item for the missing `requires` value that blocks the most of them is offered instead (ties: catalog order).
 5. **Two-strikes rule:**
    - Strike 1: an item checked in as *attempted* resurfaces 3 Manila calendar days later (attempted Monday, back Thursday; on any weekday, ahead of new ladder items), with no writeup.
    - Strike 2: attempted again, so its `writeupUrl` unlocks and fills that day's writeup slot. If the item has no `writeupUrl`, a CTFtime search link for the title is shown.
@@ -125,7 +125,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 
 ## Tests (written first)
 
-- Catalog test: every `live-malware` item requires `vm`, every lesson has `pairs`, every `pairs` id is a challenge, ids are unique, rungs have no gaps per category and kind (setup items are all rung 0), and every non-account `requires` value has a `setup-<value>` item.
+- Catalog test: every `live-malware` item requires `vm`, every lesson has `pairs`, every `pairs` id is a challenge, ids are unique, rungs have no gaps per category and kind (setup items are all rung 0), and every `requires` value except `account:*` and `ssh` has a `setup-<value>` item.
 - xUnit: the weekday map including the Friday alternation, the empty-category fallback and the Saturday weakest-pick, ladder order, the `requires` filter and setup fallback, the two-strikes timing (3 days, Manila midnight boundary), the frozen day and single reroll, the lenient streak across a missed day, catalog upsert idempotency, and promote-to-note output.
 - Vitest: the check-in form validation and the mode picker.
 
