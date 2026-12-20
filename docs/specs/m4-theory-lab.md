@@ -107,4 +107,5 @@ Pushdown automata, nondeterministic or multi-tape machines, saved practice progr
 - [x] F5 Normalization lab
 - [x] F6 Float inspector
 - [x] F7 Practice generator
-- [ ] Independent review (W5) and owner walkthrough
+- [x] Independent review (W5)
+- [ ] Owner walkthrough
