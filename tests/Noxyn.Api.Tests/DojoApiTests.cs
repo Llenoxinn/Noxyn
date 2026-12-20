@@ -332,3 +332,78 @@ public class DojoBrowseTests
         Assert.Equal("pwn", pending.GetProperty("suggestedCategory").GetString());
     }
 }
+
+public class CareerApiTests
+{
+    private static object Item(string title = "My cert", string track = "ai")
+        => new { kind = "cert", track, provider = "Me", title, url = "https://example.com/cert", level = "starter", cost = "free", credential = "badge", why = "Shows I ship agents.", dojo = Array.Empty<string>() };
+
+    private static JsonElement Find(JsonElement list, string id) => list.EnumerateArray().Single(i => i.GetProperty("item").GetProperty("id").GetString() == id);
+
+    [Fact]
+    public async Task Items_filter_by_track_cost_and_level()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        var all = await (await client.GetAsync("/api/dojo/career/items")).JsonAsync();
+        Assert.True(all.GetArrayLength() >= 45);
+        var ai = await (await client.GetAsync("/api/dojo/career/items?track=ai&cost=free")).JsonAsync();
+        Assert.NotEmpty(ai.EnumerateArray());
+        Assert.All(ai.EnumerateArray(), i =>
+        {
+            Assert.Equal("ai", i.GetProperty("item").GetProperty("track").GetString());
+            Assert.Equal("free", i.GetProperty("item").GetProperty("cost").GetString());
+        });
+    }
+
+    [Fact]
+    public async Task Progress_counts_prep_and_feeds_the_resume()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+
+        var bad = await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "done", earnedOn = "2027-01-01", credentialUrl = "ftp://x" });
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync("/api/dojo/career/items/nope/progress", new { status = "planned" })).StatusCode);
+
+        var started = await (await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "in-progress" })).JsonAsync();
+        Assert.Equal("2026-12-14", started.GetProperty("progress").GetProperty("startedOn").GetString());
+
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-0", status = "solved", learned = "x", minutes = 5 });
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-1", status = "solved", learned = "x", minutes = 5 });
+        var list = await (await client.GetAsync("/api/dojo/career/items?track=offensive")).JsonAsync();
+        Assert.Equal(2, Find(list, "portswigger-bscp").GetProperty("prepCount").GetInt32());
+
+        var earned = await (await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "earned", credentialUrl = "https://portswigger.net/cert/123" })).JsonAsync();
+        Assert.Equal("2026-12-14", earned.GetProperty("progress").GetProperty("earnedOn").GetString());
+
+        var resume = await (await client.GetAsync("/api/dojo/career/resume")).JsonAsync();
+        var text = resume.GetProperty("text").GetString()!;
+        Assert.StartsWith("Offensive security\n", text);
+        Assert.Contains("(Dec 2026), https://portswigger.net/cert/123", text);
+
+        // Back to planned clears the earned date, so it leaves the résumé.
+        await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "planned" });
+        Assert.Equal("", (await (await client.GetAsync("/api/dojo/career/resume")).JsonAsync()).GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task User_items_can_be_added_and_edited_but_seed_items_cannot()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        var bad = await client.PostJsonAsync("/api/dojo/career/items", new { kind = "diploma", dojo = new[] { "crypto" } }, HttpStatusCode.BadRequest);
+        foreach (var field in new[] { "title", "kind", "track", "level", "cost", "credential", "provider", "url", "why", "dojo" })
+        {
+            Assert.True(bad.GetProperty("errors").TryGetProperty(field, out _), field);
+        }
+
+        var item = await client.PostJsonAsync("/api/dojo/career/items", Item());
+        Assert.Equal("user-my-cert", item.GetProperty("id").GetString());
+        Assert.Equal("user", item.GetProperty("source").GetString());
+
+        var edited = await client.PutAsJsonAsync("/api/dojo/career/items/user-my-cert", Item(title: "My agent cert"));
+        Assert.Equal("My agent cert", (await edited.JsonAsync()).GetProperty("title").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp", Item())).StatusCode);
+    }
+}
