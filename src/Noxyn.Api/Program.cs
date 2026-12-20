@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
+using Noxyn.Api.Dojo;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
 using Noxyn.Api.Review;
@@ -34,6 +35,7 @@ if (app.Environment.IsDevelopment())
     var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
     await TaskEndpoints.PurgeDeletedAsync(db, now);
     await CardSync.SyncAllAsync(db, now);
+    await DojoCatalog.SeedAsync(db);
 }
 
 app.UseJsonFieldErrors();
