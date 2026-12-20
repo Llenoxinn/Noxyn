@@ -123,6 +123,15 @@ public static partial class DojoEndpoints
                 return v.ToResult();
             }
 
+            // Claim the reroll in one conditional update, so two tabs cannot both reroll. The claim and the swap share a
+            // transaction: a refusal or failure after the claim rolls it back instead of burning the day's reroll.
+            await using var tx = await db.Database.BeginTransactionAsync();
+            var claimed = await db.DojoDays.Where(d => d.Id == day.Id && !d.RerollUsed).ExecuteUpdateAsync(u => u.SetProperty(d => d.RerollUsed, true));
+            if (claimed == 0)
+            {
+                return Conflict("Today's reroll is already used.");
+            }
+
             // A new lesson brings its own pair, so the old pair must not have been checked in either.
             var leaving = plan.Items.Select(i => i.ItemId).Except(next.Select(i => i.ItemId)).ToList();
             if (await db.DojoCheckIns.AnyAsync(c => leaving.Contains(c.ItemId) && c.Date == day.Date))
@@ -135,6 +144,7 @@ public static partial class DojoEndpoints
             day.Items = [.. next.Select((p, i) => new DojoDayItem { ItemId = p.ItemId, Slot = p.Slot, Order = i })];
             day.RerollUsed = true;
             await db.SaveChangesAsync();
+            await tx.CommitAsync();
             return Results.Ok(await ViewAsync(db, day, today));
         });
 
