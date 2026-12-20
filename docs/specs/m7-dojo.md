@@ -39,7 +39,7 @@ interface DojoItem {
   writeupUrl?: string;        // known solution, unlocked by the two-strikes rule
   forItem?: string;           // writeups: the challenge id they solve, if any
   pairs?: string[];           // lessons: easy challenge ids that use the lesson (Learn mode)
-  verified: 'verified' | 'manual'; // verified = fetched with title match; manual = owner checks in browser
+  verified: 'verified' | 'manual'; // verified = fetched with title match, or listed on the platform's own public index when the page needs a login; manual = owner checks in browser
   checkedAt: string;          // ISO date of the last link check
   source: 'seed' | 'user';
 }
