@@ -1,0 +1,145 @@
+# M5: Dojo, the daily CTF check-in
+
+## Goal
+
+A daily habit for leveling up in security, alongside the semester. Each morning Noxyn recommends a small set of **external** challenges, lessons and writeups (picoGym, PortSwigger, OverTheWire, pwn.college, crackmes.one, CyberDefenders, Root-Me and others). The owner opens the site, does the work there, then checks in with a short reflection. Noxyn **never hosts challenges, checks flags, logs into platforms or reuses session cookies**. It only links out.
+
+Focus: forensics, web, pwn and reversing (to build), plus stego and OSINT (already strong, kept warm).
+
+Decided in a grilling session on 2026-12-19. Spec and catalog are written now; the code is built **after M3 merges**, because it touches courses, notes, Today, Settings and migrations.
+
+## Scope changes this milestone makes
+
+- `docs/specs/noxyn.md` Goal: add "and a daily security-practice area (Dojo) that may outlive the semester."
+- P8: "The 7 semester courses **plus the `DOJO` practice area** are seeded in code." `DOJO` is excluded from semester counts (Today's per-course task lists, course color legend, Classroom).
+- No AI: the recommender is plain rules. "AI features" stays out of scope.
+
+## Boundaries
+
+- Backend: `src/Noxyn.Api/Dojo/` (domain, selector, endpoints in `Endpoints/DojoEndpoints.cs`). Tables are prefixed `Dojo`.
+- Web: `web/src/dojo/` (page, Today card, settings section, lib).
+- Catalog: JSON files in `src/Noxyn.Api/Dojo/Catalog/<category>.json`, read at startup and upserted by `id` (P5 style: re-seeding updates, never duplicates; user-added items have `source = "user"` and are never overwritten).
+
+## Catalog item
+
+```ts
+interface DojoItem {
+  id: string;                 // stable slug, e.g. "ps-sqli-hidden-data"
+  kind: 'challenge' | 'lesson' | 'writeup' | 'setup';
+  category: 'web' | 'forensics' | 'pwn' | 'reversing' | 'stego' | 'osint';
+  platform: string;           // "portswigger", "overthewire", "picogym", ...
+  title: string;
+  url: string;
+  rung: number;               // ladder order within category+kind; setup items use rung 0
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  estMinutes: number;
+  requires: string[];         // "account:portswigger", "linux", "gdb", "ghidra", "wireshark", "vpn", "burp", "docker"
+  learn: string;              // one line: the technique this teaches
+  warnings?: Warning[];       // shown before the link opens (see Warnings)
+  writeupUrl?: string;        // known solution, unlocked by the two-strikes rule
+  forItem?: string;           // writeups: the challenge id they solve, if any
+  pairs?: string[];           // lessons: easy challenge ids that use the lesson (Learn mode)
+  verified: 'verified' | 'manual'; // verified = fetched with title match; manual = owner checks in browser
+  checkedAt: string;          // ISO date of the last link check
+  source: 'seed' | 'user';
+}
+```
+
+## Warnings
+
+```ts
+type Warning = 'live-malware' | 'untrusted-binary' | 'large-download';
+```
+
+- **`live-malware`:** the download contains real malware (pcaps with payloads, maldocs, malware samples). The UI shows a red badge on the item, and the first click on its link opens a confirm dialog: "Contains live malware. Open it only inside your analysis VM, never on your Windows host. Archives usually use the password `infected`: do not extract them outside the VM." Ticking "don't show again for this item" is stored per item. Items with this warning also require the `vm` setup item.
+- **`untrusted-binary`:** a program uploaded by a stranger (crackmes, competition archives). It is not known malware, but nobody has vetted it. The UI shows an orange badge and the same first-click confirm: "Untrusted binary. Run it only in your VM or WSL, never on your Windows host. Static analysis in Ghidra is safe; executing it is not." crackmes.one archives use the password `crackmes.one`.
+- **`large-download`:** a memory or disk image, usually 1 GB or more. The UI shows an amber badge: "Large download. Check disk space; analysing it with 5.7 GB of RAM may need the VM closed or a smaller tool profile."
+- Both badges also appear on the Dojo page catalog browser and in check-in sheets. The selector never hides warned items; it only labels them.
+
+Catalog size target: about 40 each for web, forensics, pwn and reversing, about 20 each for stego and OSINT, about 40 standalone writeups, plus about 8 setup items (about 248 total). Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
+
+## Daily flow
+
+1. **Mode, chosen each morning** on the Today card (Solve preselected):
+   - **Solve:** N challenges (Settings, 1–5, default 2) + 1 writeup.
+   - **Learn:** 1 lesson + 1 easy challenge from its `pairs` + 1 writeup.
+   - **Light:** 1 writeup.
+2. Confirming generates the day's set, which is then **frozen** (refresh never rerolls). **One reroll per day** swaps a single item.
+3. **Category by weekday** (editable in Settings; today's category can be overridden on the card):
+   - Mon web, Tue forensics, Wed pwn, Thu reversing.
+   - Fri stego and OSINT, alternating by ISO week (even weeks stego, odd weeks OSINT).
+   - Sat the weakest of the four focus categories (lowest share of its ladder solved; ties break in Mon–Thu order).
+   - Sun review: resurfaced items and writeups only, no new challenges. If nothing is due, Light.
+4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today, and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, the next unfinished Rung 0 setup item is offered instead.
+5. **Two-strikes rule:**
+   - Strike 1: an item checked in as *attempted* resurfaces 3 days later (on any day, ahead of new ladder items), with no writeup.
+   - Strike 2: attempted again, so its `writeupUrl` unlocks and fills that day's writeup slot. If the item has no `writeupUrl`, a CTFtime search link for the title is shown.
+   - Otherwise the writeup slot takes the next unread standalone writeup in today's category, falling back to any category.
+6. **Midnight (Asia/Manila):** untouched items go back to the ladder unchanged, with no penalty. Nothing rolls over.
+7. Each item has a **"report dead link"** flag. Flagged items are skipped by the selector and listed on the Dojo page until fixed or removed.
+
+## Check-in
+
+- Status: `solved` | `attempted` | `skipped`.
+- Solved and attempted require **"what I learned"** (1–280 chars) and **time spent** (minutes). Attempted also asks **"where I got stuck"**. Writeups ask **"the technique I'm stealing"**.
+- **Promote to note:** creates a note in course `DOJO`, title `<platform>: <title>`, tags `dojo/<category>` and `platform/<platform>`, body from a template (link, category, what I tried, the solve, technique learned) pre-filled from the check-in.
+
+## Streak and progress (`/dojo`)
+
+- **Streak (lenient):** a day counts if at least one item was checked in with its reflection. Light mode counts. No freezes.
+- **Ladder rungs** per category, e.g. "Pwn 7/40".
+- **Heatmap** of check-in days (last 26 weeks).
+- **Technique index:** every "what I learned" and "technique I'm stealing" line, searchable, filtered by category, linking back to its item.
+- **Per-platform counts** of solved, attempted and stuck items.
+
+## Setup (Rung 0)
+
+- Settings has a **"My setup"** checklist built from every `requires` value in the catalog.
+- Rung 0 `setup` items: an analysis VM (for live malware samples), WSL2 Ubuntu, gdb + pwndbg, pwntools, Ghidra, Wireshark, Volatility 3, Burp Suite Community, CyberChef, Docker. Checking one in as solved ticks its checklist entry.
+
+## Data (EF Core, one migration `AddDojo`)
+
+- `DojoItems` (the catalog, as above; `requires` and `pairs` stored as JSON text).
+- `DojoDays { date (Manila, unique), mode, category, rerollUsed, createdAt }`.
+- `DojoDayItems { dayId, itemId, slot ('challenge'|'lesson'|'writeup'), order }`.
+- `DojoCheckIns { id, itemId, date, status, learned?, stuck?, minutes?, noteId?, createdAt }`. An item's state is derived from its latest check-in.
+- `DojoSettings` (single row): `challengeCount`, weekday map, setup checklist.
+- `DojoDeadLinks { itemId, reportedAt }`.
+- `GET /api/export` includes all Dojo tables.
+
+## API
+
+- `GET /api/dojo/today` returns the frozen day, or `{ pending: true, suggestedCategory }`.
+- `POST /api/dojo/today` with `{ mode, category? }` creates the day (409 if it already exists).
+- `POST /api/dojo/today/reroll` with `{ itemId }` swaps one item (409 after the first reroll).
+- `POST /api/dojo/checkins` and `POST /api/dojo/checkins/{id}/promote`.
+- `GET /api/dojo/stats` returns the streak, rungs, heatmap and platform counts. `GET /api/dojo/techniques?q=&category=` returns the technique index.
+- `GET/POST/PUT /api/dojo/items`: browse the catalog and add or edit user items. `POST /api/dojo/items/{id}/dead-link` reports a dead link.
+- `GET/PUT /api/dojo/settings`.
+
+## UI
+
+- Route `/dojo` (nav item "Dojo", shortcut `g d`, palette commands), plus a Today card and a Settings section.
+- The Today card has the mode picker and category override, then the day's items with link-out buttons (`target="_blank" rel="noopener noreferrer"`), check-in sheets and the reroll button.
+
+## Tests (written first)
+
+- xUnit: the weekday map including the Friday alternation and the Saturday weakest-pick, ladder order, the `requires` filter and setup fallback, the two-strikes timing (3 days, Manila midnight boundary), the frozen day and single reroll, the lenient streak across a missed day, catalog upsert idempotency, and promote-to-note output.
+- Vitest: the check-in form validation and the mode picker.
+
+## Tasks
+
+- [x] Spec (this file).
+- [ ] Catalog batch: web.
+- [ ] Catalog batch: forensics.
+- [ ] Catalog batch: pwn.
+- [ ] Catalog batch: reversing.
+- [ ] Catalog batch: stego + OSINT.
+- [ ] Catalog batch: standalone writeups + Rung 0 setup.
+- [ ] Code (after M3 merges): seed `DOJO`, migration, selector, endpoints, UI.
+
+## Out of scope
+
+- Hosting challenges, checking flags, scraping or logging into any platform, reusing session cookies, or bypassing bot checks (Root-Me's included).
+- Platform APIs (for example, Root-Me's API for progress sync): a possible later add-on.
+- AI-picked recommendations.
