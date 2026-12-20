@@ -30,7 +30,7 @@ React + Vite + TypeScript (web/)
         |  /api
 ASP.NET Core API, C# (src/Noxyn.Api)
         |-- EF Core -> SQLite
-        |-- Noxyn.Theory, F# (src/Noxyn.Theory, planned in M4)
+        |-- Noxyn.Theory, F# (src/Noxyn.Theory, M4)
         `-- IClassroomSource (sample data now, Google after M0)
 ```
 
@@ -43,8 +43,8 @@ Each milestone gets its own `docs/specs/<name>.md` before work starts.
 - [ ] **M0: Classroom API spike (deferred by the owner).** Prove that the up.edu.ph account can grant read-only Classroom access, or document the block and choose a fallback. See [m0-classroom-spike.md](m0-classroom-spike.md).
 - [x] **M1: Skeleton.** Solution, database, seeded courses and the React shell. See [m1-skeleton.md](m1-skeleton.md).
 - [x] **M2: Full local app.** Tasks, calendar, notes, four course tools, the Classroom placeholder and Apps. The owner walkthrough is still pending. See [m2-full-app.md](m2-full-app.md).
-- [ ] **M3: Review fixes and study features (in progress).** Spaced repetition, backlinks, day timeline and focus timer. See [m3-more.md](m3-more.md).
-- [ ] **M4: Theory lab in F#.** Regex, grammar, Turing machine, normalization and float tools, plus generated practice. Can be built beside M3. See [m4-theory-lab.md](m4-theory-lab.md).
+- [x] **M3: Review fixes and study features.** Spaced repetition, backlinks, day timeline and focus timer. The owner walkthrough is still pending. See [m3-more.md](m3-more.md).
+- [x] **M4: Theory lab in F#.** Regex, grammar, Turing machine, normalization and float tools, plus generated practice. The owner walkthrough is still pending. See [m4-theory-lab.md](m4-theory-lab.md).
 - [ ] **M5: Daily use.** One-command start, backups, recurring tasks, calendar file import, absences, resources, exam mode and weekly review. Starts after M3. See [m5-daily-use.md](m5-daily-use.md).
 - [ ] **M6: Classroom sync.** Import coursework as tasks, keyed by Classroom IDs so a re-sync never duplicates, with announcements and a "Sync now" button. Needs M0 first.
 

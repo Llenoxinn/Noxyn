@@ -46,6 +46,7 @@ app.MapReviewEndpoints();
 app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
+app.MapTheoryEndpoints();
 
 app.Run();
 

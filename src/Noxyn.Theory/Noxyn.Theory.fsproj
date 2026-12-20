@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- F# compiles files in this order: a file can only use the ones above it. -->
+  <ItemGroup>
+    <Compile Include="Regex.fs" />
+    <Compile Include="Automata.fs" />
+    <Compile Include="Equivalence.fs" />
+    <Compile Include="Normalization.fs" />
+    <Compile Include="Float.fs" />
+    <Compile Include="Grammar.fs" />
+    <Compile Include="Practice.fs" />
+    <Compile Include="Turing.fs" />
+  </ItemGroup>
+
+</Project>

@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Noxyn.Api/Noxyn.Api.csproj" />
+    <Project Path="src/Noxyn.Theory/Noxyn.Theory.fsproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Noxyn.Api.Tests/Noxyn.Api.Tests.csproj" />
+    <Project Path="tests/Noxyn.Theory.Tests/Noxyn.Theory.Tests.fsproj" />
   </Folder>
 </Solution>

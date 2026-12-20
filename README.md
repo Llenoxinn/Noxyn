@@ -9,7 +9,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 - **Calendar:** deadlines and class schedule in one view.
 - **Notes / reviewer:** Markdown notes per course and topic, with math, diagrams and code.
 - **Review and focus:** spaced-repetition cards from notes, a day timeline for time-blocking, and a Pomodoro focus timer with study stats.
-- **Course tools:** small study tools per course, e.g. an automata simulator for CMSC 141.
+- **Course tools:** small study tools per course, e.g. an automata simulator for CMSC 141, plus an F# theory lab: regex to minimal DFA and equivalence, grammar to CNF with CYK, a Turing machine, database normalization, an IEEE 754 float inspector and seeded practice exercises.
 
 ## Courses
 
@@ -26,6 +26,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 ## Stack
 
 - **API:** ASP.NET Core (.NET 10 LTS), EF Core, SQLite
+- **Theory tools:** F# library (`src/Noxyn.Theory`) called by the API
 - **UI:** React + Vite + TypeScript
 - **Integrations:** Google Classroom API (read-only OAuth scopes)
 - **Runs:** locally only, for now
@@ -37,7 +38,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 
 ## Status
 
-M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. M3 is integrated on `feat/m3-app` and waits for review: fixes from the M2 review, spaced-repetition review cards (`/review`), note backlinks with `[[Note title]]`, a calendar day view with an inbox you can drag tasks from, and a focus timer with weekly stats (`/focus`). Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
+M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. M3 is merged: fixes from the M2 review, spaced-repetition review cards (`/review`), note backlinks with `[[Note title]]`, a calendar day view with an inbox you can drag tasks from, and a focus timer with weekly stats (`/focus`). M4 adds the F# theory lab under Tools: regex lab, grammar lab, Turing machine, normalization lab, float inspector, and regex and key practice. Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
 
 Screenshots from a real browser pass are in [docs/screenshots/](docs/screenshots/).
 

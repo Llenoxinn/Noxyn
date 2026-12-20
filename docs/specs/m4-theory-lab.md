@@ -99,12 +99,13 @@ Pushdown automata, nondeterministic or multi-tape machines, saved practice progr
 
 ## Work split
 
-- [ ] F0 Walking skeleton
-- [ ] F1 Regex lab
-- [ ] F2 Equivalence checker
-- [ ] F3 Grammar lab
-- [ ] F4 Turing machine simulator
-- [ ] F5 Normalization lab
-- [ ] F6 Float inspector
-- [ ] F7 Practice generator
-- [ ] Independent review (W5) and owner walkthrough
+- [x] F0 Walking skeleton
+- [x] F1 Regex lab
+- [x] F2 Equivalence checker
+- [x] F3 Grammar lab
+- [x] F4 Turing machine simulator
+- [x] F5 Normalization lab
+- [x] F6 Float inspector
+- [x] F7 Practice generator
+- [x] Independent review (W5)
+- [ ] Owner walkthrough
