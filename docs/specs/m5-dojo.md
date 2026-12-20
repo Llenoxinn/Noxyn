@@ -133,7 +133,7 @@ Catalog size target: about 40 each for web, forensics, pwn and reversing, about 
 - [x] Catalog batch: web (54 items, approved 2026-12-19).
 - [x] Catalog batch: forensics (60 items, approved 2026-12-19).
 - [x] Catalog batch: pwn (70 items, approved 2026-12-19).
-- [ ] Catalog batch: reversing.
+- [x] Catalog batch: reversing (57 items, approved 2026-12-20).
 - [ ] Catalog batch: stego + OSINT.
 - [ ] Catalog batch: standalone writeups + Rung 0 setup.
 - [ ] Code (after M3 merges): seed `DOJO`, migration, selector, endpoints, UI.
