@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Noxyn.Api.Classroom;
@@ -20,6 +21,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 
 builder.Services.AddSingleton<NoxynPaths>();
+builder.Services.AddSingleton<DatabaseBackup>();
 builder.Services.AddDbContext<NoxynDbContext>((sp, o) => o.UseSqlite(sp.GetRequiredService<NoxynPaths>().ConnectionString));
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -27,7 +29,8 @@ builder.Services.AddSingleton<IClassroomSource, SampleClassroomSource>();
 
 var app = builder.Build();
 
-// Every start, in any environment: bring the schema up to date, purge old deleted tasks and resync review cards.
+// Every start, in any environment: bring the schema up to date, purge old deleted tasks, resync review cards
+// and make the day's backup.
 {
     Directory.CreateDirectory(app.Services.GetRequiredService<NoxynPaths>().DataDir);
     using var scope = app.Services.CreateScope();
@@ -36,6 +39,16 @@ var app = builder.Build();
     var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
     await TaskEndpoints.PurgeDeletedAsync(db, now);
     await CardSync.SyncAllAsync(db, now);
+
+    try
+    {
+        app.Services.GetRequiredService<DatabaseBackup>().RunDaily((SqliteConnection)db.Database.GetDbConnection());
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
+    {
+        // A failed backup should not stop the app from opening; the next start tries again.
+        app.Logger.LogWarning(ex, "Daily database backup failed.");
+    }
 }
 
 app.UseJsonFieldErrors();
