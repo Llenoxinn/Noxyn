@@ -1,5 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { api, API_BASE, queryString } from './client'
+import { withSemester } from '../lib/schedule'
 import type {
   ClassroomAnnouncement,
   ClassroomItem,
@@ -15,6 +17,7 @@ import type {
   RestoreResult,
   ReviewStats,
   ScheduleSlot,
+  Semester,
   ScheduleSlotInput,
   TaskFilters,
   TaskInput,
@@ -34,6 +37,7 @@ export const keys = {
   courses: ['courses'] as const,
   tasks: ['tasks'] as const,
   schedule: ['schedule'] as const,
+  semester: ['semester'] as const,
   notes: ['notes'] as const,
   review: ['review'] as const,
   classroom: ['classroom'] as const,
@@ -120,6 +124,26 @@ export function useRestoreTask() {
 // ---- schedule ----
 export function useSchedule() {
   return useQuery({ queryKey: keys.schedule, queryFn: () => api<ScheduleSlot[]>('/schedule') })
+}
+
+/** The schedule with each class's first and last date filled in from the semester. For showing classes on dates. */
+export function useClassSchedule() {
+  const schedule = useSchedule()
+  const semester = useSemester()
+  const data = useMemo(() => schedule.data && withSemester(schedule.data, semester.data), [schedule.data, semester.data])
+  return { data, isPending: schedule.isPending, isError: schedule.isError }
+}
+
+export function useSemester() {
+  return useQuery({ queryKey: keys.semester, queryFn: () => api<Semester>('/semester') })
+}
+
+export function useSaveSemester() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: Semester) => api<Semester>('/semester', { method: 'PUT', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.semester }),
+  })
 }
 
 export function useCreateSlot() {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ScheduleSlot } from '../api/types'
-import { formatCountdown, nextClass } from './schedule'
+import { formatCountdown, nextClass, runsOn, withSemester } from './schedule'
 
 const slot = (id: number, day: ScheduleSlot['dayOfWeek'], start: string, end: string, code = 'CMSC 141'): ScheduleSlot => ({
   id, courseCode: code, dayOfWeek: day, startTime: start, endTime: end, room: 'R1', kind: 'lecture',
@@ -42,5 +42,30 @@ describe('formatCountdown', () => {
     expect(formatCountdown(42)).toBe('in 42 min')
     expect(formatCountdown(120)).toBe('in 2 h')
     expect(formatCountdown(75)).toBe('in 1 h 15 min')
+  })
+})
+
+describe('class dates', () => {
+  const dated = (startDate: string | null, endDate: string | null): ScheduleSlot => ({ ...slot(9, 2, '09:00', '10:30'), startDate, endDate })
+
+  it('a class runs only between its first and last date, inclusive', () => {
+    const s = dated('2026-02-03', '2026-03-10')
+    expect(runsOn(s, '2026-02-02')).toBe(false)
+    expect(runsOn(s, '2026-02-03')).toBe(true)
+    expect(runsOn(s, '2026-03-10')).toBe(true)
+    expect(runsOn(s, '2026-03-11')).toBe(false)
+    expect(runsOn(dated(null, null), '2030-01-01')).toBe(true)
+  })
+
+  it('classes without their own dates take the semester dates; their own dates win', () => {
+    const [plain, own] = withSemester([dated(null, null), dated(null, '2026-04-01')], { startDate: '2026-01-26', endDate: '2026-05-29' })
+    expect(plain).toMatchObject({ startDate: '2026-01-26', endDate: '2026-05-29' })
+    expect(own).toMatchObject({ startDate: '2026-01-26', endDate: '2026-04-01' })
+    expect(withSemester([dated(null, null)], undefined)[0]).toMatchObject({ startDate: null, endDate: null })
+  })
+
+  it('the next class skips a class whose last date has passed', () => {
+    expect(nextClass([dated(null, '2026-03-03')], at('08:00'))).toBeNull()
+    expect(nextClass([dated(null, '2026-03-10')], at('08:00'))!.slot.id).toBe(9)
   })
 })

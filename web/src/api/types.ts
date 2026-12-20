@@ -56,8 +56,17 @@ export interface ScheduleSlot {
   endTime: string // "HH:mm", after startTime
   room: string | null
   kind: 'lecture' | 'lab' | 'other'
+  /** First and last Manila date "yyyy-MM-dd" the class meets; null means the semester's date (or no limit). */
+  startDate?: string | null
+  endDate?: string | null
 }
 export type ScheduleSlotInput = Omit<ScheduleSlot, 'id'>
+
+/** The semester's first and last day, Manila "yyyy-MM-dd". Either may be null. */
+export interface Semester {
+  startDate: string | null
+  endDate: string | null
+}
 
 export interface NoteSummary {
   id: number

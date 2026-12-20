@@ -61,6 +61,10 @@ describe('slots and tasks per day', () => {
     // 2026-12-08 is a Tuesday
     expect(slotsForDate(slots, '2026-12-08').map((s) => s.id)).toEqual([2, 1])
   })
+  it('leaves out a class outside its first and last date', () => {
+    const slots = [slot({ id: 1, endDate: '2026-12-01' }), slot({ id: 2, startDate: '2026-12-15' }), slot({ id: 3, startDate: '2026-12-01', endDate: '2026-12-08' })]
+    expect(slotsForDate(slots, '2026-12-08').map((s) => s.id)).toEqual([3])
+  })
   it('keys tasks by Manila day: 23:59 stays, 00:00 moves on', () => {
     const map = tasksByDay([
       task({ id: 1, dueAt: '2026-12-08T15:59:00Z' }),

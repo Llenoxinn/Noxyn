@@ -157,3 +157,5 @@
   .accent-swatch:hover { transform: scale(1.08); }
   .accent-custom:hover { border-color: var(--border-strong); }
 }
+.set-semester { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-4); }
+.set-semester .set-form__row { flex: 1 1 18rem; }

@@ -1,4 +1,5 @@
 import { format } from 'date-fns'
+import { runsOn } from './schedule'
 import type { ScheduleSlot, TaskInput, TaskItem } from '../api/types'
 import { fromManilaInputValue, manilaDateKey } from './dates'
 
@@ -80,10 +81,10 @@ export function slotMinutes(slot: Pick<ScheduleSlot, 'startTime' | 'endTime'>): 
   return Math.max(0, timeToMinutes(slot.endTime) - timeToMinutes(slot.startTime))
 }
 
-/** Recurring weekly slots that fall on this day, ordered by start time. */
+/** Recurring weekly slots that fall on this day (and within their first and last date), ordered by start time. */
 export function slotsForDate(slots: ScheduleSlot[], key: DayKey): ScheduleSlot[] {
   const dow = dayOfWeekOf(key)
-  return slots.filter((s) => s.dayOfWeek === dow).sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
+  return slots.filter((s) => s.dayOfWeek === dow && runsOn(s, key)).sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
 }
 
 /** Tasks with a due date, grouped by Manila due day and sorted by time. Undated tasks are left out. */

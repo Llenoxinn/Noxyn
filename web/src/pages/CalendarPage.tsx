@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useSchedule, useTasks } from '../api/hooks'
+import { useClassSchedule, useTasks } from '../api/hooks'
 import { PageHeader } from '../components/PageHeader'
 import { Button, IconButton, SegmentedControl, Skeleton } from '../components/ui'
 import { DayPanel } from '../features/calendar/DayPanel'
@@ -23,7 +23,7 @@ export function CalendarPage() {
   const [focusKey, setFocusKey] = useState<DayKey>(today)
   const [openKey, setOpenKey] = useState<DayKey | null>(null)
   const tasks = useTasks()
-  const schedule = useSchedule()
+  const schedule = useClassSchedule()
 
   const tasksMap = useMemo(() => tasksByDay(tasks.data ?? []), [tasks.data])
   const slots = useMemo(() => schedule.data ?? [], [schedule.data])

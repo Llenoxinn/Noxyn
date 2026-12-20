@@ -5,6 +5,7 @@ import type { ScheduleSlot } from '../../api/types'
 import { Badge, Button, CourseDot, Dialog, EmptyState, IconButton, Skeleton, useToast } from '../../components/ui'
 import { DAY_NAMES } from './scheduleForm'
 import { ScheduleSheet } from './ScheduleSheet'
+import { SemesterPanel } from './SemesterPanel'
 
 const DISPLAY_ORDER = [1, 2, 3, 4, 5, 6, 0] // Monday first, like a timetable
 
@@ -36,8 +37,9 @@ export function ScheduleEditor({ addOpen, onAddOpenChange }: { addOpen: boolean;
 
   return (
     <>
+      <SemesterPanel />
       <div className="set-section__bar">
-        <p className="set-muted">Weekly classes. They show on the calendar every week.</p>
+        <p className="set-muted">Weekly classes. They show on the calendar every week between the semester's first and last day.</p>
         <Button variant="primary" icon={<Plus size={16} />} onClick={() => onAddOpenChange(true)}>Add class</Button>
       </div>
 

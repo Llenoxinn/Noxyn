@@ -1,5 +1,19 @@
-import type { ScheduleSlot } from '../api/types'
-import { toManila } from './dates'
+import type { ScheduleSlot, Semester } from '../api/types'
+import { manilaDateKey, toManila } from './dates'
+
+/** Whether a class meets on this Manila date ("yyyy-MM-dd"), going by its first and last date. Weekday not checked. */
+export function runsOn(slot: Pick<ScheduleSlot, 'startDate' | 'endDate'>, dateKey: string): boolean {
+  return (!slot.startDate || slot.startDate <= dateKey) && (!slot.endDate || dateKey <= slot.endDate)
+}
+
+/** Fills each class's missing first and last date from the semester. A class's own dates win. */
+export function withSemester(slots: ScheduleSlot[], semester: Semester | undefined): ScheduleSlot[] {
+  return slots.map((s) => ({
+    ...s,
+    startDate: s.startDate ?? semester?.startDate ?? null,
+    endDate: s.endDate ?? semester?.endDate ?? null,
+  }))
+}
 
 export interface NextClass {
   slot: ScheduleSlot
@@ -18,8 +32,9 @@ export function nextClass(slots: ScheduleSlot[], now: Date | string | number = n
   const wall = toManila(now)
   const day = wall.getDay()
   const nowMin = wall.getHours() * 60 + wall.getMinutes()
+  const dateKey = manilaDateKey(now)
   const todays = slots
-    .filter((s) => s.dayOfWeek === day && minutesOf(s.endTime) > nowMin)
+    .filter((s) => s.dayOfWeek === day && runsOn(s, dateKey) && minutesOf(s.endTime) > nowMin)
     .sort((a, b) => minutesOf(a.startTime) - minutesOf(b.startTime))
   const slot = todays[0]
   if (!slot) return null

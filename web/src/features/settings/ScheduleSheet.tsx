@@ -7,7 +7,7 @@ import { Button, Input, Select, Sheet } from '../../components/ui'
 import { DAY_NAMES, emptySlotForm, formToInput, mapApiErrors, slotToForm, validateSlot } from './scheduleForm'
 import type { SlotFormErrors, SlotFormValues } from './scheduleForm'
 
-const FIELD_ORDER = ['courseCode', 'dayOfWeek', 'startTime', 'endTime', 'room', 'kind'] as const
+const FIELD_ORDER = ['courseCode', 'dayOfWeek', 'startTime', 'endTime', 'room', 'kind', 'startDate', 'endDate'] as const
 
 function SlotForm({ slot, onDone }: { slot: ScheduleSlot | null; onDone: () => void }) {
   const courses = useCourses()
@@ -66,6 +66,11 @@ function SlotForm({ slot, onDone }: { slot: ScheduleSlot | null; onDone: () => v
         <option value="lab">Lab</option>
         <option value="other">Other</option>
       </Select>
+      <div className="set-form__row">
+        <Input id="slot-startDate" label="First class" type="date" value={values.startDate} error={errors.startDate} onChange={(e) => set('startDate', e.target.value)} />
+        <Input id="slot-endDate" label="Last class" type="date" value={values.endDate} error={errors.endDate} onChange={(e) => set('endDate', e.target.value)} />
+      </div>
+      <p className="set-muted">Optional. Leave empty to use the semester's first and last day.</p>
       <div className="set-form__actions">
         <Button type="submit" variant="primary" loading={saving}>{slot ? 'Save changes' : 'Add class'}</Button>
       </div>
@@ -76,7 +81,7 @@ function SlotForm({ slot, onDone }: { slot: ScheduleSlot | null; onDone: () => v
 /** Add (slot = null) or edit a weekly class slot. The form remounts on every open, so it starts fresh. */
 export function ScheduleSheet({ open, slot, onClose }: { open: boolean; slot: ScheduleSlot | null; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title={slot ? `Edit ${slot.courseCode} class` : 'Add class to schedule'} description="Repeats every week.">
+    <Sheet open={open} onClose={onClose} title={slot ? `Edit ${slot.courseCode} class` : 'Add class to schedule'} description="Repeats every week until the semester (or its last class) ends.">
       {open && <SlotForm key={slot?.id ?? 'new'} slot={slot} onDone={onClose} />}
     </Sheet>
   )
