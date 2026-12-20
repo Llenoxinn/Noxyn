@@ -31,6 +31,18 @@ public class DojoFactory : ApiFactory
     }
 }
 
+public static class DojoLearn
+{
+    /// <summary>Ticks every "My setup" value, so lessons that need accounts or tools can be picked.</summary>
+    public static async Task TickEverything(HttpClient client)
+    {
+        var settings = await (await client.GetAsync("/api/dojo/settings")).JsonAsync();
+        var all = settings.GetProperty("checklist").EnumerateArray().Select(e => e.GetProperty("value").GetString()).ToArray();
+        var put = await client.PutAsJsonAsync("/api/dojo/settings", new { challengeCount = 2, weekdayMap = settings.GetProperty("weekdayMap"), setup = all });
+        Assert.Equal(HttpStatusCode.OK, put.StatusCode);
+    }
+}
+
 public class DojoTodayTests
 {
     private static string[] Ids(JsonElement day, string slot) =>
@@ -102,6 +114,46 @@ public class DojoTodayTests
         Assert.True(rerolled.GetProperty("rerollUsed").GetBoolean());
 
         await client.PostJsonAsync("/api/dojo/today/reroll", new { itemId = "natas-0" }, HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task A_lesson_reroll_brings_the_new_lesson_s_own_pair()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        await DojoLearn.TickEverything(client);
+        var day = await client.PostJsonAsync("/api/dojo/today", new { mode = "learn" });
+        var lesson = Ids(day, "lesson").Single();
+
+        var rerolled = await client.PostJsonAsync("/api/dojo/today/reroll", new { itemId = lesson }, HttpStatusCode.OK);
+        var newLesson = Ids(rerolled, "lesson").Single();
+        Assert.NotEqual(lesson, newLesson);
+
+        // Reloaded from the database, the challenge is one of the new lesson's pairs.
+        var stored = await (await client.GetAsync("/api/dojo/today")).JsonAsync();
+        var lessons = await (await client.GetAsync("/api/dojo/items?kind=lesson")).JsonAsync();
+        var pairs = lessons.EnumerateArray().Select(i => i.GetProperty("item")).Single(i => i.GetProperty("id").GetString() == newLesson)
+            .GetProperty("pairs").EnumerateArray().Select(p => p.GetString()).ToList();
+        Assert.Contains(Ids(stored, "challenge").Single(), pairs);
+        Assert.Equal(Ids(rerolled, "challenge"), Ids(stored, "challenge"));
+    }
+
+    [Fact]
+    public async Task A_refused_lesson_reroll_does_not_use_up_the_reroll()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        await DojoLearn.TickEverything(client);
+        var day = await client.PostJsonAsync("/api/dojo/today", new { mode = "learn" });
+        var lesson = Ids(day, "lesson").Single();
+        var pair = Ids(day, "challenge").Single();
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = pair, status = "solved", learned = "x", minutes = 5 });
+
+        // Swapping the lesson would drop its checked-in pair: refused, and the reroll is still available.
+        await client.PostJsonAsync("/api/dojo/today/reroll", new { itemId = lesson }, HttpStatusCode.BadRequest);
+        var after = await (await client.GetAsync("/api/dojo/today")).JsonAsync();
+        Assert.False(after.GetProperty("rerollUsed").GetBoolean());
+        Assert.Equal([lesson], Ids(after, "lesson"));
     }
 
     [Fact]

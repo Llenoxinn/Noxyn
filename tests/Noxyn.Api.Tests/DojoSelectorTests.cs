@@ -221,8 +221,32 @@ public class DojoSelectorTests
     {
         var input = Input(count: 2);
         var plan = DojoSelector.Plan(input, "solve", null);
-        Assert.Equal("w3", DojoSelector.Reroll(input, plan, "w1"));
-        Assert.Equal("wu-f", DojoSelector.Reroll(input, plan, "wu-w"));
+        Assert.Equal(["w3", "w2", "wu-w"], DojoSelector.Reroll(input, plan, "w1")!.Select(i => i.ItemId));
+        Assert.Equal(["w1", "w2", "wu-f"], DojoSelector.Reroll(input, plan, "wu-w")!.Select(i => i.ItemId));
+    }
+
+    [Fact]
+    public void Learn_reroll_keeps_the_challenge_paired_with_the_lesson()
+    {
+        var items = Catalog();
+        items.Add(I("w4", "web", rung: 4));
+        items.Add(I("l1", "web", "lesson", rung: 1, pairs: ["w3", "w2"]));
+        items.Add(I("l2", "web", "lesson", rung: 2, pairs: ["w4"]));
+        items.First(i => i.Id == "w3").Difficulty = 1;
+        items.First(i => i.Id == "w2").Difficulty = 2;
+        var input = Input(items: items);
+        var plan = DojoSelector.Plan(input, "learn", null);
+        Assert.Equal(["l1", "w3"], plan.Items.Where(i => i.Slot != "writeup").Select(i => i.ItemId));
+
+        // The challenge moves to the lesson's next pair, not the next ladder rung (w1).
+        Assert.Equal(["l1", "w2"], DojoSelector.Reroll(input, plan, "w3")!.Where(i => i.Slot != "writeup").Select(i => i.ItemId));
+
+        // A new lesson brings its own pair.
+        Assert.Equal(["l2", "w4"], DojoSelector.Reroll(input, plan, "l1")!.Where(i => i.Slot != "writeup").Select(i => i.ItemId));
+
+        // A new lesson with no open pair drops the challenge rather than keeping the old lesson's pair.
+        items.First(i => i.Id == "l2").Pairs = [];
+        Assert.Equal(["l2"], DojoSelector.Reroll(Input(items: items), plan, "l1")!.Where(i => i.Slot != "writeup").Select(i => i.ItemId));
     }
 
     // --- clock and streak ---

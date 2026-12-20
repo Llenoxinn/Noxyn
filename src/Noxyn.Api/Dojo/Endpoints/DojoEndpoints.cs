@@ -123,7 +123,16 @@ public static partial class DojoEndpoints
                 return v.ToResult();
             }
 
-            target.ItemId = next;
+            // A new lesson brings its own pair, so the old pair must not have been checked in either.
+            var leaving = plan.Items.Select(i => i.ItemId).Except(next.Select(i => i.ItemId)).ToList();
+            if (await db.DojoCheckIns.AnyAsync(c => leaving.Contains(c.ItemId) && c.Date == day.Date))
+            {
+                v.Add("itemId", "Its paired challenge is already checked in today.");
+                return v.ToResult();
+            }
+
+            db.DojoDayItems.RemoveRange(day.Items);
+            day.Items = [.. next.Select((p, i) => new DojoDayItem { ItemId = p.ItemId, Slot = p.Slot, Order = i })];
             day.RerollUsed = true;
             await db.SaveChangesAsync();
             return Results.Ok(await ViewAsync(db, day, today));

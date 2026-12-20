@@ -96,20 +96,63 @@ public static class DojoSelector
         return new(mode, category, items, blocked);
     }
 
-    /// <summary>The next eligible item for the same slot, excluding everything already in the plan; null if none.</summary>
-    public static string? Reroll(DojoInput input, DojoPlan plan, string itemId)
+    /// <summary>
+    /// The plan's items after swapping one item for the next eligible item for the same slot, excluding everything already
+    /// in the plan; null if nothing fits. In Learn mode the challenge is the lesson's next pair, and a new lesson brings its own pair.
+    /// </summary>
+    public static List<DojoPlanItem>? Reroll(DojoInput input, DojoPlan plan, string itemId)
     {
         var s = new State(input);
         var taken = plan.Items.Select(i => i.ItemId).ToHashSet();
-        var slot = plan.Items.First(i => i.ItemId == itemId).Slot;
-        var next = slot switch
+        var items = plan.Items.ToList();
+        var target = items.First(i => i.ItemId == itemId);
+        var lesson = items.FirstOrDefault(i => i.Slot == "lesson");
+        var pairSlot = items.FirstOrDefault(i => i.Slot == "challenge");
+
+        if (target.Slot == "lesson")
         {
+            var nextLesson = s.Lesson(plan.Category, taken);
+            if (nextLesson is null)
+            {
+                return null;
+            }
+
+            items[items.IndexOf(target)] = target with { ItemId = nextLesson.Id };
+            taken.Add(nextLesson.Id);
+            var pair = s.Pair(nextLesson, taken);
+            if (pairSlot is not null)
+            {
+                if (pair is null)
+                {
+                    items.Remove(pairSlot);
+                }
+                else
+                {
+                    items[items.IndexOf(pairSlot)] = pairSlot with { ItemId = pair.Id };
+                }
+            }
+            else if (pair is not null)
+            {
+                items.Insert(items.FindIndex(i => i.Slot == "lesson") + 1, new(pair.Id, "challenge"));
+            }
+
+            return items;
+        }
+
+        var next = target.Slot switch
+        {
+            "challenge" when lesson is not null => s.Pair(s.Item(lesson.ItemId), taken),
             "challenge" => s.Due(taken).Concat(plan.Category == "review" ? [] : s.Ladder(plan.Category, taken)).FirstOrDefault(),
-            "lesson" => s.Lesson(plan.Category, taken),
             "writeup" => s.Writeup(plan.Category, taken),
             _ => null,
         };
-        return next?.Id;
+        if (next is null)
+        {
+            return null;
+        }
+
+        items[items.IndexOf(target)] = target with { ItemId = next.Id };
+        return items;
     }
 
     private static string CategoryFor(DojoInput input, State s)
@@ -158,6 +201,8 @@ public static class DojoSelector
         }
 
         private string TodayKey => DojoClock.Key(_in.Today);
+
+        public DojoItem Item(string id) => _byId[id];
 
         private bool IsSolved(string id) => _latest.TryGetValue(id, out var c) && c.Status == "solved";
 
