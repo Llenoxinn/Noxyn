@@ -17,6 +17,7 @@
 .task-form__repeat { display: flex; flex-direction: column; gap: var(--space-3); }
 .task-form__days { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
 .task-form__days legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
+.task-form__day-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: calc(-1 * var(--space-1)); }
 .task-form__error { margin: 0; font-size: var(--text-sm); color: var(--danger); }
 .task-form__series { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 

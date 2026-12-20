@@ -231,4 +231,24 @@ describe('TaskSheet', () => {
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(await screen.findByText('Could not undo. Try again.')).toBeInTheDocument()
   })
+
+  it('Every day and Weekdays fill in the day picker', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.type(screen.getByLabelText('What needs doing?'), 'Reading')
+    await user.click(screen.getByRole('button', { name: /More options/ }))
+    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T08:00' } })
+    await user.click(screen.getByLabelText('Repeat weekly'))
+    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-13' } })
+
+    await user.click(screen.getByRole('button', { name: 'Every day' }))
+    for (const name of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']) expect(screen.getByLabelText(name)).toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: 'Weekdays' }))
+    expect(screen.getByLabelText('Sun')).not.toBeChecked()
+    expect(screen.getByLabelText('Sat')).not.toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ body: { days: [1, 2, 3, 4, 5] } })
+  })
 })

@@ -101,6 +101,11 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
     setRepeatError(null)
   }
 
+  function choosePreset(preset: number[]) {
+    setPickedDays(preset)
+    setRepeatError(null)
+  }
+
   async function onDelete() {
     if (!task || pending) return
     try {
@@ -253,6 +258,10 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
                       />
                     ))}
                   </fieldset>
+                  <div className="task-form__day-presets">
+                    <Button size="sm" variant="ghost" onClick={() => choosePreset([0, 1, 2, 3, 4, 5, 6])}>Every day</Button>
+                    <Button size="sm" variant="ghost" onClick={() => choosePreset([1, 2, 3, 4, 5])}>Weekdays</Button>
+                  </div>
                   {repeatError?.field === 'days' && (
                     <p className="task-form__error" id={daysErrorId} role="alert">{repeatError.message}</p>
                   )}
