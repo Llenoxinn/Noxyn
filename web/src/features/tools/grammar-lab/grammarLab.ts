@@ -16,6 +16,7 @@ export function ruleLines(rules: Rule[]): string[] {
 export function addEpsilon(text: string): string {
   const body = text.trimEnd()
   const tail = text.slice(body.length)
+  if (body === '') return `S -> ε${tail}`
   return /(->|→|\|)$/.test(body) ? `${body} ε${tail}` : `${body} | ε${tail}`
 }
 

@@ -18,6 +18,11 @@ describe('addEpsilon', () => {
     expect(addEpsilon('S -> aSb\nA -> b\n')).toBe('S -> aSb\nA -> b | ε\n')
   })
 
+  it('starts a rule for empty text', () => {
+    expect(addEpsilon('')).toBe('S -> ε')
+    expect(addEpsilon('\n')).toBe('S -> ε\n')
+  })
+
   it('fills an empty alternative', () => {
     expect(addEpsilon('S -> a |')).toBe('S -> a | ε')
     expect(addEpsilon('S ->')).toBe('S -> ε')
