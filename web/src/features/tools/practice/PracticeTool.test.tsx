@@ -46,6 +46,13 @@ describe('PracticeTool', () => {
     expect(JSON.parse(check[1].body as string)).toMatchObject({ kind: 'regex', answer: 'b' })
   })
 
+  it('has the status region mounted before any result, so it is announced', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(Response.json(keysExercise)))
+    renderWith(<KeysPracticeTool />)
+    await screen.findByText('A → B')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
   it('opens the exercise for a typed seed', async () => {
     const user = userEvent.setup({ delay: null })
     fetchMock.mockImplementation(() => Promise.resolve(Response.json(keysExercise)))
