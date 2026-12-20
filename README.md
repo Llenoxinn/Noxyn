@@ -50,11 +50,13 @@ Prerequisites: .NET 10 SDK and Node 24 on Windows 11.
 dotnet tool restore
 npm install --prefix web
 
-dotnet run --project src/Noxyn.Api     # API on http://localhost:5180 (creates noxyn.db)
+dotnet run --project src/Noxyn.Api     # API on http://localhost:5180
 npm run dev --prefix web               # UI on http://localhost:5173, proxies /api to the API
 ```
 
 Open <http://localhost:5173>. Press `Ctrl+K` for the command palette and `?` for shortcuts.
+
+The database is `%LOCALAPPDATA%\Noxyn\noxyn.db`, outside the repo, so deleting a checkout never loses it. The API creates it and applies migrations on every start. Set `Noxyn:DataDir` to move the folder.
 
 Checks (all must pass before a commit):
 

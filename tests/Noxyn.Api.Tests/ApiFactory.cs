@@ -17,6 +17,9 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    /// <summary>A throwaway data folder, so tests never write backups into the owner's real one.</summary>
+    public string DataDir { get; } = Path.Combine(Path.GetTempPath(), "noxyn-tests", Guid.NewGuid().ToString("N"));
+
     public ApiFactory()
     {
         _connection.Open();
@@ -24,6 +27,7 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.UseSetting("Noxyn:DataDir", DataDir);
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<NoxynDbContext>>();
@@ -38,6 +42,10 @@ public class ApiFactory : WebApplicationFactory<Program>
         if (disposing)
         {
             _connection.Dispose();
+            if (Directory.Exists(DataDir))
+            {
+                Directory.Delete(DataDir, recursive: true);
+            }
         }
     }
 }

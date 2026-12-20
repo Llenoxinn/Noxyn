@@ -18,16 +18,17 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 
-builder.Services.AddDbContext<NoxynDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Noxyn") ?? "Data Source=noxyn.db"));
+builder.Services.AddSingleton<NoxynPaths>();
+builder.Services.AddDbContext<NoxynDbContext>((sp, o) => o.UseSqlite(sp.GetRequiredService<NoxynPaths>().ConnectionString));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClassroomSource, SampleClassroomSource>();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// Every start, in any environment: bring the schema up to date, purge old deleted tasks and resync review cards.
 {
+    Directory.CreateDirectory(app.Services.GetRequiredService<NoxynPaths>().DataDir);
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
     db.Database.Migrate();
