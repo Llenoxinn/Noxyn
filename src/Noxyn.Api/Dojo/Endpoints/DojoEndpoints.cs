@@ -195,6 +195,8 @@ public static partial class DojoEndpoints
             await db.SaveChangesAsync();
             return Results.Created($"/api/notes/{note.Id}", note);
         });
+
+        MapBrowse(group);
     }
 
     /// <summary>Solved and attempted need what was learned (1-280) and minutes; attempted also needs where it got stuck.</summary>

@@ -196,3 +196,139 @@ public class DojoCheckInTests
         await client.PostJsonAsync("/api/dojo/today/reroll", new { itemId = "natas-0" }, HttpStatusCode.BadRequest);
     }
 }
+
+public class DojoBrowseTests
+{
+    private static object Item(string title = "My lab", string kind = "challenge", string category = "web", string url = "https://example.com/lab", string[]? warnings = null, string[]? requires = null, string[]? pairs = null)
+        => new { kind, category, platform = "mine", title, url, difficulty = 2, estMinutes = 30, requires = requires ?? [], learn = "IDOR by changing the id.", warnings = warnings ?? [], pairs = pairs ?? [] };
+
+    [Fact]
+    public async Task Stats_count_the_streak_rungs_heatmap_and_platforms()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        async Task CheckIn(string item, string status, string? stuck = null)
+            => await client.PostJsonAsync("/api/dojo/checkins", new { itemId = item, status, learned = "x", stuck, minutes = 5 });
+
+        f.Clock.Now = new(2026, 12, 12, 1, 0, 0, TimeSpan.Zero); // Saturday
+        await CheckIn("natas-1", "attempted", "lost");
+        f.Clock.Now = new(2026, 12, 13, 1, 0, 0, TimeSpan.Zero); // Sunday
+        await CheckIn("natas-0", "solved");
+        await CheckIn("natas-1", "attempted", "still lost");
+        f.Clock.Now = new(2026, 12, 14, 1, 0, 0, TimeSpan.Zero); // Monday
+        await CheckIn("natas-2", "attempted", "hmm");
+
+        var stats = await (await client.GetAsync("/api/dojo/stats")).JsonAsync();
+        Assert.Equal(3, stats.GetProperty("streak").GetInt32());
+        var web = stats.GetProperty("rungs").EnumerateArray().First(r => r.GetProperty("category").GetString() == "web");
+        Assert.Equal(1, web.GetProperty("solved").GetInt32());
+        Assert.Equal((await (await client.GetAsync("/api/dojo/items?category=web&kind=challenge")).JsonAsync()).GetArrayLength(), web.GetProperty("total").GetInt32());
+        Assert.Equal([("2026-12-12", 1), ("2026-12-13", 2), ("2026-12-14", 1)],
+            stats.GetProperty("heatmap").EnumerateArray().Select(d => (d.GetProperty("date").GetString(), d.GetProperty("count").GetInt32())));
+        var otw = stats.GetProperty("platforms").EnumerateArray().Single();
+        Assert.Equal("overthewire", otw.GetProperty("platform").GetString());
+        Assert.Equal((1, 1, 1), (otw.GetProperty("solved").GetInt32(), otw.GetProperty("attempted").GetInt32(), otw.GetProperty("stuck").GetInt32()));
+    }
+
+    [Fact]
+    public async Task Techniques_are_searchable_and_filtered_by_category()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-0", status = "solved", learned = "HTML comments leak passwords.", minutes = 5 });
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-1", status = "skipped", learned = "ignored" });
+
+        var all = await (await client.GetAsync("/api/dojo/techniques")).JsonAsync();
+        var line = Assert.Single(all.EnumerateArray());
+        Assert.Equal("natas-0", line.GetProperty("itemId").GetString());
+        Assert.Equal("HTML comments leak passwords.", line.GetProperty("text").GetString());
+
+        Assert.Single((await (await client.GetAsync("/api/dojo/techniques?q=comments&category=web")).JsonAsync()).EnumerateArray());
+        Assert.Empty((await (await client.GetAsync("/api/dojo/techniques?q=comments&category=pwn")).JsonAsync()).EnumerateArray());
+        Assert.Empty((await (await client.GetAsync("/api/dojo/techniques?q=heap")).JsonAsync()).EnumerateArray());
+    }
+
+    [Fact]
+    public async Task User_items_are_added_at_the_end_of_the_ladder_and_editable_but_seed_items_are_not()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+
+        var bad = await client.PostJsonAsync("/api/dojo/items", new { kind = "puzzle", category = "crypto", url = "javascript:alert(1)", difficulty = 9 }, HttpStatusCode.BadRequest);
+        foreach (var field in new[] { "title", "kind", "category", "platform", "url", "learn", "difficulty", "estMinutes" })
+        {
+            Assert.True(bad.GetProperty("errors").TryGetProperty(field, out _), field);
+        }
+
+        var item = await client.PostJsonAsync("/api/dojo/items", Item(warnings: ["live-malware"]));
+        Assert.Equal("user-my-lab", item.GetProperty("id").GetString());
+        Assert.Equal("user", item.GetProperty("source").GetString());
+        Assert.Contains("vm", item.GetProperty("requires").EnumerateArray().Select(r => r.GetString()));
+        var webs = (await (await client.GetAsync("/api/dojo/items?category=web&kind=challenge")).JsonAsync()).EnumerateArray().ToList();
+        Assert.Equal("user-my-lab", webs[^1].GetProperty("item").GetProperty("id").GetString());
+        Assert.Equal(webs.Count, item.GetProperty("rung").GetInt32());
+
+        var twin = await client.PostJsonAsync("/api/dojo/items", Item());
+        Assert.Equal("user-my-lab-2", twin.GetProperty("id").GetString());
+
+        var edited = await client.PutAsJsonAsync("/api/dojo/items/user-my-lab", Item(title: "My renamed lab"));
+        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        Assert.Equal("My renamed lab", (await edited.JsonAsync()).GetProperty("title").GetString());
+
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PutAsJsonAsync("/api/dojo/items/natas-0", Item())).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PutAsJsonAsync("/api/dojo/items/nope", Item())).StatusCode);
+    }
+
+    [Fact]
+    public async Task Dead_links_are_flagged_skipped_by_the_selector_and_cleared()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/dojo/items/natas-0/dead-link", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/dojo/items/natas-0/dead-link", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync("/api/dojo/items/nope/dead-link", null)).StatusCode);
+
+        var items = await (await client.GetAsync("/api/dojo/items?q=natas")).JsonAsync();
+        Assert.True(items.EnumerateArray().First(i => i.GetProperty("item").GetProperty("id").GetString() == "natas-0").GetProperty("dead").GetBoolean());
+
+        var day = await client.PostJsonAsync("/api/dojo/today", new { mode = "solve" });
+        Assert.DoesNotContain("natas-0", day.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("item").GetProperty("id").GetString()));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync("/api/dojo/items/natas-0/dead-link")).StatusCode);
+        items = await (await client.GetAsync("/api/dojo/items?q=natas")).JsonAsync();
+        Assert.False(items.EnumerateArray().First(i => i.GetProperty("item").GetProperty("id").GetString() == "natas-0").GetProperty("dead").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Settings_validate_and_solving_a_setup_item_ticks_it()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        var settings = await (await client.GetAsync("/api/dojo/settings")).JsonAsync();
+        Assert.Equal(2, settings.GetProperty("challengeCount").GetInt32());
+        Assert.Equal(7, settings.GetProperty("weekdayMap").GetArrayLength());
+        var checklist = settings.GetProperty("checklist").EnumerateArray().ToList();
+        var gdb = checklist.Single(e => e.GetProperty("value").GetString() == "gdb");
+        Assert.Equal("setup-gdb", gdb.GetProperty("setupItemId").GetString());
+        Assert.False(gdb.GetProperty("manual").GetBoolean());
+        Assert.True(checklist.Single(e => e.GetProperty("value").GetString() == "account:portswigger").GetProperty("manual").GetBoolean());
+
+        var bad = await client.PutAsJsonAsync("/api/dojo/settings", new { challengeCount = 9, weekdayMap = new[] { "web" }, setup = Array.Empty<string>() });
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        var badMap = await client.PutAsJsonAsync("/api/dojo/settings", new { challengeCount = 3, weekdayMap = new[] { "web", "web", "web", "web", "web", "web", "crypto" }, setup = Array.Empty<string>() });
+        Assert.Equal(HttpStatusCode.BadRequest, badMap.StatusCode);
+
+        var put = await client.PutAsJsonAsync("/api/dojo/settings", new { challengeCount = 3, weekdayMap = new[] { "pwn", "forensics", "pwn", "reversing", "stego-osint", "weakest", "review" }, setup = new[] { " account:portswigger ", "account:portswigger" } });
+        Assert.Equal(HttpStatusCode.OK, put.StatusCode);
+        var saved = await put.JsonAsync();
+        Assert.Equal(["account:portswigger"], saved.GetProperty("setup").EnumerateArray().Select(s => s.GetString()));
+
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "setup-gdb", status = "solved", learned = "Installed pwndbg.", minutes = 20 });
+        var after = await (await client.GetAsync("/api/dojo/settings")).JsonAsync();
+        Assert.Equal(["account:portswigger", "gdb"], after.GetProperty("setup").EnumerateArray().Select(s => s.GetString()));
+
+        // Monday is now pwn, with 3 challenges asked for.
+        var pending = await (await client.GetAsync("/api/dojo/today")).JsonAsync();
+        Assert.Equal("pwn", pending.GetProperty("suggestedCategory").GetString());
+    }
+}
