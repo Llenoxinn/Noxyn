@@ -74,7 +74,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today (a skipped item is eligible again from the next Manila day), and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, a setup item is offered instead: among the category's unsolved items, count each missing `requires` value that has a `setup-<value>` item (an item missing two values counts once for each), and offer the setup item with the highest count (ties: catalog order). If that setup item is itself blocked, offer its missing prerequisite instead, repeating until one is unblocked. Values with no setup item (`account:*`, `ssh`) are skipped; if only those are missing, the day shows which accounts or toggles to set up.
 5. **Two-strikes rule:**
    - Strike 1: an item checked in as *attempted* resurfaces 3 Manila calendar days later (attempted Monday, back Thursday; on any weekday, ahead of new ladder items), with no writeup.
-   - Strike 2: attempted again, so its `writeupUrl` unlocks and fills that day's writeup slot. If the item has no `writeupUrl`, a CTFtime search link for the title is shown.
+   - Strike 2: attempted again, so its `writeupUrl` unlocks and fills that day's writeup slot. If the item has no `writeupUrl`, a web search for `site:ctftime.org writeup <title>` is shown (CTFtime has no text-search URL of its own).
    - Otherwise the writeup slot takes the next unread standalone writeup in today's category, falling back to any category.
 6. **Midnight (Asia/Manila):** untouched items go back to the ladder unchanged, with no penalty. Nothing rolls over.
 7. Each item has a **"report dead link"** flag. Flagged items are skipped by the selector and listed on the Dojo page until fixed or removed.
@@ -91,7 +91,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 - **Ladder rungs** per category, e.g. "Pwn 7/40".
 - **Heatmap** of check-in days (last 26 weeks).
 - **Technique index:** every "what I learned" and "technique I'm stealing" line, searchable, filtered by category, linking back to its item.
-- **Per-platform counts** of solved, attempted and stuck items.
+- **Per-platform counts** of solved, attempted and stuck items, by each challenge or lesson's latest check-in: attempted = attempted once (waiting to resurface), stuck = attempted twice or more and still unsolved.
 
 ## Setup (Rung 0)
 
@@ -149,7 +149,7 @@ interface CareerItem {
 - `POST /api/dojo/today/reroll` with `{ itemId }` swaps one item (409 after the first reroll).
 - `POST /api/dojo/checkins` and `POST /api/dojo/checkins/{id}/promote`.
 - `GET /api/dojo/stats` returns the streak, rungs, heatmap and platform counts. `GET /api/dojo/techniques?q=&category=` returns the technique index.
-- `GET/POST/PUT /api/dojo/items`: browse the catalog and add or edit user items. `POST /api/dojo/items/{id}/dead-link` reports a dead link.
+- `GET/POST/PUT /api/dojo/items`: browse the catalog and add or edit user items. `POST /api/dojo/items/{id}/dead-link` reports a dead link and `DELETE` on the same path clears it.
 - `GET/PUT /api/dojo/settings`.
 
 ## UI
@@ -173,7 +173,7 @@ interface CareerItem {
 - [x] Catalog batch: stego + OSINT (29 + 41 items, approved 2026-12-20).
 - [x] Catalog batch: standalone writeups + Rung 0 setup (41 + 13 items, approved 2026-12-20).
 - [x] Career batch: certifications, courses and competitions (45 items, approved 2026-12-20).
-- [ ] Code: seed `DOJO`, migration, selector, endpoints, UI, Career tab.
+- [x] Code: seed `DOJO`, migration, selector, endpoints, UI, Career tab (2026-12-20; owner walkthrough pending).
 
 ## Out of scope
 

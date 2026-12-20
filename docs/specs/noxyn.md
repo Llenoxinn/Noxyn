@@ -47,7 +47,7 @@ Each milestone gets its own `docs/specs/<name>.md` before work starts.
 - [x] **M4: Theory lab in F#.** Regex, grammar, Turing machine, normalization and float tools, plus generated practice. The owner walkthrough is still pending. See [m4-theory-lab.md](m4-theory-lab.md).
 - [ ] **M5: Daily use.** One-command start, backups, recurring tasks, calendar file import, absences, resources, exam mode and weekly review. Starts after M3. See [m5-daily-use.md](m5-daily-use.md).
 - [ ] **M6: Classroom sync.** Import coursework as tasks, keyed by Classroom IDs so a re-sync never duplicates, with announcements and a "Sync now" button. Needs M0 first.
-- [ ] **M7: Dojo.** A daily CTF check-in that recommends external challenges, lessons and writeups (it never hosts them), with check-in reflections, ladders, a streak and a technique index. See [m7-dojo.md](m7-dojo.md).
+- [x] **M7: Dojo.** A daily CTF check-in that recommends external challenges, lessons and writeups (it never hosts them), with check-in reflections, ladders, a streak, a technique index and a Career tab. The owner walkthrough is still pending. See [m7-dojo.md](m7-dojo.md).
 
 ## Out of scope (needs an explicit request)
 
