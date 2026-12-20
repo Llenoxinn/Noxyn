@@ -42,6 +42,10 @@ public class DojoSelectorTests
     {
         Assert.Equal("osint", DojoSelector.CategoryFor(Input(today: Mon.AddDays(4))));  // week 51, odd
         Assert.Equal("stego", DojoSelector.CategoryFor(Input(today: Mon.AddDays(11)))); // week 52, even
+        // 2026 has 53 ISO weeks: the alternation carries on instead of restarting at week 1.
+        Assert.Equal("osint", DojoSelector.CategoryFor(Input(today: new DateOnly(2027, 1, 1))));  // 2026-W53
+        Assert.Equal("stego", DojoSelector.CategoryFor(Input(today: new DateOnly(2027, 1, 8))));  // 2027-W01
+        Assert.Equal("osint", DojoSelector.CategoryFor(Input(today: new DateOnly(2027, 1, 15)))); // 2027-W02
     }
 
     [Fact]

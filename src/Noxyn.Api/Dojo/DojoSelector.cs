@@ -168,10 +168,23 @@ public static class DojoSelector
         var entry = map[((int)input.Today.DayOfWeek + 6) % 7];
         return entry switch
         {
-            "stego-osint" => ISOWeek.GetWeekOfYear(input.Today.ToDateTime(TimeOnly.MinValue)) % 2 == 0 ? "stego" : "osint",
+            "stego-osint" => StegoWeek(input.Today) ? "stego" : "osint",
             "weakest" => Weakest(s, requireOpen: false) ?? "web",
             _ => entry,
         };
+    }
+
+    /// <summary>Monday of ISO week 1 of 2026, the anchor for the Friday alternation.</summary>
+    private static readonly DateOnly AlternationStart = new(2025, 12, 29);
+
+    /// <summary>
+    /// Stego on even ISO weeks of 2026 and OSINT on odd ones, then continuing week by week, so a 53-week year
+    /// (like 2026) never gives two OSINT Fridays in a row.
+    /// </summary>
+    private static bool StegoWeek(DateOnly day)
+    {
+        var weeks = (int)Math.Floor((day.DayNumber - AlternationStart.DayNumber) / 7.0);
+        return Math.Abs(weeks % 2) == 1;
     }
 
     /// <summary>The focus category with the lowest share of solved challenges; ties in Mon-Thu order.</summary>

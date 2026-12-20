@@ -67,7 +67,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 2. Confirming generates the day's set, which is then **frozen** (refresh never rerolls). **One reroll per day** swaps a single item for the next eligible item for the same slot (the same rules as the original pick, excluding today's items).
 3. **Category by weekday** (editable in Settings; today's category can be overridden on the card):
    - Mon web, Tue forensics, Wed pwn, Thu reversing.
-   - Fri stego and OSINT, alternating by ISO week (even weeks stego, odd weeks OSINT).
+   - Fri stego and OSINT, alternating weekly: even ISO weeks of 2026 are stego and odd ones OSINT, and the alternation then continues week by week across years (so 53-week years never repeat a category).
    - Any day whose category has no eligible item falls back to the Saturday rule.
    - Sat the weakest of the four focus categories: the lowest share of its `challenge` items solved (lessons, writeups and setup do not count); ties break in Mon–Thu order.
    - Sun review: resurfaced items and writeups only, no new challenges. If nothing is due, Light.
