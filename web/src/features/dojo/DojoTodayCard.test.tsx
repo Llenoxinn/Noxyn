@@ -34,7 +34,10 @@ beforeEach(() => {
     vi.fn((url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET'
       calls.push({ url, method, body: init?.body ? JSON.parse(init.body as string) : undefined })
-      const data = url === '/api/dojo/today' && method === 'GET' ? today : method === 'POST' ? day : {}
+      const data = url === '/api/dojo/today' && method === 'GET' ? today
+        : url.endsWith('/promote') ? { id: 42, courseCode: 'DOJO', title: 'x', body: '', tags: [] }
+        : url === '/api/dojo/checkins' ? { id: 7, itemId: 'mta-1', status: 'attempted' }
+        : method === 'POST' ? day : {}
       return Promise.resolve(new Response(JSON.stringify(data), { status: method === 'POST' ? 201 : 200, headers: { 'Content-Type': 'application/json' } }))
     }),
   )
@@ -114,6 +117,22 @@ describe('DojoTodayCard', () => {
     await waitFor(() => expect(calls.find((c) => c.url === '/api/dojo/checkins')?.body).toEqual({
       itemId: 'mta-1', status: 'attempted', learned: 'Follow the TCP stream.', stuck: 'Could not find the C2.', minutes: 40,
     }))
+  })
+
+  it('confirms a saved note even though the sheet has closed', async () => {
+    today = day
+    const user = userEvent.setup()
+    renderCard()
+    await user.click(await screen.findByRole('button', { name: 'Check in: xz backdoor' }))
+    const sheet = await screen.findByRole('dialog')
+    await user.type(within(sheet).getByLabelText("The technique I'm stealing"), 'Diff the tarball against git.')
+    await user.type(within(sheet).getByLabelText('Minutes spent'), '15')
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+    // The sheet has unmounted before the toast's action is used: that is the case this test guards.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await user.click(await screen.findByRole('button', { name: 'Save as note' }))
+    expect(await screen.findByText('Saved to DOJO notes')).toBeInTheDocument()
+    expect(calls.some((c) => c.url === '/api/dojo/checkins/7/promote')).toBe(true)
   })
 
   it('offers writeups only Read or Skip, asking for the stolen technique', async () => {

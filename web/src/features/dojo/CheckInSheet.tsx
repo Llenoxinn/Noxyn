@@ -22,9 +22,12 @@ function CheckInFormBody({ item, onDone }: { item: DojoItem; onDone: () => void 
   const [form, setForm] = useState<CheckInForm>({ status: 'solved', learned: '', stuck: '', minutes: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const checkIn = useDojoCheckIn()
-  const promote = usePromoteCheckIn()
   const { toast } = useToast()
   const navigate = useNavigate()
+  const promote = usePromoteCheckIn({
+    onSuccess: (note) => toast({ message: 'Saved to DOJO notes', action: { label: 'Open', onClick: () => navigate(`/notes/${note.id}`) } }),
+    onError: () => toast({ message: 'Could not save the note.', tone: 'danger' }),
+  })
   const set = (patch: Partial<CheckInForm>) => setForm((f) => ({ ...f, ...patch }))
 
   function submit(event: FormEvent) {
@@ -52,11 +55,7 @@ function CheckInFormBody({ item, onDone }: { item: DojoItem; onDone: () => void 
             duration: 12000,
             action: {
               label: 'Save as note',
-              onClick: () =>
-                promote.mutate(saved.id, {
-                  onSuccess: (note) => toast({ message: 'Saved to DOJO notes', action: { label: 'Open', onClick: () => navigate(`/notes/${note.id}`) } }),
-                  onError: () => toast({ message: 'Could not save the note.', tone: 'danger' }),
-                }),
+              onClick: () => promote.mutate(saved.id),
             },
           })
         },

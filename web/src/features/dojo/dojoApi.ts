@@ -139,14 +139,11 @@ export function useDojoSettings() {
 }
 
 /** Every Dojo mutation refreshes every Dojo query: today, stats, items and settings all derive from check-ins. */
-export function useDojoMutationFor<TInput, TResult>(fn: (input: TInput) => Promise<TResult>, alsoNotes = false) {
+export function useDojoMutationFor<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: fn,
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: dojoKey })
-      if (alsoNotes) await qc.invalidateQueries({ queryKey: keys.notes })
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: dojoKey }),
   })
 }
 
@@ -162,8 +159,21 @@ export function useDojoCheckIn() {
   return useDojoMutationFor((input: DojoCheckInInput) => api<DojoCheckIn>('/dojo/checkins', { method: 'POST', body: input }))
 }
 
-export function usePromoteCheckIn() {
-  return useDojoMutationFor((checkInId: number) => api<Note>(`/dojo/checkins/${checkInId}/promote`, { method: 'POST', body: {} }), true)
+/**
+ * Promotes a check-in to a DOJO note. The handlers live on the mutation, not on mutate(): the toast that triggers
+ * it outlives the check-in sheet, and per-call mutate callbacks are dropped once their component unmounts.
+ */
+export function usePromoteCheckIn(handlers: { onSuccess?: (note: Note) => void; onError?: () => void } = {}) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (checkInId: number) => api<Note>(`/dojo/checkins/${checkInId}/promote`, { method: 'POST', body: {} }),
+    onSuccess: async (note) => {
+      await qc.invalidateQueries({ queryKey: dojoKey })
+      await qc.invalidateQueries({ queryKey: keys.notes })
+      handlers.onSuccess?.(note)
+    },
+    onError: () => handlers.onError?.(),
+  })
 }
 
 export function useReportDeadLink() {
