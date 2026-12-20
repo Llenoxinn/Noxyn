@@ -104,6 +104,19 @@ img, svg { max-width: 100%; }
 /* Tabular figures for times and counts. */
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* Smooth subtle view entrance on navigation (gated by reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter var(--duration-slow) cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
