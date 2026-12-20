@@ -327,6 +327,10 @@ public class DojoBrowseTests
         var after = await (await client.GetAsync("/api/dojo/settings")).JsonAsync();
         Assert.Equal(["account:portswigger", "gdb"], after.GetProperty("setup").EnumerateArray().Select(s => s.GetString()));
 
+        // Leaving setup out keeps the ticks.
+        var keep = await client.PutAsJsonAsync("/api/dojo/settings", new { challengeCount = 3, weekdayMap = new[] { "pwn", "forensics", "pwn", "reversing", "stego-osint", "weakest", "review" } });
+        Assert.Equal(["account:portswigger", "gdb"], (await keep.JsonAsync()).GetProperty("setup").EnumerateArray().Select(s => s.GetString()));
+
         // Monday is now pwn, with 3 challenges asked for.
         var pending = await (await client.GetAsync("/api/dojo/today")).JsonAsync();
         Assert.Equal("pwn", pending.GetProperty("suggestedCategory").GetString());

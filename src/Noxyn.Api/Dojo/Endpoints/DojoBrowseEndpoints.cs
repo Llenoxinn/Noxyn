@@ -219,7 +219,11 @@ public static partial class DojoEndpoints
             var settings = await SettingsAsync(db);
             settings.ChallengeCount = input.ChallengeCount!.Value;
             settings.WeekdayMap = [.. input.WeekdayMap!];
-            settings.Setup = setup;
+            // Omitted means unchanged: a stale form must not erase values ticked by setup check-ins.
+            if (input.Setup is not null)
+            {
+                settings.Setup = setup;
+            }
             await db.SaveChangesAsync();
             return Results.Ok(await SettingsViewAsync(db, settings));
         });
