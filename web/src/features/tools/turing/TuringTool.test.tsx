@@ -103,4 +103,15 @@ describe('TuringTool', () => {
     expect(screen.getByRole('region', { name: /^Tape/ })).toHaveAttribute('tabindex', '0')
     expect(screen.getByRole('region', { name: 'Trace of configurations' })).toHaveAttribute('tabindex', '0')
   })
+
+  it('shows the loading state, not the previous result, while a new run loads', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderTool()
+    await screen.findByTestId('progress')
+    fetchMock.mockImplementation(() => new Promise<Response>(() => {}))
+    const box = screen.getByLabelText(/^Input/)
+    await user.type(box, 'b')
+    await user.click(screen.getByRole('button', { name: 'Load machine' }))
+    expect(screen.queryByTestId('progress')).not.toBeInTheDocument()
+  })
 })

@@ -74,7 +74,7 @@ function Run({ data }: { data: TuringResult }) {
 export default function TuringTool() {
   const [form, setForm] = useState(EXAMPLE)
   const [request, setRequest] = useState(EXAMPLE)
-  const { data, error, isFetching, refetch } = useTheory<TuringResult>('turing/run', request)
+  const { data, error, isFetching, isPlaceholderData, refetch } = useTheory<TuringResult>('turing/run', request)
   const { fields, general } = theoryErrors(error)
 
   const load = (e: React.FormEvent) => {
@@ -121,8 +121,8 @@ export default function TuringTool() {
         </form>
         {general && <p role="alert" className="tool__problems">{general}</p>}
       </Card>
-      {!data && !error && <Spinner label="Running" />}
-      {data && !error && <Run key={JSON.stringify(request)} data={data} />}
+      {(!data || isPlaceholderData) && !error && <Spinner label="Running" />}
+      {data && !isPlaceholderData && !error && <Run key={JSON.stringify(request)} data={data} />}
     </div>
   )
 }
