@@ -179,7 +179,7 @@ public static class TaskEndpoints
         return db.Tasks.IgnoreQueryFilters().Where(t => t.DeletedAt != null && t.DeletedAt < cutoff).ExecuteDeleteAsync();
     }
 
-    /// <summary>Reads ?scope=one|later (default one). "later" needs a task that belongs to a series.</summary>
+    /// <summary>Reads ?scope=one|later (default one). "later" needs a task that belongs to a series and has a due date.</summary>
     private static bool ParseScope(Validator v, string? scope, TaskItem task)
     {
         switch (scope)
@@ -188,6 +188,9 @@ public static class TaskEndpoints
                 return false;
             case "later" when task.SeriesId is null:
                 v.Add("scope", "This task does not repeat, so there are no later ones.");
+                return false;
+            case "later" when task.DueAt is null:
+                v.Add("scope", "This task has no due date, so later ones cannot be found. Give it a date first.");
                 return false;
             case "later":
                 return true;

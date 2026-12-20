@@ -150,6 +150,22 @@ public class TaskSeriesTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task This_and_later_is_rejected_for_an_occurrence_whose_due_date_was_cleared()
+    {
+        var tasks = await CreateSeries(Series("Cleared date"));
+        await _client.PutAsJsonAsync($"/api/tasks/{Id(tasks[1])}", Edit("Cleared date", null));
+
+        var put = await _client.PutAsJsonAsync($"/api/tasks/{Id(tasks[1])}?scope=later", Edit("Cleared date v2", "2026-03-13T10:00:00+08:00"));
+        Assert.Equal(HttpStatusCode.BadRequest, put.StatusCode);
+        Assert.True((await put.JsonAsync()).GetProperty("errors").TryGetProperty("scope", out _));
+
+        var delete = await _client.DeleteAsync($"/api/tasks/{Id(tasks[1])}?scope=later");
+        Assert.Equal(HttpStatusCode.BadRequest, delete.StatusCode);
+        Assert.Equal("Cleared date", (await Get(Id(tasks[1]))).GetProperty("title").GetString());
+        Assert.Equal("Cleared date", (await Get(Id(tasks[2]))).GetProperty("title").GetString());
+    }
+
+    [Fact]
     public async Task An_unknown_scope_is_rejected()
     {
         var tasks = await CreateSeries(Series("Odd scope"));
