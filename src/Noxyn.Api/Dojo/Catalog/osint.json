@@ -708,5 +708,37 @@
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
+  },
+  {
+    "id": "pw-bellingcat-geolocation",
+    "kind": "writeup",
+    "category": "osint",
+    "platform": "bellingcat",
+    "title": "A Beginner's Guide to Geolocating Videos",
+    "url": "https://www.bellingcat.com/resources/how-tos/2014/07/09/a-beginners-guide-to-geolocation/",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Matching landmarks in footage to satellite imagery",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "pw-bellingcat-buk",
+    "kind": "writeup",
+    "category": "osint",
+    "platform": "bellingcat",
+    "title": "Origin of the Separatists' Buk: A Bellingcat Investigation",
+    "url": "https://www.bellingcat.com/news/uk-and-europe/2014/11/08/origin-of-the-separatists-buk-a-bellingcat-investigation/",
+    "rung": 2,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "Chaining social posts, geolocation and chronolocation into one track",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
   }
 ]
