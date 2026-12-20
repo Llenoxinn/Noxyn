@@ -23,6 +23,8 @@ export interface TaskItem {
   completedAt: string | null
   createdAt: string
   updatedAt: string
+  /** Shared by the occurrences of a weekly series; null for a one-off task. */
+  seriesId?: string | null
 }
 
 /** title 1-200 chars */
@@ -34,6 +36,17 @@ export interface TaskInput {
   priority: Priority
   dueAt?: string | null
 }
+
+/** A weekly series. `time` is Manila "HH:mm"; dates are Manila "yyyy-MM-dd"; days are 0 (Sunday) to 6. */
+export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt'> {
+  days: number[]
+  time: string
+  startDate: string
+  endDate: string
+}
+
+/** Which occurrences of a series an edit or delete applies to. */
+export type TaskScope = 'one' | 'later'
 
 export interface ScheduleSlot {
   id: number

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useCourses, useCreateTask, useUpdateTask } from '../api/hooks'
-import { ApiError } from '../api/client'
-import type { Priority, TaskInput, TaskItem, TaskType } from '../api/types'
-import { Badge, Button, CourseDot, Input, Select, Sheet, Textarea, useToast } from './ui'
+import { useQueryClient } from '@tanstack/react-query'
+import { keys, useCourses, useCreateTask, useCreateTaskSeries, useDeleteTask, useDeleteTaskAndLater, useUpdateTask } from '../api/hooks'
+import { ApiError, api } from '../api/client'
+import type { Priority, TaskInput, TaskItem, TaskScope, TaskType } from '../api/types'
+import { Badge, Button, Checkbox, CourseDot, Input, SegmentedControl, Select, Sheet, Textarea, useToast } from './ui'
 import { formatDue } from '../features/tasks/due'
 import { parseQuickAdd } from '../features/tasks/parseQuickAdd'
 import { fromManilaInputValue, toManilaInputValue } from '../lib/dates'
@@ -12,6 +13,17 @@ import '../features/tasks/tasks.css'
 
 const TYPES: TaskType[] = ['assignment', 'exam', 'quiz', 'reading', 'project', 'other']
 const FORM_ID = 'task-form'
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const SCOPES: { value: TaskScope; label: string }[] = [
+  { value: 'one', label: 'This task' },
+  { value: 'later', label: 'This and later' },
+]
+
+/** Weekday (0 = Sunday) of a Manila "yyyy-MM-ddTHH:mm" value. */
+function weekdayOf(local: string): number {
+  const [y, m, d] = local.slice(0, 10).split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+}
 
 /** Create (quick-add) or edit a task. The shell mounts <TaskSheet open onClose /> once; pass `task` to edit. */
 export function TaskSheet({ open, onClose, task }: { open: boolean; onClose: () => void; task?: TaskItem }) {
@@ -43,12 +55,23 @@ interface Overrides {
 function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
   const courses = useCourses()
   const create = useCreateTask()
+  const createSeries = useCreateTaskSeries()
   const update = useUpdateTask()
+  const removeOne = useDeleteTask()
+  const removeLater = useDeleteTaskAndLater()
+  const qc = useQueryClient()
   const { toast } = useToast()
   const [quick, setQuick] = useState(task?.title ?? '')
   const [more, setMore] = useState(Boolean(task))
   const [ov, setOv] = useState<Overrides>({})
   const [error, setError] = useState<string | null>(null)
+  const [repeat, setRepeat] = useState(false)
+  // null until the owner picks days; until then the due date's weekday is used.
+  const [pickedDays, setPickedDays] = useState<number[] | null>(null)
+  const [until, setUntil] = useState('')
+  const [repeatError, setRepeatError] = useState<string | null>(null)
+  const [scope, setScope] = useState<TaskScope>('one')
+  const inSeries = Boolean(task?.seriesId)
   const [now] = useState(() => new Date())
 
   const codes = useMemo(() => courses.data?.map((c) => c.code) ?? [], [courses.data])
@@ -66,7 +89,35 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
     ov.dueLocal ??
     (task ? (task.dueAt ? toManilaInputValue(task.dueAt) : '') : parsed!.dueAt ? toManilaInputValue(parsed!.dueAt) : '')
   const details = ov.details ?? task?.details ?? ''
-  const pending = create.isPending || update.isPending
+  const days = pickedDays ?? (dueLocal ? [weekdayOf(dueLocal)] : [])
+  const pending = create.isPending || createSeries.isPending || update.isPending || removeOne.isPending || removeLater.isPending
+
+  function toggleDay(day: number) {
+    setPickedDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => a - b))
+    setRepeatError(null)
+  }
+
+  async function onDelete() {
+    if (!task || pending) return
+    try {
+      const ids = scope === 'later' ? (await removeLater.mutateAsync(task.id)).ids : (await removeOne.mutateAsync(task.id), [task.id])
+      toast({
+        message: ids.length === 1 ? `Deleted "${task.title}"` : `Deleted ${ids.length} tasks`,
+        action: {
+          label: 'Undo',
+          // Calls the API directly: the sheet is closed by the time Undo is pressed.
+          onClick: () => {
+            Promise.all(ids.map((id) => api(`/tasks/${id}/restore`, { method: 'POST' }))).finally(() =>
+              qc.invalidateQueries({ queryKey: keys.tasks }),
+            )
+          },
+        },
+      })
+      onDone()
+    } catch {
+      setError('Could not delete. Is the API running?')
+    }
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
@@ -74,6 +125,11 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
     if (!title) {
       setError('Give the task a title.')
       return
+    }
+    if (repeat) {
+      if (!dueLocal) return setRepeatError('Set a due date and time for the first one.')
+      if (!until) return setRepeatError('Choose when the series ends.')
+      if (days.length === 0) return setRepeatError('Choose at least one day.')
     }
     const input: TaskInput = {
       title,
@@ -84,12 +140,24 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
       dueAt: dueLocal ? fromManilaInputValue(dueLocal) : null,
     }
     try {
-      if (task) await update.mutateAsync({ id: task.id, input })
-      else await create.mutateAsync(input)
+      if (task) await update.mutateAsync({ id: task.id, input, scope: inSeries ? scope : 'one' })
+      else if (repeat) {
+        const made = await createSeries.mutateAsync({
+          ...input,
+          days,
+          time: dueLocal.slice(11, 16),
+          startDate: dueLocal.slice(0, 10),
+          endDate: until,
+        })
+        toast({ message: `Added ${made.length} "${title}" tasks` })
+        return onDone()
+      } else await create.mutateAsync(input)
       toast({ message: task ? 'Task saved' : `Added "${title}"` })
       onDone()
     } catch (e) {
-      setError(e instanceof ApiError ? Object.values(e.fieldErrors)[0] ?? e.message : 'Could not save. Is the API running?')
+      const message = e instanceof ApiError ? Object.values(e.fieldErrors)[0] ?? e.message : 'Could not save. Is the API running?'
+      if (repeat) setRepeatError(message)
+      else setError(message)
     }
   }
 
@@ -149,6 +217,48 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
           <div className="task-form__wide">
             <Textarea label="Details" value={details} onChange={(e) => setOv({ ...ov, details: e.target.value })} />
           </div>
+          {!task && (
+            <div className="task-form__wide task-form__repeat">
+              <Checkbox
+                label="Repeat weekly"
+                checked={repeat}
+                onChange={(e) => {
+                  setRepeat(e.target.checked)
+                  setRepeatError(null)
+                }}
+              />
+              {repeat && (
+                <>
+                  <fieldset className="task-form__days">
+                    <legend>Repeat on</legend>
+                    {WEEKDAYS.map((name, day) => (
+                      <Checkbox key={name} label={name} checked={days.includes(day)} onChange={() => toggleDay(day)} />
+                    ))}
+                  </fieldset>
+                  <Input
+                    label="Until"
+                    type="date"
+                    hint="The first one is on the due date above."
+                    value={until}
+                    onChange={(e) => {
+                      setUntil(e.target.value)
+                      setRepeatError(null)
+                    }}
+                  />
+                  {repeatError && <p className="task-form__error" role="alert">{repeatError}</p>}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {inSeries && (
+        <div className="task-form__series">
+          <SegmentedControl label="Change" options={SCOPES} value={scope} onChange={setScope} />
+          <Button variant="danger" onClick={onDelete} disabled={pending}>
+            {scope === 'later' ? 'Delete this and later' : 'Delete this task'}
+          </Button>
         </div>
       )}
     </form>

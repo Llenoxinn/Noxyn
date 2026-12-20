@@ -41,6 +41,7 @@ export function TaskRow({
           {group === 'today' && <Badge tone="accent">Due today</Badge>}
           {!done && task.priority === 'high' && <Badge>High priority</Badge>}
           {task.type !== 'assignment' && <span>{task.type}</span>}
+          {task.seriesId && <span>Weekly</span>}
           {done && <span>Done</span>}
         </div>
       </div>
