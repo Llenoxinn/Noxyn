@@ -1,0 +1,1040 @@
+[
+  {
+    "id": "ps-learn-sqli",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "SQL injection",
+    "url": "https://portswigger.net/web-security/sql-injection",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "How SQL injection works and how to spot injectable parameters",
+    "pairs": [
+      "ps-sqli-hidden-data",
+      "ps-sqli-login-bypass"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-xss",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Cross-site scripting",
+    "url": "https://portswigger.net/web-security/cross-site-scripting",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Reflected, stored and DOM XSS, and the contexts payloads land in",
+    "pairs": [
+      "ps-xss-reflected",
+      "ps-xss-stored"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-access",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Access control",
+    "url": "https://portswigger.net/web-security/access-control",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Vertical and horizontal privilege escalation, IDOR",
+    "pairs": [
+      "ps-ac-unprotected-admin",
+      "ps-ac-role-param"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-pathtrav",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Path traversal",
+    "url": "https://portswigger.net/web-security/file-path-traversal",
+    "rung": 4,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Reading arbitrary files with ../ sequences",
+    "pairs": [
+      "ps-pathtrav-simple"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-cmdi",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "OS command injection",
+    "url": "https://portswigger.net/web-security/os-command-injection",
+    "rung": 5,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Chaining shell commands through unsanitized input",
+    "pairs": [
+      "ps-cmdi-simple"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-auth",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Authentication vulnerabilities",
+    "url": "https://portswigger.net/web-security/authentication",
+    "rung": 6,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Username enumeration, brute force and broken 2FA logic",
+    "pairs": [
+      "ps-auth-user-enum",
+      "ps-auth-2fa-bypass"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-csrf",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "CSRF",
+    "url": "https://portswigger.net/web-security/csrf",
+    "rung": 7,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Forging state-changing requests from another origin",
+    "pairs": [
+      "ps-csrf-no-defenses"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-upload",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "File upload vulnerabilities",
+    "url": "https://portswigger.net/web-security/file-upload",
+    "rung": 8,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Turning an upload form into remote code execution",
+    "pairs": [
+      "ps-upload-webshell"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-ssrf",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "SSRF",
+    "url": "https://portswigger.net/web-security/ssrf",
+    "rung": 9,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Making the server request internal resources for you",
+    "pairs": [
+      "ps-ssrf-localhost"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-xxe",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "XXE injection",
+    "url": "https://portswigger.net/web-security/xxe",
+    "rung": 10,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Abusing XML external entities to read files",
+    "pairs": [
+      "ps-xxe-files"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-ssti",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Server-side template injection",
+    "url": "https://portswigger.net/web-security/server-side-template-injection",
+    "rung": 11,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Detecting the template engine and reaching code execution",
+    "pairs": [
+      "ps-ssti-basic"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-learn-jwt",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "JWT attacks",
+    "url": "https://portswigger.net/web-security/jwt",
+    "rung": 12,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "How JWTs are signed and what breaks when they are not verified",
+    "pairs": [
+      "ps-jwt-unverified"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pwncollege-web-module",
+    "kind": "lesson",
+    "category": "web",
+    "platform": "pwn.college",
+    "title": "Intro to Cybersecurity: Web Security",
+    "url": "https://pwn.college/intro-to-cybersecurity/web-security/",
+    "rung": 13,
+    "difficulty": 2,
+    "estMinutes": 120,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "Hands-on path traversal, command injection, SQLi and XSS in a browser-based dojo",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-0",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 0",
+    "url": "https://overthewire.org/wargames/natas/natas0.html",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 10,
+    "requires": [],
+    "learn": "Read the page source; secrets hide in HTML comments",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-1",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 1",
+    "url": "https://overthewire.org/wargames/natas/natas1.html",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 10,
+    "requires": [],
+    "learn": "View source when right-click is blocked",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-2",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 2",
+    "url": "https://overthewire.org/wargames/natas/natas2.html",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [],
+    "learn": "Follow referenced files to discover directory listings",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-3",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 3",
+    "url": "https://overthewire.org/wargames/natas/natas3.html",
+    "rung": 4,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [],
+    "learn": "robots.txt leaks hidden paths",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-4",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 4",
+    "url": "https://overthewire.org/wargames/natas/natas4.html",
+    "rung": 5,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "burp"
+    ],
+    "learn": "Spoof the Referer header",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-sqli-hidden-data",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "SQL injection in WHERE clause allowing retrieval of hidden data",
+    "url": "https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data",
+    "rung": 6,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Comment out the rest of a query with --",
+    "writeupUrl": "https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-sqli-login-bypass",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "SQL injection allowing login bypass",
+    "url": "https://portswigger.net/web-security/sql-injection/lab-login-bypass",
+    "rung": 7,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Bypass a password check with administrator'--",
+    "writeupUrl": "https://portswigger.net/web-security/sql-injection/lab-login-bypass",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-xss-reflected",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Reflected XSS into HTML context with nothing encoded",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/reflected/lab-html-context-nothing-encoded",
+    "rung": 8,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Your first reflected XSS payload",
+    "writeupUrl": "https://portswigger.net/web-security/cross-site-scripting/reflected/lab-html-context-nothing-encoded",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-xss-stored",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Stored XSS into HTML context with nothing encoded",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/stored/lab-html-context-nothing-encoded",
+    "rung": 9,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Payloads that persist and fire for other users",
+    "writeupUrl": "https://portswigger.net/web-security/cross-site-scripting/stored/lab-html-context-nothing-encoded",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-5",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 5",
+    "url": "https://overthewire.org/wargames/natas/natas5.html",
+    "rung": 10,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "burp"
+    ],
+    "learn": "Tamper with a cookie that tracks login state",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-6",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 6",
+    "url": "https://overthewire.org/wargames/natas/natas6.html",
+    "rung": 11,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Read included source files to find a secret",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-ac-unprotected-admin",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Unprotected admin functionality",
+    "url": "https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality",
+    "rung": 12,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Find admin panels through robots.txt",
+    "writeupUrl": "https://portswigger.net/web-security/access-control/lab-unprotected-admin-functionality",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-ac-role-param",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "User role controlled by request parameter",
+    "url": "https://portswigger.net/web-security/access-control/lab-user-role-controlled-by-request-parameter",
+    "rung": 13,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Flip a client-side role cookie to become admin",
+    "writeupUrl": "https://portswigger.net/web-security/access-control/lab-user-role-controlled-by-request-parameter",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-ac-idor",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "User ID controlled by request parameter",
+    "url": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter",
+    "rung": 14,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Horizontal escalation by changing an id parameter (IDOR)",
+    "writeupUrl": "https://portswigger.net/web-security/access-control/lab-user-id-controlled-by-request-parameter",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-pathtrav-simple",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "File path traversal, simple case",
+    "url": "https://portswigger.net/web-security/file-path-traversal/lab-simple",
+    "rung": 15,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Read /etc/passwd through an image filename parameter",
+    "writeupUrl": "https://portswigger.net/web-security/file-path-traversal/lab-simple",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-8",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 8",
+    "url": "https://overthewire.org/wargames/natas/natas8.html",
+    "rung": 16,
+    "difficulty": 2,
+    "estMinutes": 25,
+    "requires": [],
+    "learn": "Reverse an encode chain (base64, strrev, bin2hex)",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-cmdi-simple",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "OS command injection, simple case",
+    "url": "https://portswigger.net/web-security/os-command-injection/lab-simple",
+    "rung": 17,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Inject a shell command with a pipe",
+    "writeupUrl": "https://portswigger.net/web-security/os-command-injection/lab-simple",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-9",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 9",
+    "url": "https://overthewire.org/wargames/natas/natas9.html",
+    "rung": 18,
+    "difficulty": 2,
+    "estMinutes": 25,
+    "requires": [],
+    "learn": "Command injection through a grep wrapper",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-infoleak-errors",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Information disclosure in error messages",
+    "url": "https://portswigger.net/web-security/information-disclosure/exploiting/lab-infoleak-in-error-messages",
+    "rung": 19,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Verbose errors leak framework versions",
+    "writeupUrl": "https://portswigger.net/web-security/information-disclosure/exploiting/lab-infoleak-in-error-messages",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-logic-client-trust",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Excessive trust in client-side controls",
+    "url": "https://portswigger.net/web-security/logic-flaws/examples/lab-logic-flaws-excessive-trust-in-client-side-controls",
+    "rung": 20,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Change a price the server trusts from the client",
+    "writeupUrl": "https://portswigger.net/web-security/logic-flaws/examples/lab-logic-flaws-excessive-trust-in-client-side-controls",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-auth-user-enum",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Username enumeration via different responses",
+    "url": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-different-responses",
+    "rung": 21,
+    "difficulty": 1,
+    "estMinutes": 40,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Enumerate users with Burp Intruder from response differences",
+    "writeupUrl": "https://portswigger.net/web-security/authentication/password-based/lab-username-enumeration-via-different-responses",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-auth-2fa-bypass",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "2FA simple bypass",
+    "url": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-simple-bypass",
+    "rung": 22,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Skip the 2FA step by browsing straight past it",
+    "writeupUrl": "https://portswigger.net/web-security/authentication/multi-factor/lab-2fa-simple-bypass",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-csrf-no-defenses",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "CSRF vulnerability with no defenses",
+    "url": "https://portswigger.net/web-security/csrf/lab-no-defenses",
+    "rung": 23,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Build an auto-submitting CSRF form",
+    "writeupUrl": "https://portswigger.net/web-security/csrf/lab-no-defenses",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-upload-webshell",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Remote code execution via web shell upload",
+    "url": "https://portswigger.net/web-security/file-upload/lab-file-upload-remote-code-execution-via-web-shell-upload",
+    "rung": 24,
+    "difficulty": 2,
+    "estMinutes": 25,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Upload a PHP web shell to read a secret",
+    "writeupUrl": "https://portswigger.net/web-security/file-upload/lab-file-upload-remote-code-execution-via-web-shell-upload",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "natas-11",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "overthewire",
+    "title": "Natas Level 11",
+    "url": "https://overthewire.org/wargames/natas/natas11.html",
+    "rung": 25,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "Recover an XOR key from known plaintext in a cookie",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-ssrf-localhost",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Basic SSRF against the local server",
+    "url": "https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-localhost",
+    "rung": 26,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Point a stock-check URL at localhost/admin",
+    "writeupUrl": "https://portswigger.net/web-security/ssrf/lab-basic-ssrf-against-localhost",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-xxe-files",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Exploiting XXE using external entities to retrieve files",
+    "url": "https://portswigger.net/web-security/xxe/lab-exploiting-xxe-to-retrieve-files",
+    "rung": 27,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Define an external entity to read /etc/passwd",
+    "writeupUrl": "https://portswigger.net/web-security/xxe/lab-exploiting-xxe-to-retrieve-files",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-sqli-union-columns",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "SQL injection UNION attack, determining the number of columns",
+    "url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-determine-number-of-columns",
+    "rung": 28,
+    "difficulty": 3,
+    "estMinutes": 25,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Count columns with UNION SELECT NULL",
+    "writeupUrl": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-determine-number-of-columns",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-sqli-union-tables",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "SQL injection UNION attack, retrieving data from other tables",
+    "url": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-data-from-other-tables",
+    "rung": 29,
+    "difficulty": 3,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Dump a users table through UNION",
+    "writeupUrl": "https://portswigger.net/web-security/sql-injection/union-attacks/lab-retrieve-data-from-other-tables",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-xss-dom-docwrite",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "DOM XSS in document.write sink using source location.search",
+    "url": "https://portswigger.net/web-security/cross-site-scripting/dom-based/lab-document-write-sink",
+    "rung": 30,
+    "difficulty": 3,
+    "estMinutes": 25,
+    "requires": [
+      "account:portswigger"
+    ],
+    "learn": "Trace a DOM source to a sink in browser devtools",
+    "writeupUrl": "https://portswigger.net/web-security/cross-site-scripting/dom-based/lab-document-write-sink",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-jwt-unverified",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "JWT authentication bypass via unverified signature",
+    "url": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature",
+    "rung": 31,
+    "difficulty": 3,
+    "estMinutes": 25,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Edit JWT claims when the signature is never checked",
+    "writeupUrl": "https://portswigger.net/web-security/jwt/lab-jwt-authentication-bypass-via-unverified-signature",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-deser-modify",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Modifying serialized objects",
+    "url": "https://portswigger.net/web-security/deserialization/exploiting/lab-deserialization-modifying-serialized-objects",
+    "rung": 32,
+    "difficulty": 3,
+    "estMinutes": 30,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Edit a PHP serialized session object to become admin",
+    "writeupUrl": "https://portswigger.net/web-security/deserialization/exploiting/lab-deserialization-modifying-serialized-objects",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-sqli-blind-conditional",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Blind SQL injection with conditional responses",
+    "url": "https://portswigger.net/web-security/sql-injection/blind/lab-conditional-responses",
+    "rung": 33,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Extract a password one character at a time from a yes/no signal",
+    "writeupUrl": "https://portswigger.net/web-security/sql-injection/blind/lab-conditional-responses",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ps-ssti-basic",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "portswigger",
+    "title": "Basic server-side template injection",
+    "url": "https://portswigger.net/web-security/server-side-template-injection/exploiting/lab-server-side-template-injection-basic",
+    "rung": 34,
+    "difficulty": 4,
+    "estMinutes": 40,
+    "requires": [
+      "account:portswigger",
+      "burp"
+    ],
+    "learn": "Reach code execution through an ERB template",
+    "writeupUrl": "https://portswigger.net/web-security/server-side-template-injection/exploiting/lab-server-side-template-injection-basic",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "owasp-juice-shop",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "owasp",
+    "title": "OWASP Juice Shop (self-hosted)",
+    "url": "https://owasp.org/www-project-juice-shop/",
+    "rung": 35,
+    "difficulty": 3,
+    "estMinutes": 120,
+    "requires": [
+      "docker"
+    ],
+    "learn": "A whole vulnerable shop with a scoreboard of 100+ challenges",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-web-html-source",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "rootme",
+    "title": "HTML - Source code",
+    "url": "https://www.root-me.org/en/Challenges/Web-Server/HTML-Source-code",
+    "rung": 36,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Read secrets left in page source",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-web-http-user-agent",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "rootme",
+    "title": "HTTP - User-agent",
+    "url": "https://www.root-me.org/en/Challenges/Web-Server/HTTP-User-agent",
+    "rung": 37,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Spoof the User-Agent header",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-web-http-open-redirect",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "rootme",
+    "title": "HTTP - Open redirect",
+    "url": "https://www.root-me.org/en/Challenges/Web-Server/HTTP-Open-redirect",
+    "rung": 38,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Abuse an unvalidated redirect parameter",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-web-http-directory-indexing",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "rootme",
+    "title": "HTTP - Directory indexing",
+    "url": "https://www.root-me.org/en/Challenges/Web-Server/HTTP-Directory-indexing",
+    "rung": 39,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Browse an exposed directory listing",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-web-http-verb-tampering",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "rootme",
+    "title": "HTTP - Verb tampering",
+    "url": "https://www.root-me.org/en/Challenges/Web-Server/HTTP-Verb-tampering",
+    "rung": 40,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Bypass auth by changing the HTTP method",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-web-php-cmdi",
+    "kind": "challenge",
+    "category": "web",
+    "platform": "rootme",
+    "title": "PHP - Command injection",
+    "url": "https://www.root-me.org/en/Challenges/Web-Server/PHP-Command-injection",
+    "rung": 41,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme"
+    ],
+    "learn": "Command injection in a ping form",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  }
+]

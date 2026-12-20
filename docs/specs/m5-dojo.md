@@ -130,7 +130,7 @@ Catalog size target: about 40 each for web, forensics, pwn and reversing, about 
 ## Tasks
 
 - [x] Spec (this file).
-- [ ] Catalog batch: web.
+- [x] Catalog batch: web (54 items, approved 2026-12-19).
 - [ ] Catalog batch: forensics.
 - [ ] Catalog batch: pwn.
 - [ ] Catalog batch: reversing.
