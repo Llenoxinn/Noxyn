@@ -20,4 +20,9 @@ public class ScheduleSlot
     public required string EndTime { get; set; }
     public string? Room { get; set; }
     public SlotKind Kind { get; set; }
+
+    /// <summary>First and last Manila date this class meets. Null means the semester's date (or no limit).</summary>
+    public DateOnly? StartDate { get; set; }
+
+    public DateOnly? EndDate { get; set; }
 }

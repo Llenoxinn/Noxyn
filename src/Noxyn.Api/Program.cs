@@ -67,6 +67,7 @@ app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 app.MapRestoreEndpoints();
+app.MapSemesterEndpoints();
 app.MapTheoryEndpoints();
 
 // One-command start (start.ps1) points Noxyn:WebDist at the built UI, so the API serves the app on the same port.

@@ -5,7 +5,15 @@ using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Endpoints;
 
-public record ScheduleSlotInput(string? CourseCode, int? DayOfWeek, string? StartTime, string? EndTime, string? Room, SlotKind? Kind);
+public record ScheduleSlotInput(
+    string? CourseCode,
+    int? DayOfWeek,
+    string? StartTime,
+    string? EndTime,
+    string? Room,
+    SlotKind? Kind,
+    DateOnly? StartDate = null,
+    DateOnly? EndDate = null);
 
 public static partial class ScheduleEndpoints
 {
@@ -103,6 +111,7 @@ public static partial class ScheduleEndpoints
             v.Add("endTime", "End time must be after start time.");
         }
 
+        SemesterEndpoints.DateRange(v, input.StartDate, input.EndDate, "The last class must be on or after the first.");
         return v;
     }
 
@@ -114,5 +123,7 @@ public static partial class ScheduleEndpoints
         slot.EndTime = input.EndTime!;
         slot.Room = string.IsNullOrWhiteSpace(input.Room) ? null : input.Room.Trim();
         slot.Kind = input.Kind!.Value;
+        slot.StartDate = input.StartDate;
+        slot.EndDate = input.EndDate;
     }
 }

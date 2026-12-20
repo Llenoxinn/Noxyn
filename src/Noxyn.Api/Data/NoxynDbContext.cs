@@ -11,6 +11,7 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
     public DbSet<Note> Notes => Set<Note>();
     public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
     public DbSet<FocusSession> FocusSessions => Set<FocusSession>();
+    public DbSet<Semester> Semesters => Set<Semester>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -57,6 +58,8 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
             e.HasIndex(c => c.DueAt);
             e.HasIndex(c => c.NoteId);
         });
+
+        modelBuilder.Entity<Semester>(e => e.Property(s => s.Id).ValueGeneratedNever());
 
         modelBuilder.Entity<FocusSession>(e =>
         {
