@@ -341,6 +341,14 @@ public class TheoryTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Turing_limits_the_rules_text_and_rejects_a_comma_in_the_input()
+    {
+        var rules = "q0, a -> q0, a, R" + new string(' ', 5000);
+        Assert.Equal("Use 5000 characters or fewer in the rules.", Error(await Turing(rules, "", HttpStatusCode.BadRequest), "rules"));
+        Assert.Equal("The input cannot contain a comma: rules are split on commas.", Error(await Turing("q0, a -> q0, a, R", "a,b", HttpStatusCode.BadRequest), "input"));
+    }
+
+    [Fact]
     public async Task Turing_checks_the_accept_and_reject_names_and_the_input()
     {
         Assert.Equal("The accept and reject states must differ.", Error(await Turing(AnBn, "", HttpStatusCode.BadRequest, "qa", "qa"), "reject"));

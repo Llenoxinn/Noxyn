@@ -59,6 +59,9 @@ let MaxRules = 100
 let MaxInput = 100
 
 [<Literal>]
+let MaxRulesText = 5000
+
+[<Literal>]
 let MaxTrace = 500
 
 [<Literal>]
@@ -106,7 +109,9 @@ let parse (text: string) (accept: string) (reject: string) : Result<Machine, str
                 | _ -> fail "the move must be L, R or S."
         | _ -> fail "write it as q0, a -> q1, X, R (state, read -> next state, write, move)."
 
-    if lines.IsEmpty then
+    if text.Length > MaxRulesText then
+        Error $"Use {MaxRulesText} characters or fewer in the rules."
+    elif lines.IsEmpty then
         Error "Enter at least one rule, like q0, a -> q1, X, R."
     elif lines.Length > MaxRules then
         Error $"Use {MaxRules} rules or fewer."
@@ -134,10 +139,12 @@ let parse (text: string) (accept: string) (reject: string) : Result<Machine, str
               Reject = reject
               Rules = rules })
 
-/// Runs the machine on the input. The input may not contain spaces or the blank symbol.
+/// Runs the machine on the input. The input may not contain spaces, commas or the blank symbol.
 let run (machine: Machine) (input: string) : Result<RunResult, string> =
     if input.Length > MaxInput then
         Error $"Use {MaxInput} characters or fewer."
+    elif input.Contains ',' then
+        Error "The input cannot contain a comma: rules are split on commas."
     elif input |> Seq.exists (fun c -> Char.IsWhiteSpace c || c = Blank) then
         Error "The input cannot contain spaces or the blank symbol _."
     else

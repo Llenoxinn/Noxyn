@@ -107,3 +107,15 @@ let ``input cannot hold blanks or spaces`` () =
     let m = machine anbn
     Assert.True((run m "a_b").IsError)
     Assert.True((run m "a b").IsError)
+
+[<Fact>]
+let ``input cannot hold a comma because rules split on commas`` () =
+    let m = machine anbn
+    Assert.Equal(Error "The input cannot contain a comma: rules are split on commas.", run m "a,b" |> Result.map ignore)
+
+[<Fact>]
+let ``the rules text is limited to 5000 characters`` () =
+    let rule = "q0, a -> q0, a, R"
+    let padded n = rule + String.replicate (n - rule.Length) " "
+    Assert.True((parse (padded MaxRulesText) "qa" "qr").IsOk)
+    Assert.Equal(Error "Use 5000 characters or fewer in the rules.", parse (padded (MaxRulesText + 1)) "qa" "qr" |> Result.map ignore)
