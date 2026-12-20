@@ -24,11 +24,11 @@ You are building M7 (Dojo) on Noxyn: a daily CTF check-in that links out to exte
 1. **P8 exception.** Edit the local `AGENTS.md` P8 so the `DOJO` pseudo-course is allowed alongside the 7 fixed courses (it holds promoted Dojo notes; it is not a real course). `AGENTS.md` is never committed (G11).
 2. **Data.** Entities and the single migration `AddDojo` (tables in the spec's Data and Career sections), seeding `DOJO`, the startup catalog upsert by `id` (re-seeding updates, never duplicates, never overwrites `source = "user"`), and export of every Dojo table.
 3. **Catalog tests first.** The rules in the spec's Tests and Career sections, run against the real JSON files.
-4. **Selector.** A pure, clock-injected service: weekday map with the Friday ISO-week alternation and Saturday weakest pick, the ladder pick with the `requires` filter, the setup fallback exactly as the spec words it, two strikes, the frozen day and single reroll, Manila midnight, and the lenient streak. Write the xUnit tests listed in the spec before each piece.
+4. **Selector.** A pure, clock-injected service: weekday map with the Friday ISO-week alternation and Saturday weakest pick, the ladder pick with the `requires` filter, the setup fallback exactly as the spec words it, two strikes, the frozen day and single reroll, Manila midnight, and the lenient streak. Then the Career progress rules and prep count. Write the xUnit tests listed in the spec (Tests and Career sections) before each piece.
 5. **Endpoints.** `src/Noxyn.Api/Dojo/Endpoints/DojoEndpoints.cs`, the API list in the spec.
 6. **UI.** `web/src/dojo/`: the `/dojo` page, the `g d` hotkey, the Today card, the Settings section (count, weekday map, My setup), check-in sheets, warning badges with the first-click confirm for `live-malware` and `untrusted-binary`, progress (ladders, 26-week heatmap, technique index, per-platform counts), and the Career tab (`/dojo/career`: browse, status, prep count, résumé copy). External links use `target="_blank" rel="noopener noreferrer"`. Use the existing design system and themes. Vitest tests from the spec.
 7. **Verify in a browser** at desktop width and 360 px: generate a day, reroll, check in each status, promote a note, see a warning confirm, see the streak, and mark a Career item earned and copy the résumé text.
-8. **Wrap up.** Tick only what passes in the spec and roadmap, update `README.md`, run the W5 review, show me the findings and wait for my fix or reject, then give me the W8 walkthrough.
+8. **Wrap up.** Tick only what passes in the spec and the roadmap (`docs/specs/noxyn.md`), update `README.md`, run the W5 review, show me the findings and wait for my fix or reject, then give me the W8 walkthrough.
 
 Stop after step 8 and wait.
 
@@ -36,6 +36,7 @@ Stop after step 8 and wait.
 
 - Noxyn never hosts challenges, checks flags, logs into platforms, scrapes, reuses cookies or calls platform APIs. No AI picks. It only links out.
 - Keep Dojo code in `src/Noxyn.Api/Dojo/` and `web/src/dojo/`. Outside them, touch only the lines that wire it in (`Program.cs`, `NoxynDbContext.cs`, export, nav, hotkeys, Today, Settings).
+- `DOJO` is not a semester course: keep it out of Today's per-course task lists, the course colour legend and Classroom (spec, Scope changes).
 
 ## Memory limit
 
@@ -43,4 +44,4 @@ This PC has 5.7 GB of RAM. Run web tests as `npm test --prefix web -- --maxWorke
 
 ## Commits
 
-One change per commit, Conventional Commits, checks green before each (G6), no tool attribution. If the subject needs "and", split it. Write your devlog entry in the main checkout's `docs/devlog.md` and never commit it.
+One change per commit, Conventional Commits, checks green before each (G6): `dotnet test`, `dotnet format --verify-no-changes`, `npm run lint --prefix web`, `npm test --prefix web -- --maxWorkers=2` (use `--maxWorkers=1` if a worker crashes from low memory), `npm run build --prefix web`, no tool attribution. If the subject needs "and", split it. Write your devlog entry in the main checkout's `docs/devlog.md` and never commit it.
