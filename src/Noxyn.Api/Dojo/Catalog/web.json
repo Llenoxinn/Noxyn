@@ -269,6 +269,10 @@
       "account:pwncollege"
     ],
     "learn": "Hands-on path traversal, command injection, SQLi and XSS in a browser-based dojo",
+    "pairs": [
+      "ps-pathtrav-simple",
+      "ps-cmdi-simple"
+    ],
     "verified": "verified",
     "checkedAt": "2026-12-19",
     "source": "seed"
