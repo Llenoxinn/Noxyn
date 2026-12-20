@@ -20,3 +20,15 @@ describe('feedback', () => {
       .toEqual(['1 candidate key is missing.'])
   })
 })
+
+describe('feedback with symbols outside the DFA alphabet', () => {
+  it('says the DFA has no transition for the symbol and rejects the string', () => {
+    expect(feedback({ correct: false, counterexample: 'c', acceptedBy: 'yours', wrong: null, missing: null }, ['a', 'b']))
+      .toEqual(['Not quite. Your regex accepts c, but the DFA rejects it (it uses a symbol the DFA has no transition for).'])
+  })
+
+  it('keeps the plain wording when every symbol is in the alphabet', () => {
+    expect(feedback({ correct: false, counterexample: 'ab', acceptedBy: 'yours', wrong: null, missing: null }, ['a', 'b']))
+      .toEqual(['Not quite. Your regex accepts ab, but the DFA rejects it.'])
+  })
+})

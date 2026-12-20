@@ -136,7 +136,7 @@ function Practice({ kind }: { kind: PracticeKind }) {
           </form>
           {checkErrors.general && <p role="alert" className="tool__problems">{checkErrors.general}</p>}
           <div role="status" className="theory-break">
-            {check.data && feedback(check.data).map((line) => <p key={line}>{line}</p>)}
+            {check.data && feedback(check.data, exercise.data?.alphabet ?? undefined).map((line) => <p key={line}>{line}</p>)}
           </div>
         </Card>
       )}
