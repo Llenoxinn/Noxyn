@@ -17,6 +17,8 @@ Built as `start.ps1`: it runs `npm run build`, then the API in Release on `http:
 - On startup, at most once a day, copy the database with SQLite's online backup and keep the latest 14 copies outside the repo.
 - Settings gains "Restore from export", which reads the `/api/export` JSON, previews the counts, backs up first, then replaces the data in one transaction.
 
+Built: backups are `%LOCALAPPDATA%\Noxyn\backups\noxyn-<Manila date>.db`, made on startup and pruned to the newest 14. `POST /api/restore/preview` checks a file and returns counts without changing anything; `POST /api/restore` makes a `-before-restore-` backup, then replaces tasks, schedule, notes, review cards and focus sessions in one transaction. Courses are never touched (P8). A file with an unknown course code, duplicate ids or a card whose note is missing is rejected whole. A focus session whose task is not in the file (the export leaves out deleted tasks) keeps the session and drops the link.
+
 ### D3: Recurring tasks
 
 Weekly repeats on chosen days until an end date, such as a lab report every Friday. Completing one occurrence leaves the others alone. Edits ask "this one" or "this and later".
@@ -54,7 +56,7 @@ One page for Sunday planning: finished last week, slipped, study minutes per cou
 
 ## To decide before starting
 
-- Where backups go (suggestion: `%LOCALAPPDATA%\Noxyn\backups`).
+- ~~Where backups go~~ Decided 2026-12-20: `%LOCALAPPDATA%\Noxyn\backups`, next to the database at `%LOCALAPPDATA%\Noxyn\noxyn.db`.
 - Whether the `.ics` parser is a package or a small hand-written reader. Test it against a real export first.
 
 ## Out of scope
@@ -64,7 +66,7 @@ Grades and honors planning (BELaude does this), OS notifications, sync between d
 ## Work split
 
 - [x] D1 One-command start
-- [ ] D2 Backup and restore
+- [x] D2 Backup and restore
 - [ ] D3 Recurring tasks
 - [ ] D4 Calendar file import
 - [ ] D5 Absence tracker

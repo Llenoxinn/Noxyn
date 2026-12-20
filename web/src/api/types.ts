@@ -103,6 +103,21 @@ export interface NoteFilters {
   q?: string
 }
 
+/** What a restore file holds, from POST /api/restore/preview. */
+export interface RestoreCounts {
+  tasks: number
+  schedule: number
+  notes: number
+  reviewCards: number
+  focus: number
+}
+
+/** POST /api/restore: what was restored and the backup file made just before. */
+export interface RestoreResult {
+  restored: RestoreCounts
+  backup: string
+}
+
 /** ASP.NET Core ValidationProblemDetails (400 responses). */
 export interface ValidationProblemDetails {
   type?: string
