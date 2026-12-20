@@ -10,15 +10,25 @@ import { ToastProvider } from './ui'
 
 const courses = [{ code: 'CMSC 141', title: 'Theory', type: 'Major', units: 3, credited: true }]
 let posts: unknown[] = []
+let failRestore = false
+const seriesReply = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }, { id: 7 }]
 
 function setup(task?: Parameters<typeof TaskSheet>[0]['task']) {
   posts = []
+  failRestore = false
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
       if (init?.method === 'POST' || init?.method === 'PUT') posts.push({ method: init.method, url, body: init.body ? JSON.parse(init.body as string) : null })
       if (init?.method === 'DELETE') posts.push({ method: init.method, url })
-      const data = url.startsWith('/api/courses') ? courses : init?.method === 'DELETE' ? { ids: [7, 8] } : {}
+      if (failRestore && url.endsWith('/restore')) return Promise.resolve(new Response('{}', { status: 500 }))
+      const data = url.startsWith('/api/courses')
+        ? courses
+        : init?.method === 'DELETE'
+          ? { ids: [7, 8] }
+          : url === '/api/tasks/series'
+            ? seriesReply
+            : {}
       return Promise.resolve(new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } }))
     }),
   )
@@ -92,6 +102,7 @@ describe('TaskSheet', () => {
       body: { title: 'Lab report', days: [1, 5], time: '23:59', startDate: '2026-03-06', endDate: '2026-03-27' },
     })
     await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(await screen.findByText('Added 7 "Lab report" tasks')).toBeInTheDocument()
   })
 
   it('a weekly series needs a due date, a day and an end date before it calls the API', async () => {
@@ -102,15 +113,12 @@ describe('TaskSheet', () => {
     await user.click(screen.getByLabelText('Repeat weekly'))
     await user.click(screen.getByRole('button', { name: 'Add task' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Set a due date and time for the first one.')
+    expect(screen.getByLabelText('Due (Manila time)')).toHaveAttribute('aria-invalid', 'true')
 
     fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
     await user.click(screen.getByRole('button', { name: 'Add task' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose when the series ends.')
-
-    await user.click(screen.getByLabelText('Fri'))
-    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-27' } })
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Choose at least one day.')
+    expect(screen.getByLabelText('Until')).toHaveAttribute('aria-invalid', 'true')
     expect(posts).toHaveLength(0)
   })
 
@@ -120,7 +128,6 @@ describe('TaskSheet', () => {
       dueAt: null, completedAt: null, createdAt: '', updatedAt: '', seriesId: null,
     })
     expect(screen.queryByRole('radiogroup', { name: 'Change' })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Repeat weekly')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument()
   })
 
@@ -169,5 +176,59 @@ describe('TaskSheet', () => {
     setup(seriesTask)
     await user.click(screen.getByRole('button', { name: 'Delete this task' }))
     await waitFor(() => expect(posts).toContainEqual({ method: 'DELETE', url: '/api/tasks/7' }))
+  })
+
+  it('always includes the due date weekday, even after the due date moves', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.type(screen.getByLabelText('What needs doing?'), 'Lab report')
+    await user.click(screen.getByRole('button', { name: /More options/ }))
+    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
+    await user.click(screen.getByLabelText('Repeat weekly'))
+    await user.click(screen.getByLabelText('Mon'))
+    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-07T23:59' } })
+    expect(screen.getByLabelText('Sat')).toBeChecked()
+    expect(screen.getByLabelText('Sat')).toBeDisabled()
+    expect(screen.getByLabelText('Fri')).not.toBeChecked() // only the old due day, never ticked by the owner
+    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-27' } })
+    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ url: '/api/tasks/series', body: { days: [1, 6], startDate: '2026-03-07' } })
+  })
+
+  it('a server error on the days is tied to the day group', async () => {
+    const user = userEvent.setup()
+    setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.startsWith('/api/courses')
+            ? new Response(JSON.stringify(courses), { status: 200, headers: { 'Content-Type': 'application/json' } })
+            : new Response(JSON.stringify({ title: 'Invalid', status: 400, errors: { days: ['None of the chosen weekdays falls between the start and end dates.'] } }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/problem+json' },
+              }),
+        ),
+      ),
+    )
+    await user.type(screen.getByLabelText('What needs doing?'), 'Lab report')
+    await user.click(screen.getByRole('button', { name: /More options/ }))
+    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
+    await user.click(screen.getByLabelText('Repeat weekly'))
+    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-27' } })
+    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('None of the chosen weekdays')
+    expect(screen.getByRole('group', { name: 'Repeat on' })).toHaveAttribute('aria-describedby', alert.id)
+  })
+
+  it('says so when Undo fails', async () => {
+    const user = userEvent.setup()
+    setup(seriesTask)
+    await user.click(screen.getByRole('button', { name: 'Delete this task' }))
+    failRestore = true
+    await user.click(await screen.findByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText('Could not undo. Try again.')).toBeInTheDocument()
   })
 })

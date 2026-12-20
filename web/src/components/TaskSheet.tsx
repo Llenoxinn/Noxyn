@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -66,10 +66,12 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
   const [ov, setOv] = useState<Overrides>({})
   const [error, setError] = useState<string | null>(null)
   const [repeat, setRepeat] = useState(false)
-  // null until the owner picks days; until then the due date's weekday is used.
-  const [pickedDays, setPickedDays] = useState<number[] | null>(null)
+  // Days the owner ticked; the due date's weekday is added on top and cannot be unticked.
+  const [pickedDays, setPickedDays] = useState<number[]>([])
   const [until, setUntil] = useState('')
-  const [repeatError, setRepeatError] = useState<string | null>(null)
+  // Each series error belongs to one control: the due date, the end date or the day group.
+  const [repeatError, setRepeatError] = useState<{ field: 'due' | 'until' | 'days'; message: string } | null>(null)
+  const daysErrorId = useId()
   const [scope, setScope] = useState<TaskScope>('one')
   const inSeries = Boolean(task?.seriesId)
   const [now] = useState(() => new Date())
@@ -89,11 +91,13 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
     ov.dueLocal ??
     (task ? (task.dueAt ? toManilaInputValue(task.dueAt) : '') : parsed!.dueAt ? toManilaInputValue(parsed!.dueAt) : '')
   const details = ov.details ?? task?.details ?? ''
-  const days = pickedDays ?? (dueLocal ? [weekdayOf(dueLocal)] : [])
+  // The first task is on the due date, so its weekday is always part of the series.
+  const dueDay = dueLocal ? weekdayOf(dueLocal) : null
+  const days = [...new Set([...pickedDays, ...(dueDay === null ? [] : [dueDay])])].sort((a, b) => a - b)
   const pending = create.isPending || createSeries.isPending || update.isPending || removeOne.isPending || removeLater.isPending
 
   function toggleDay(day: number) {
-    setPickedDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day].sort((a, b) => a - b))
+    setPickedDays(pickedDays.includes(day) ? pickedDays.filter((d) => d !== day) : [...pickedDays, day])
     setRepeatError(null)
   }
 
@@ -107,9 +111,9 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
           label: 'Undo',
           // Calls the API directly: the sheet is closed by the time Undo is pressed.
           onClick: () => {
-            Promise.all(ids.map((id) => api(`/tasks/${id}/restore`, { method: 'POST' }))).finally(() =>
-              qc.invalidateQueries({ queryKey: keys.tasks }),
-            )
+            Promise.all(ids.map((id) => api(`/tasks/${id}/restore`, { method: 'POST' })))
+              .catch(() => toast({ tone: 'danger', message: 'Could not undo. Try again.' }))
+              .finally(() => qc.invalidateQueries({ queryKey: keys.tasks }))
           },
         },
       })
@@ -127,9 +131,8 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
       return
     }
     if (repeat) {
-      if (!dueLocal) return setRepeatError('Set a due date and time for the first one.')
-      if (!until) return setRepeatError('Choose when the series ends.')
-      if (days.length === 0) return setRepeatError('Choose at least one day.')
+      if (!dueLocal) return setRepeatError({ field: 'due', message: 'Set a due date and time for the first one.' })
+      if (!until) return setRepeatError({ field: 'until', message: 'Choose when the series ends.' })
     }
     const input: TaskInput = {
       title,
@@ -156,7 +159,9 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
       onDone()
     } catch (e) {
       const message = e instanceof ApiError ? Object.values(e.fieldErrors)[0] ?? e.message : 'Could not save. Is the API running?'
-      if (repeat) setRepeatError(message)
+      const field = e instanceof ApiError ? Object.keys(e.fieldErrors)[0] : undefined
+      const repeatField = field === 'days' ? 'days' : field === 'endDate' ? 'until' : field === 'startDate' || field === 'time' ? 'due' : null
+      if (repeat && repeatField) setRepeatError({ field: repeatField, message })
       else setError(message)
     }
   }
@@ -212,7 +217,11 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
             label="Due (Manila time)"
             type="datetime-local"
             value={dueLocal}
-            onChange={(e) => setOv({ ...ov, dueLocal: e.target.value })}
+            error={repeatError?.field === 'due' ? repeatError.message : null}
+            onChange={(e) => {
+              setOv({ ...ov, dueLocal: e.target.value })
+              setRepeatError(null)
+            }}
           />
           <div className="task-form__wide">
             <Textarea label="Details" value={details} onChange={(e) => setOv({ ...ov, details: e.target.value })} />
@@ -229,23 +238,35 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
               />
               {repeat && (
                 <>
-                  <fieldset className="task-form__days">
+                  <fieldset
+                    className="task-form__days"
+                    aria-describedby={repeatError?.field === 'days' ? daysErrorId : undefined}
+                  >
                     <legend>Repeat on</legend>
                     {WEEKDAYS.map((name, day) => (
-                      <Checkbox key={name} label={name} checked={days.includes(day)} onChange={() => toggleDay(day)} />
+                      <Checkbox
+                        key={name}
+                        label={name}
+                        checked={days.includes(day)}
+                        disabled={day === dueDay}
+                        onChange={() => toggleDay(day)}
+                      />
                     ))}
                   </fieldset>
+                  {repeatError?.field === 'days' && (
+                    <p className="task-form__error" id={daysErrorId} role="alert">{repeatError.message}</p>
+                  )}
                   <Input
                     label="Until"
                     type="date"
-                    hint="The first one is on the due date above."
+                    hint="The first one is on the due date above, so its day is always included."
                     value={until}
+                    error={repeatError?.field === 'until' ? repeatError.message : null}
                     onChange={(e) => {
                       setUntil(e.target.value)
                       setRepeatError(null)
                     }}
                   />
-                  {repeatError && <p className="task-form__error" role="alert">{repeatError}</p>}
                 </>
               )}
             </div>
