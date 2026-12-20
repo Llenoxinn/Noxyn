@@ -96,7 +96,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 ## Setup (Rung 0)
 
 - Settings has a **"My setup"** checklist built from every `requires` value in the catalog. `account:*` values and `ssh` (built into Windows 11) are manual toggles. Every other value is ticked by its setup item, or manually. `linux` is ticked by the WSL2 item.
-- Rung 0 `setup` items: an analysis VM (`vm`, for live malware and untrusted binaries), WSL2 Ubuntu (`linux`), gdb + pwndbg, pwntools, Python 3, Ghidra, x64dbg, Wireshark, Suricata, Volatility 3, Burp Suite Community, CyberChef, Docker. Checking one in as solved ticks its checklist entry.
+- Rung 0 `setup` items: an analysis VM (`vm`, for live malware and untrusted binaries), WSL2 Ubuntu (`linux`), gdb + pwndbg, pwntools, Python 3, Ghidra, x64dbg, Wireshark, Suricata, Volatility 3, Burp Suite Community, CyberChef, Docker. A setup item's id is `setup-<value>` (for example `setup-gdb`), and checking it in as solved ticks that checklist entry.
 
 ## Data (EF Core, one migration `AddDojo`)
 
@@ -125,7 +125,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 
 ## Tests (written first)
 
-- Catalog test: every `live-malware` item requires `vm`, every lesson has `pairs`, every `pairs` id is a challenge, ids are unique, and rungs have no gaps per category and kind.
+- Catalog test: every `live-malware` item requires `vm`, every lesson has `pairs`, every `pairs` id is a challenge, ids are unique, rungs have no gaps per category and kind (setup items are all rung 0), and every non-account `requires` value has a `setup-<value>` item.
 - xUnit: the weekday map including the Friday alternation, the empty-category fallback and the Saturday weakest-pick, ladder order, the `requires` filter and setup fallback, the two-strikes timing (3 days, Manila midnight boundary), the frozen day and single reroll, the lenient streak across a missed day, catalog upsert idempotency, and promote-to-note output.
 - Vitest: the check-in form validation and the mode picker.
 
@@ -137,7 +137,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 - [x] Catalog batch: pwn (70 items, approved 2026-12-19).
 - [x] Catalog batch: reversing (57 items, approved 2026-12-20).
 - [x] Catalog batch: stego + OSINT (29 + 41 items, approved 2026-12-20).
-- [ ] Catalog batch: standalone writeups + Rung 0 setup.
+- [x] Catalog batch: standalone writeups + Rung 0 setup (41 + 13 items, approved 2026-12-20).
 - [ ] Code (after M3 merges): seed `DOJO`, migration, selector, endpoints, UI.
 
 ## Out of scope

@@ -1357,5 +1357,39 @@
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
+  },
+  {
+    "id": "setup-ghidra",
+    "kind": "setup",
+    "category": "reversing",
+    "platform": "tool",
+    "title": "Ghidra",
+    "url": "https://ghidra-sre.org/",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Free disassembler and decompiler; static analysis never runs the binary",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-x64dbg",
+    "kind": "setup",
+    "category": "reversing",
+    "platform": "tool",
+    "title": "x64dbg",
+    "url": "https://x64dbg.com/",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "vm"
+    ],
+    "learn": "Windows debugger for stepping through crackmes. Run untrusted ones in the VM",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
   }
 ]

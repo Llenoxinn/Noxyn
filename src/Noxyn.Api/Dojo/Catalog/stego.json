@@ -527,5 +527,21 @@
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
+  },
+  {
+    "id": "setup-cyberchef",
+    "kind": "setup",
+    "category": "stego",
+    "platform": "tool",
+    "title": "CyberChef",
+    "url": "https://gchq.github.io/CyberChef/",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 10,
+    "requires": [],
+    "learn": "Browser tool for decoding, encodings and quick data carving; nothing to install",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
   }
 ]

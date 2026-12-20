@@ -1590,5 +1590,74 @@
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
+  },
+  {
+    "id": "setup-linux",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "WSL2 Ubuntu",
+    "url": "https://learn.microsoft.com/en-us/windows/wsl/install",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "A real Linux shell on Windows for tools, binaries and SSH wargames",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-python",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "Python 3",
+    "url": "https://www.python.org/downloads/",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [],
+    "learn": "The scripting language most exploit and analysis tools use",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-gdb",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "gdb + pwndbg",
+    "url": "https://github.com/pwndbg/pwndbg",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "linux"
+    ],
+    "learn": "A debugger with heap, stack and register views built for exploitation",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-pwntools",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "pwntools",
+    "url": "https://docs.pwntools.com/en/stable/install.html",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "linux",
+      "python"
+    ],
+    "learn": "Scripting connections, payloads and ROP chains in Python",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
   }
 ]

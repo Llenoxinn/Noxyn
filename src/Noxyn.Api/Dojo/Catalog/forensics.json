@@ -1387,5 +1387,73 @@
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
+  },
+  {
+    "id": "setup-vm",
+    "kind": "setup",
+    "category": "forensics",
+    "platform": "tool",
+    "title": "Analysis VM: VirtualBox + REMnux",
+    "url": "https://remnux.org/",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 90,
+    "requires": [],
+    "learn": "An isolated Linux VM for live malware and untrusted binaries. With 5.7 GB of RAM give it 2 GB and close other apps",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-wireshark",
+    "kind": "setup",
+    "category": "forensics",
+    "platform": "tool",
+    "title": "Wireshark",
+    "url": "https://www.wireshark.org/download.html",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Opening pcaps and following streams",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-suricata",
+    "kind": "setup",
+    "category": "forensics",
+    "platform": "tool",
+    "title": "Suricata",
+    "url": "https://docs.suricata.io/en/latest/install.html",
+    "rung": 0,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "linux"
+    ],
+    "learn": "Running IDS rules over pcaps to flag known-bad traffic",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-volatility",
+    "kind": "setup",
+    "category": "forensics",
+    "platform": "tool",
+    "title": "Volatility 3",
+    "url": "https://github.com/volatilityfoundation/volatility3",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "python"
+    ],
+    "learn": "Memory-image analysis: processes, network, injected code",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
   }
 ]

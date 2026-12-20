@@ -1216,5 +1216,39 @@
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
+  },
+  {
+    "id": "setup-burp",
+    "kind": "setup",
+    "category": "web",
+    "platform": "tool",
+    "title": "Burp Suite Community",
+    "url": "https://portswigger.net/burp/communitydownload",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Intercepting proxy for reading and replaying web requests",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-docker",
+    "kind": "setup",
+    "category": "web",
+    "platform": "tool",
+    "title": "Docker Desktop",
+    "url": "https://docs.docker.com/desktop/setup/install/windows-install/",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 40,
+    "requires": [
+      "linux"
+    ],
+    "learn": "Running local targets like Juice Shop and stego-toolkit. Uses WSL2 and a lot of RAM",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
   }
 ]
