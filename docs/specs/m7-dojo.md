@@ -56,7 +56,7 @@ type Warning = 'live-malware' | 'untrusted-binary' | 'large-download';
 - **`large-download`:** a memory or disk image, usually 1 GB or more. The UI shows an amber badge: "Large download. Check disk space; analysing it with 5.7 GB of RAM may need the VM closed or a smaller tool profile."
 - All badges also appear on the Dojo page catalog browser and in check-in sheets. The selector never hides warned items; it only labels them.
 
-Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20–40 each for stego and OSINT, about 40 standalone writeups, plus about 14 setup items. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
+Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20–40 challenges each for stego and OSINT, about 40 standalone writeups, plus about 14 setup items. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
 
 ## Daily flow
 
@@ -71,7 +71,7 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
    - Any day whose category has no eligible item falls back to the Saturday rule.
    - Sat the weakest of the four focus categories: the lowest share of its `challenge` items solved (lessons, writeups and setup do not count); ties break in Mon–Thu order.
    - Sun review: resurfaced items and writeups only, no new challenges. If nothing is due, Light.
-4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today (a skipped item is eligible again from the next Manila day), and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, the setup item for the missing `requires` value that blocks the most of them is offered instead (ties: catalog order).
+4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today (a skipped item is eligible again from the next Manila day), and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, a setup item is offered instead: among the category's unsolved items, count each missing `requires` value that has a `setup-<value>` item (an item missing two values counts once for each), and offer the setup item with the highest count (ties: catalog order). If that setup item is itself blocked, offer its missing prerequisite instead, repeating until one is unblocked. Values with no setup item (`account:*`, `ssh`) are skipped; if only those are missing, the day shows which accounts or toggles to set up.
 5. **Two-strikes rule:**
    - Strike 1: an item checked in as *attempted* resurfaces 3 Manila calendar days later (attempted Monday, back Thursday; on any weekday, ahead of new ladder items), with no writeup.
    - Strike 2: attempted again, so its `writeupUrl` unlocks and fills that day's writeup slot. If the item has no `writeupUrl`, a CTFtime search link for the title is shown.
