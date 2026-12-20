@@ -43,7 +43,7 @@ public static partial class DojoEndpoints
             var checkIns = await db.DojoCheckIns.AsNoTracking().ToListAsync();
             var today = DojoClock.ManilaDate(clock.GetUtcNow());
             return items
-                .OrderBy(i => Array.IndexOf(DojoVocab.Tracks, i.Track)).ThenBy(i => Array.IndexOf(DojoVocab.Levels, i.Level)).ThenBy(i => i.Title, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(i => Array.IndexOf(DojoVocab.Tracks, i.Track)).ThenBy(i => Array.IndexOf(DojoVocab.Costs, i.Cost)).ThenBy(i => Array.IndexOf(DojoVocab.Levels, i.Level)).ThenBy(i => i.Title, StringComparer.OrdinalIgnoreCase)
                 .Select(i => new CareerItemView(i, progress.GetValueOrDefault(i.Id), CareerRules.PrepCount(i, progress.GetValueOrDefault(i.Id), dojoItems, checkIns, today)));
         });
 

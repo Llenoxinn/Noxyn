@@ -347,6 +347,11 @@ public class CareerApiTests
         var client = f.CreateClient();
         var all = await (await client.GetAsync("/api/dojo/career/items")).JsonAsync();
         Assert.True(all.GetArrayLength() >= 45);
+        // Free options first within each track.
+        var costs = new[] { "free", "free-coursera", "paid" };
+        var offensive = all.EnumerateArray().Select(i => i.GetProperty("item")).Where(i => i.GetProperty("track").GetString() == "offensive")
+            .Select(i => Array.IndexOf(costs, i.GetProperty("cost").GetString())).ToList();
+        Assert.Equal(offensive.Order(), offensive);
         var ai = await (await client.GetAsync("/api/dojo/career/items?track=ai&cost=free")).JsonAsync();
         Assert.NotEmpty(ai.EnumerateArray());
         Assert.All(ai.EnumerateArray(), i =>
