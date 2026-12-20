@@ -26,6 +26,8 @@ public class CareerRulesTests
         var earned = CareerRules.SetStatus(null, "c1", "earned", null, "https://badge", Today, Now);
         Assert.Equal("2026-12-20", earned.EarnedOn);
         Assert.Equal("https://badge", earned.CredentialUrl);
+        Assert.Equal("https://badge", CareerRules.SetStatus(earned, "x", "earned", null, null, Today, Now).CredentialUrl);
+        Assert.Null(CareerRules.SetStatus(earned, "x", "earned", null, "", Today, Now).CredentialUrl);
 
         var dated = CareerRules.SetStatus(null, "c1", "earned", "2026-03-01", null, Today, Now);
         Assert.Equal("2026-03-01", dated.EarnedOn);

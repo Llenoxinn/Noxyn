@@ -68,10 +68,11 @@ export function useCareerResume() {
   return useQuery({ queryKey: [...dojoKey, 'career', 'resume'], queryFn: () => api<{ text: string }>('/dojo/career/resume') })
 }
 
+/** credentialUrl: undefined keeps the stored link, '' clears it. */
 export function useSetCareerProgress() {
   return useDojoMutationFor((input: { id: string; status: CareerStatus; earnedOn?: string; credentialUrl?: string }) =>
     api<CareerItemView>(`/dojo/career/items/${encodeURIComponent(input.id)}/progress`, {
       method: 'PUT',
-      body: { status: input.status, earnedOn: input.earnedOn || undefined, credentialUrl: input.credentialUrl || undefined },
+      body: { status: input.status, earnedOn: input.earnedOn || undefined, credentialUrl: input.credentialUrl },
     }))
 }

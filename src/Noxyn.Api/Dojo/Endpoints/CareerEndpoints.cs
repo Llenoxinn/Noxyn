@@ -148,7 +148,7 @@ public static partial class DojoEndpoints
             }
 
             var current = await db.CareerProgress.FindAsync(id);
-            var progress = CareerRules.SetStatus(current, id, input.Status!, Clean(input.EarnedOn), Clean(input.CredentialUrl), today, now.UtcDateTime);
+            var progress = CareerRules.SetStatus(current, id, input.Status!, Clean(input.EarnedOn), input.CredentialUrl, today, now.UtcDateTime);
             if (current is null)
             {
                 db.CareerProgress.Add(progress);

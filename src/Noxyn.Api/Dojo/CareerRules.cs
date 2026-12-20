@@ -13,7 +13,7 @@ public static class CareerRules
         ["ai"] = "AI engineering",
     };
 
-    /// <summary>Any status can follow any other. In progress sets startedOn once; earned needs earnedOn (default today); leaving earned clears earnedOn.</summary>
+    /// <summary>Any status can follow any other. In progress sets startedOn once; earned needs earnedOn (default today); leaving earned clears earnedOn. A null credentialUrl keeps the stored one; an empty one clears it.</summary>
     public static CareerProgress SetStatus(CareerProgress? current, string itemId, string status, string? earnedOn, string? credentialUrl, DateOnly today, DateTime now)
     {
         var p = current ?? new CareerProgress { ItemId = itemId, Status = status };
@@ -25,7 +25,8 @@ public static class CareerRules
         if (status == "earned")
         {
             p.EarnedOn = earnedOn ?? p.EarnedOn ?? DojoClock.Key(today);
-            p.CredentialUrl = credentialUrl ?? p.CredentialUrl;
+            // null keeps the stored link; an empty string clears it.
+            p.CredentialUrl = credentialUrl is null ? p.CredentialUrl : string.IsNullOrWhiteSpace(credentialUrl) ? null : credentialUrl.Trim();
         }
         else
         {

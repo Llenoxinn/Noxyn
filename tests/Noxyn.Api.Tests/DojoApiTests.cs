@@ -443,6 +443,10 @@ public class CareerApiTests
         Assert.StartsWith("Offensive security\n", text);
         Assert.Contains("(Dec 2026), https://portswigger.net/cert/123", text);
 
+        // An empty link clears a wrong credential URL.
+        await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "earned", credentialUrl = "" });
+        Assert.DoesNotContain("https://", (await (await client.GetAsync("/api/dojo/career/resume")).JsonAsync()).GetProperty("text").GetString());
+
         // Back to planned clears the earned date, so it leaves the résumé.
         await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "planned" });
         Assert.Equal("", (await (await client.GetAsync("/api/dojo/career/resume")).JsonAsync()).GetProperty("text").GetString());
