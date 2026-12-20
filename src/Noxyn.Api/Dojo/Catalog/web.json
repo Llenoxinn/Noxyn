@@ -1042,7 +1042,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-samy-worm",
+    "id": "wu-samy-worm",
     "kind": "writeup",
     "category": "web",
     "platform": "samy.pl",
@@ -1058,7 +1058,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-cors-bitcoins",
+    "id": "wu-cors-bitcoins",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1074,7 +1074,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-ssti",
+    "id": "wu-ssti",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1090,7 +1090,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dirty-dancing",
+    "id": "wu-dirty-dancing",
     "kind": "writeup",
     "category": "web",
     "platform": "detectify",
@@ -1106,7 +1106,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-hacking-apple",
+    "id": "wu-hacking-apple",
     "kind": "writeup",
     "category": "web",
     "platform": "samcurry",
@@ -1122,7 +1122,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-cache-poisoning",
+    "id": "wu-cache-poisoning",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1138,7 +1138,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-async-vulns",
+    "id": "wu-async-vulns",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1154,7 +1154,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-top10-2024",
+    "id": "wu-top10-2024",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1170,7 +1170,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-desync",
+    "id": "wu-desync",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1186,7 +1186,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-state-machine",
+    "id": "wu-state-machine",
     "kind": "writeup",
     "category": "web",
     "platform": "portswigger",
@@ -1202,7 +1202,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-orange-confusion",
+    "id": "wu-orange-confusion",
     "kind": "writeup",
     "category": "web",
     "platform": "orange.tw",

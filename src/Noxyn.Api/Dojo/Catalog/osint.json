@@ -710,7 +710,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-bellingcat-geolocation",
+    "id": "wu-bellingcat-geolocation",
     "kind": "writeup",
     "category": "osint",
     "platform": "bellingcat",
@@ -726,7 +726,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-bellingcat-buk",
+    "id": "wu-bellingcat-buk",
     "kind": "writeup",
     "category": "osint",
     "platform": "bellingcat",

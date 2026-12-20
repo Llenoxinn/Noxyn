@@ -1306,7 +1306,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dfir-rdp-ransomhub",
+    "id": "wu-dfir-rdp-ransomhub",
     "kind": "writeup",
     "category": "forensics",
     "platform": "thedfirreport",
@@ -1322,7 +1322,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dfir-egg-resume",
+    "id": "wu-dfir-egg-resume",
     "kind": "writeup",
     "category": "forensics",
     "platform": "thedfirreport",
@@ -1338,7 +1338,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dfir-confluence-lockbit",
+    "id": "wu-dfir-confluence-lockbit",
     "kind": "writeup",
     "category": "forensics",
     "platform": "thedfirreport",
@@ -1354,7 +1354,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dfir-fake-zoom",
+    "id": "wu-dfir-fake-zoom",
     "kind": "writeup",
     "category": "forensics",
     "platform": "thedfirreport",
@@ -1370,7 +1370,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dfir-fog",
+    "id": "wu-dfir-fog",
     "kind": "writeup",
     "category": "forensics",
     "platform": "thedfirreport",
@@ -1386,7 +1386,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dfir-lunar-spider",
+    "id": "wu-dfir-lunar-spider",
     "kind": "writeup",
     "category": "forensics",
     "platform": "thedfirreport",
@@ -1402,7 +1402,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-volexity-ivanti",
+    "id": "wu-volexity-ivanti",
     "kind": "writeup",
     "category": "forensics",
     "platform": "volexity",

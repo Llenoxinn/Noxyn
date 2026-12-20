@@ -1400,7 +1400,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-phrack-smashing",
+    "id": "wu-phrack-smashing",
     "kind": "writeup",
     "category": "pwn",
     "platform": "phrack",
@@ -1416,7 +1416,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-dirty-pipe",
+    "id": "wu-dirty-pipe",
     "kind": "writeup",
     "category": "pwn",
     "platform": "cm4all",
@@ -1432,7 +1432,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-pwnkit",
+    "id": "wu-pwnkit",
     "kind": "writeup",
     "category": "pwn",
     "platform": "qualys",
@@ -1448,7 +1448,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-baron-samedit",
+    "id": "wu-baron-samedit",
     "kind": "writeup",
     "category": "pwn",
     "platform": "qualys",
@@ -1464,7 +1464,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-poisoned-nul",
+    "id": "wu-poisoned-nul",
     "kind": "writeup",
     "category": "pwn",
     "platform": "projectzero",
@@ -1480,7 +1480,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-phrack-vudo",
+    "id": "wu-phrack-vudo",
     "kind": "writeup",
     "category": "pwn",
     "platform": "phrack",
@@ -1496,7 +1496,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-regresshion",
+    "id": "wu-regresshion",
     "kind": "writeup",
     "category": "pwn",
     "platform": "qualys",
@@ -1512,7 +1512,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-null-deref-kernel",
+    "id": "wu-null-deref-kernel",
     "kind": "writeup",
     "category": "pwn",
     "platform": "projectzero",
@@ -1528,7 +1528,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-rowhammer",
+    "id": "wu-rowhammer",
     "kind": "writeup",
     "category": "pwn",
     "platform": "projectzero",
@@ -1544,7 +1544,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-side-channel",
+    "id": "wu-side-channel",
     "kind": "writeup",
     "category": "pwn",
     "platform": "projectzero",
@@ -1560,7 +1560,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-iphone-remote",
+    "id": "wu-iphone-remote",
     "kind": "writeup",
     "category": "pwn",
     "platform": "projectzero",
@@ -1576,7 +1576,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-nso-zero-click",
+    "id": "wu-nso-zero-click",
     "kind": "writeup",
     "category": "pwn",
     "platform": "projectzero",

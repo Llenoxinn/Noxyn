@@ -1215,7 +1215,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-xz-disclosure",
+    "id": "wu-xz-disclosure",
     "kind": "writeup",
     "category": "reversing",
     "platform": "openwall",
@@ -1231,7 +1231,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-malwaretech-wannacry",
+    "id": "wu-malwaretech-wannacry",
     "kind": "writeup",
     "category": "reversing",
     "platform": "malwaretech",
@@ -1247,7 +1247,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-xz-script",
+    "id": "wu-xz-script",
     "kind": "writeup",
     "category": "reversing",
     "platform": "swtch",
@@ -1263,7 +1263,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-industroyer",
+    "id": "wu-industroyer",
     "kind": "writeup",
     "category": "reversing",
     "platform": "eset",
@@ -1279,7 +1279,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-industroyer2",
+    "id": "wu-industroyer2",
     "kind": "writeup",
     "category": "reversing",
     "platform": "eset",
@@ -1295,7 +1295,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-sunburst",
+    "id": "wu-sunburst",
     "kind": "writeup",
     "category": "reversing",
     "platform": "mandiant",
@@ -1311,7 +1311,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-forcedentry-escape",
+    "id": "wu-forcedentry-escape",
     "kind": "writeup",
     "category": "reversing",
     "platform": "projectzero",
@@ -1327,7 +1327,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-triangulation",
+    "id": "wu-triangulation",
     "kind": "writeup",
     "category": "reversing",
     "platform": "kaspersky",
@@ -1343,7 +1343,7 @@
     "source": "seed"
   },
   {
-    "id": "pw-stuxnet-dossier",
+    "id": "wu-stuxnet-dossier",
     "kind": "writeup",
     "category": "reversing",
     "platform": "symantec",
