@@ -272,7 +272,8 @@
     "requires": [
       "account:cyberdefenders",
       "wireshark",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Combine a pcap, a memory image (Volatility 3) and malware strings to trace a server compromise",
     "warnings": [
@@ -339,7 +340,8 @@
     "estMinutes": 60,
     "requires": [
       "account:cyberdefenders",
-      "wireshark"
+      "wireshark",
+      "vm"
     ],
     "learn": "Carve and deobfuscate a RAT delivered over HTTP",
     "warnings": [
@@ -423,7 +425,8 @@
     "difficulty": 2,
     "estMinutes": 60,
     "requires": [
-      "account:cyberdefenders"
+      "account:cyberdefenders",
+      "vm"
     ],
     "learn": "Analyze a malicious browser extension",
     "warnings": [
@@ -507,7 +510,8 @@
     "estMinutes": 90,
     "requires": [
       "account:cyberdefenders",
-      "wireshark"
+      "wireshark",
+      "vm"
     ],
     "learn": "Keylogger exfiltration over SMTP",
     "warnings": [
@@ -632,7 +636,8 @@
     "requires": [
       "account:cyberdefenders",
       "wireshark",
-      "suricata"
+      "suricata",
+      "vm"
     ],
     "learn": "Triage an infection with Suricata alerts, NetworkMiner and Wireshark",
     "warnings": [
@@ -714,7 +719,8 @@
     "estMinutes": 90,
     "requires": [
       "account:cyberdefenders",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Find an injected process and its C2 in a Windows memory dump",
     "warnings": [
@@ -804,7 +810,8 @@
     "estMinutes": 90,
     "requires": [
       "account:cyberdefenders",
-      "wireshark"
+      "wireshark",
+      "vm"
     ],
     "learn": "Trace a phishing email and its shellcode payload through network traffic",
     "warnings": [
@@ -870,7 +877,8 @@
     "requires": [
       "account:cyberdefenders",
       "wireshark",
-      "suricata"
+      "suricata",
+      "vm"
     ],
     "learn": "Second infection-triage pcap with IDS alerts",
     "warnings": [
@@ -932,7 +940,8 @@
     "difficulty": 3,
     "estMinutes": 90,
     "requires": [
-      "account:cyberdefenders"
+      "account:cyberdefenders",
+      "vm"
     ],
     "learn": "Deobfuscate a malicious Office macro with olevba and oledump",
     "warnings": [
@@ -1108,7 +1117,8 @@
     "difficulty": 3,
     "estMinutes": 90,
     "requires": [
-      "account:cyberdefenders"
+      "account:cyberdefenders",
+      "vm"
     ],
     "learn": "Static analysis of a malicious RTF document and its shellcode",
     "warnings": [
@@ -1176,7 +1186,8 @@
     "estMinutes": 150,
     "requires": [
       "account:cyberdefenders",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Hard memory case: malicious PDF, shellcode and carved files",
     "warnings": [
@@ -1199,7 +1210,8 @@
     "estMinutes": 150,
     "requires": [
       "account:cyberdefenders",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Hard memory forensics: hunting a stealthy injected process with Volatility 2",
     "warnings": [
