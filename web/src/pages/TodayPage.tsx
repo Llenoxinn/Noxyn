@@ -4,6 +4,7 @@ import { Plus, Sun } from 'lucide-react'
 import { useSemesterCourses, useNotes, useTasks } from '../api/hooks'
 import type { TaskItem } from '../api/types'
 import { NextClassCard } from '../components/NextClassCard'
+import { DojoTodayCard } from '../features/dojo/DojoTodayCard'
 import { FocusWeekCard } from '../features/focus/FocusWeekCard'
 import { PageHeader } from '../components/PageHeader'
 import { TaskSheet } from '../components/TaskSheet'
@@ -51,6 +52,7 @@ export function TodayPage() {
       <NextClassCard now={now} />
       <ReviewDueCard />
       <FocusWeekCard />
+      <DojoTodayCard showPageLink />
 
       {tasks.isPending ? (
         <div className="today-loading"><Spinner label="Loading tasks" /></div>
