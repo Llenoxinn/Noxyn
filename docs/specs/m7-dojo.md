@@ -1,4 +1,4 @@
-# M5: Dojo, the daily CTF check-in
+# M7: Dojo, the daily CTF check-in
 
 ## Goal
 
@@ -6,12 +6,12 @@ A daily habit for leveling up in security, alongside the semester. Each morning 
 
 Focus: forensics, web, pwn and reversing (to build), plus stego and OSINT (already strong, kept warm).
 
-Decided in a grilling session on 2026-12-19. Spec and catalog are written now; the code is built **after M3 merges**, because it touches courses, notes, Today, Settings and migrations.
+Decided in a grilling session on 2026-12-19. Spec and catalog are written first; the code is built after the catalog batches (M3 merged on 2026-12-20). It touches courses, notes, Today, Settings and migrations.
 
 ## Scope changes this milestone makes
 
-- `docs/specs/noxyn.md` Goal: add "and a daily security-practice area (Dojo) that may outlive the semester."
-- P8: "The 7 semester courses **plus the `DOJO` practice area** are seeded in code." `DOJO` is excluded from semester counts (Today's per-course task lists, course color legend, Classroom).
+- `docs/specs/noxyn.md`: the Goal mentions Dojo and the milestone list has M7 (done with this spec).
+- P8 (in the local-only `AGENTS.md`, edited when coding starts): "The 7 semester courses **plus the `DOJO` practice area** are seeded in code." `DOJO` is excluded from semester counts (Today's per-course task lists, course color legend, Classroom).
 - No AI: the recommender is plain rules. "AI features" stays out of scope.
 
 ## Boundaries
@@ -54,25 +54,26 @@ type Warning = 'live-malware' | 'untrusted-binary' | 'large-download';
 - **`live-malware`:** the download contains real malware (pcaps with payloads, maldocs, malware samples). The UI shows a red badge on the item, and the first click on its link opens a confirm dialog: "Contains live malware. Open it only inside your analysis VM, never on your Windows host. Archives usually use the password `infected`: do not extract them outside the VM." Ticking "don't show again for this item" is stored per item. Items with this warning also require the `vm` setup item.
 - **`untrusted-binary`:** a program uploaded by a stranger (crackmes, competition archives). It is not known malware, but nobody has vetted it. The UI shows an orange badge and the same first-click confirm: "Untrusted binary. Run it only in your VM or WSL, never on your Windows host. Static analysis in Ghidra is safe; executing it is not." crackmes.one archives use the password `crackmes.one`.
 - **`large-download`:** a memory or disk image, usually 1 GB or more. The UI shows an amber badge: "Large download. Check disk space; analysing it with 5.7 GB of RAM may need the VM closed or a smaller tool profile."
-- Both badges also appear on the Dojo page catalog browser and in check-in sheets. The selector never hides warned items; it only labels them.
+- All badges also appear on the Dojo page catalog browser and in check-in sheets. The selector never hides warned items; it only labels them.
 
-Catalog size target: about 40 each for web, forensics, pwn and reversing, about 20 each for stego and OSINT, about 40 standalone writeups, plus about 8 setup items (about 248 total). Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
+Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20 each for stego and OSINT, about 40 standalone writeups, plus about 14 setup items. Until the writeups batch lands, the writeup slot uses unlocked `writeupUrl`s only and is otherwise empty. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
 
 ## Daily flow
 
 1. **Mode, chosen each morning** on the Today card (Solve preselected):
    - **Solve:** N challenges (Settings, 1–5, default 2) + 1 writeup.
-   - **Learn:** 1 lesson + 1 easy challenge from its `pairs` + 1 writeup.
+   - **Learn:** 1 lesson + the lowest-difficulty unsolved challenge in its `pairs` (ties: lowest rung) + 1 writeup. Advanced lessons pair with harder challenges on purpose.
    - **Light:** 1 writeup.
-2. Confirming generates the day's set, which is then **frozen** (refresh never rerolls). **One reroll per day** swaps a single item.
+2. Confirming generates the day's set, which is then **frozen** (refresh never rerolls). **One reroll per day** swaps a single item for the next eligible item for the same slot (the same rules as the original pick, excluding today's items).
 3. **Category by weekday** (editable in Settings; today's category can be overridden on the card):
    - Mon web, Tue forensics, Wed pwn, Thu reversing.
    - Fri stego and OSINT, alternating by ISO week (even weeks stego, odd weeks OSINT).
-   - Sat the weakest of the four focus categories (lowest share of its ladder solved; ties break in Mon–Thu order).
+   - Any day whose category has no eligible item falls back to the Saturday rule.
+   - Sat the weakest of the four focus categories: the lowest share of its `challenge` items solved (lessons, writeups and setup do not count); ties break in Mon–Thu order.
    - Sun review: resurfaced items and writeups only, no new challenges. If nothing is due, Light.
-4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today, and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, the next unfinished Rung 0 setup item is offered instead.
+4. **Ladder pick:** the lowest-rung item in the category that is not solved, not skipped today (a skipped item is eligible again from the next Manila day), and whose `requires` are all ticked in "My setup". If every remaining item is blocked by setup, the next unfinished Rung 0 setup item is offered instead.
 5. **Two-strikes rule:**
-   - Strike 1: an item checked in as *attempted* resurfaces 3 days later (on any day, ahead of new ladder items), with no writeup.
+   - Strike 1: an item checked in as *attempted* resurfaces 3 Manila calendar days later (attempted Monday, back Thursday; on any weekday, ahead of new ladder items), with no writeup.
    - Strike 2: attempted again, so its `writeupUrl` unlocks and fills that day's writeup slot. If the item has no `writeupUrl`, a CTFtime search link for the title is shown.
    - Otherwise the writeup slot takes the next unread standalone writeup in today's category, falling back to any category.
 6. **Midnight (Asia/Manila):** untouched items go back to the ladder unchanged, with no penalty. Nothing rolls over.
@@ -86,7 +87,7 @@ Catalog size target: about 40 each for web, forensics, pwn and reversing, about 
 
 ## Streak and progress (`/dojo`)
 
-- **Streak (lenient):** a day counts if at least one item was checked in with its reflection. Light mode counts. No freezes.
+- **Streak (lenient):** a Manila day counts if at least one item was checked in with its reflection. Light mode counts. A day with no such check-in resets the streak to 0 (no freezes). Today does not break the streak until it is over.
 - **Ladder rungs** per category, e.g. "Pwn 7/40".
 - **Heatmap** of check-in days (last 26 weeks).
 - **Technique index:** every "what I learned" and "technique I'm stealing" line, searchable, filtered by category, linking back to its item.
@@ -94,8 +95,8 @@ Catalog size target: about 40 each for web, forensics, pwn and reversing, about 
 
 ## Setup (Rung 0)
 
-- Settings has a **"My setup"** checklist built from every `requires` value in the catalog.
-- Rung 0 `setup` items: an analysis VM (for live malware samples), WSL2 Ubuntu, gdb + pwndbg, pwntools, Ghidra, Wireshark, Volatility 3, Burp Suite Community, CyberChef, Docker. Checking one in as solved ticks its checklist entry.
+- Settings has a **"My setup"** checklist built from every `requires` value in the catalog. `account:*` values and `ssh` (built into Windows 11) are manual toggles. Every other value is ticked by its setup item, or manually. `linux` is ticked by the WSL2 item.
+- Rung 0 `setup` items: an analysis VM (`vm`, for live malware and untrusted binaries), WSL2 Ubuntu (`linux`), gdb + pwndbg, pwntools, Python 3, Ghidra, x64dbg, Wireshark, Suricata, Volatility 3, Burp Suite Community, CyberChef, Docker. Checking one in as solved ticks its checklist entry.
 
 ## Data (EF Core, one migration `AddDojo`)
 
@@ -124,7 +125,8 @@ Catalog size target: about 40 each for web, forensics, pwn and reversing, about 
 
 ## Tests (written first)
 
-- xUnit: the weekday map including the Friday alternation and the Saturday weakest-pick, ladder order, the `requires` filter and setup fallback, the two-strikes timing (3 days, Manila midnight boundary), the frozen day and single reroll, the lenient streak across a missed day, catalog upsert idempotency, and promote-to-note output.
+- Catalog test: every `live-malware` item requires `vm`, every lesson has `pairs`, every `pairs` id is a challenge, ids are unique, and rungs have no gaps per category and kind.
+- xUnit: the weekday map including the Friday alternation, the empty-category fallback and the Saturday weakest-pick, ladder order, the `requires` filter and setup fallback, the two-strikes timing (3 days, Manila midnight boundary), the frozen day and single reroll, the lenient streak across a missed day, catalog upsert idempotency, and promote-to-note output.
 - Vitest: the check-in form validation and the mode picker.
 
 ## Tasks
