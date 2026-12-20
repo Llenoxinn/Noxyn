@@ -91,7 +91,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "1-point RingZer0 stego challenge, solved by 3356 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -109,7 +109,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "1-point RingZer0 stego challenge, solved by 2330 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -127,7 +127,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 1649 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -145,7 +145,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 1552 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -163,7 +163,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 1148 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -181,7 +181,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 1112 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -199,7 +199,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 961 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -217,7 +217,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 810 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -235,7 +235,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 685 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -253,7 +253,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 366 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -271,7 +271,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 343 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -289,7 +289,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "2-point RingZer0 stego challenge, solved by 232 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -307,7 +307,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "3-point RingZer0 stego challenge, solved by 687 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -325,7 +325,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "3-point RingZer0 stego challenge, solved by 328 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -343,7 +343,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "3-point RingZer0 stego challenge, solved by 182 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -361,7 +361,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "3-point RingZer0 stego challenge, solved by 141 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -379,7 +379,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "3-point RingZer0 stego challenge, solved by 86 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -397,7 +397,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "4-point RingZer0 stego challenge, solved by 51 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -415,7 +415,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "4-point RingZer0 stego challenge, solved by 37 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -433,7 +433,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "4-point RingZer0 stego challenge, solved by 35 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -451,7 +451,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "4-point RingZer0 stego challenge, solved by 25 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -469,7 +469,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "5-point RingZer0 stego challenge, solved by 191 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -487,7 +487,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "5-point RingZer0 stego challenge, solved by 42 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -505,7 +505,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "5-point RingZer0 stego challenge, solved by 35 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
@@ -523,7 +523,7 @@
     "requires": [
       "account:ringzer0"
     ],
-    "learn": "5-point RingZer0 stego challenge, solved by 24 players",
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
     "verified": "verified",
     "checkedAt": "2026-12-20",
     "source": "seed"
