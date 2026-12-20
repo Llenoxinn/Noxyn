@@ -158,6 +158,9 @@
       "vm"
     ],
     "learn": "Identify an infected host, its user and the malware family from traffic",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2026/02/28/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
@@ -296,10 +299,12 @@
     "estMinutes": 60,
     "requires": [
       "account:cyberdefenders",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Find the malicious process and its C2 in a memory dump",
     "warnings": [
+      "live-malware",
       "large-download"
     ],
     "verified": "verified",
@@ -318,10 +323,12 @@
     "estMinutes": 60,
     "requires": [
       "account:cyberdefenders",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Memory forensics of a malicious PowerShell launch",
     "warnings": [
+      "live-malware",
       "large-download"
     ],
     "verified": "verified",
@@ -363,10 +370,12 @@
     "estMinutes": 60,
     "requires": [
       "account:cyberdefenders",
-      "volatility"
+      "volatility",
+      "vm"
     ],
     "learn": "Identify a RedLine-style stealer and its exfiltration in memory",
     "warnings": [
+      "live-malware",
       "large-download"
     ],
     "verified": "verified",
@@ -388,6 +397,9 @@
       "vm"
     ],
     "learn": "Trace an infection that starts at a fake download page",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2025/01/22/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
@@ -474,6 +486,9 @@
       "vm"
     ],
     "learn": "Identify RAT traffic and the infected Windows host",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2024/07/30/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
@@ -536,6 +551,9 @@
       "vm"
     ],
     "learn": "Recognize WarmCookie loader traffic patterns",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2024/08/15/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
@@ -662,6 +680,9 @@
       "vm"
     ],
     "learn": "Infection chain analysis with multiple stages",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2024/11/26/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
@@ -832,10 +853,12 @@
     "difficulty": 3,
     "estMinutes": 90,
     "requires": [
-      "account:cyberdefenders"
+      "account:cyberdefenders",
+      "vm"
     ],
     "learn": "Trace a trojanized tool download through registry and event logs",
     "warnings": [
+      "live-malware",
       "large-download"
     ],
     "verified": "verified",
@@ -903,6 +926,9 @@
       "vm"
     ],
     "learn": "Active Directory environment infection analysis",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2024/09/04/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
@@ -1033,6 +1059,9 @@
       "vm"
     ],
     "learn": "Lumma Stealer infection traffic",
+    "warnings": [
+      "live-malware"
+    ],
     "writeupUrl": "https://www.malware-traffic-analysis.net/2026/01/31/page2.html",
     "verified": "verified",
     "checkedAt": "2026-12-19",
