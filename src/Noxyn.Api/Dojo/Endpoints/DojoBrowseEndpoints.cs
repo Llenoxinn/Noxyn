@@ -60,7 +60,7 @@ public static partial class DojoEndpoints
                 .Select(x => new DojoTechnique(x.c.Id, x.item.Id, x.item.Title, x.item.Platform, x.item.Category, x.item.Kind, x.item.Url, x.c.Learned!, x.c.Date));
         });
 
-        group.MapGet("/items", async (NoxynDbContext db, string? category, string? kind, string? q) =>
+        group.MapGet("/items", async (NoxynDbContext db, string? category, string? kind, string? q, bool? dead) =>
         {
             var query = db.DojoItems.AsNoTracking().AsQueryable();
             if (!string.IsNullOrEmpty(category))
@@ -80,11 +80,16 @@ public static partial class DojoEndpoints
                 items = [.. items.Where(i => i.Title.Contains(needle, StringComparison.OrdinalIgnoreCase) || i.Learn.Contains(needle, StringComparison.OrdinalIgnoreCase) || i.Platform.Contains(needle, StringComparison.OrdinalIgnoreCase))];
             }
 
-            var dead = (await db.DojoDeadLinks.AsNoTracking().Select(d => d.ItemId).ToListAsync()).ToHashSet();
+            var flagged = (await db.DojoDeadLinks.AsNoTracking().Select(d => d.ItemId).ToListAsync()).ToHashSet();
+            if (dead is { } wanted)
+            {
+                items = [.. items.Where(i => flagged.Contains(i.Id) == wanted)];
+            }
+
             var latest = DojoStats.Latest(await db.DojoCheckIns.AsNoTracking().ToListAsync());
             return items
                 .OrderBy(i => Array.IndexOf(DojoVocab.Categories, i.Category)).ThenBy(i => Array.IndexOf(DojoVocab.Kinds, i.Kind)).ThenBy(i => i.Rung).ThenBy(i => i.Id, StringComparer.Ordinal)
-                .Select(i => new DojoItemView(i, dead.Contains(i.Id), latest.GetValueOrDefault(i.Id)?.Status));
+                .Select(i => new DojoItemView(i, flagged.Contains(i.Id), latest.GetValueOrDefault(i.Id)?.Status));
         });
 
         group.MapPost("/items", async (DojoItemInput input, NoxynDbContext db, TimeProvider clock) =>

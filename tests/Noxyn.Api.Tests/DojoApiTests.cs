@@ -343,6 +343,11 @@ public class DojoBrowseTests
         var items = await (await client.GetAsync("/api/dojo/items?q=natas")).JsonAsync();
         Assert.True(items.EnumerateArray().First(i => i.GetProperty("item").GetProperty("id").GetString() == "natas-0").GetProperty("dead").GetBoolean());
 
+        // Every flagged item is listable in one call, whatever its category.
+        await client.PostAsync("/api/dojo/items/mta-2026-02-28/dead-link", null);
+        var flagged = await (await client.GetAsync("/api/dojo/items?dead=true")).JsonAsync();
+        Assert.Equal(["natas-0", "mta-2026-02-28"], flagged.EnumerateArray().Select(i => i.GetProperty("item").GetProperty("id").GetString()));
+
         var day = await client.PostJsonAsync("/api/dojo/today", new { mode = "solve" });
         Assert.DoesNotContain("natas-0", day.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("item").GetProperty("id").GetString()));
 

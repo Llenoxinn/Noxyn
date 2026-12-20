@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router'
 import { PageHeader } from '../components/PageHeader'
 import { CareerTab } from '../features/dojo/CareerTab'
 import { DojoTodayCard } from '../features/dojo/DojoTodayCard'
-import { CatalogBrowser, DojoProgress, TechniqueIndex } from '../features/dojo/DojoProgress'
+import { CatalogBrowser, DeadLinkList, DojoProgress, TechniqueIndex } from '../features/dojo/DojoProgress'
 import '../features/dojo/dojo.css'
 import { useRegisterCommands } from '../shell/commandsRegistry'
 
@@ -33,6 +33,7 @@ export function DojoPage({ tab }: { tab: 'practice' | 'career' }) {
           <DojoTodayCard />
           <DojoProgress />
           <TechniqueIndex />
+          <DeadLinkList />
           <CatalogBrowser />
         </div>
       )}

@@ -130,7 +130,7 @@ export function useDojoTechniques(filters: { q?: string; category?: string }) {
   return useQuery({ queryKey: [...dojoKey, 'techniques', filters], queryFn: () => api<DojoTechnique[]>(`/dojo/techniques${queryString(filters)}`) })
 }
 
-export function useDojoItems(filters: { category?: string; kind?: string; q?: string }) {
+export function useDojoItems(filters: { category?: string; kind?: string; q?: string; dead?: boolean }) {
   return useQuery({ queryKey: [...dojoKey, 'items', filters], queryFn: () => api<DojoItemView[]>(`/dojo/items${queryString(filters)}`) })
 }
 

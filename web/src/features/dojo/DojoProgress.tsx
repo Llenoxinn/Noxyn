@@ -107,6 +107,40 @@ export function TechniqueIndex() {
   )
 }
 
+/** Every reported dead link, any category, until it is cleared. Renders nothing when none are flagged. */
+export function DeadLinkList() {
+  const items = useDojoItems({ dead: true })
+  const report = useReportDeadLink()
+  const rows = items.data ?? []
+  if (rows.length === 0) return null
+
+  return (
+    <Card role="region" aria-labelledby="dojo-dead" className="dojo-section">
+      <h2 id="dojo-dead" className="dojo-section__title">Reported dead links</h2>
+      <p className="dojo-muted dojo-small dojo-lead">The daily pick skips these. Clear one once its page works again.</p>
+      <ul className="dojo-list">
+        {rows.map(({ item }) => (
+          <li key={item.id} className="dojo-list__row dojo-catalog__row">
+            <div className="dojo-item__main">
+              <div className="dojo-item__meta">
+                <span>{CATEGORY_LABELS[item.category]}</span>
+                <span>{item.platform}</span>
+              </div>
+              <h3 className="dojo-item__title">{item.title}</h3>
+            </div>
+            <div className="dojo-item__actions">
+              <ItemLink item={item} />
+              <button type="button" className="dojo-textbtn" onClick={() => report.mutate({ itemId: item.id, dead: false })} aria-label={`Clear dead link: ${item.title}`}>
+                Link works again
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 const KINDS: { value: DojoKind | ''; label: string }[] = [
   { value: '', label: 'All kinds' },
   { value: 'challenge', label: 'Challenges' },
