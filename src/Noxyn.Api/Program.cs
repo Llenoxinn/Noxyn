@@ -29,26 +29,31 @@ builder.Services.AddSingleton<IClassroomSource, SampleClassroomSource>();
 
 var app = builder.Build();
 
-// Every start, in any environment: bring the schema up to date, purge old deleted tasks, resync review cards
-// and make the day's backup.
+// Every start, in any environment: make the day's backup, bring the schema up to date, purge old deleted tasks
+// and resync review cards.
 {
     Directory.CreateDirectory(app.Services.GetRequiredService<NoxynPaths>().DataDir);
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
+
+    // Before migrating, so a schema upgrade that goes wrong can be rolled back. A brand-new database has nothing to keep.
+    if (db.Database.GetAppliedMigrations().Any())
+    {
+        try
+        {
+            app.Services.GetRequiredService<DatabaseBackup>().RunDaily((SqliteConnection)db.Database.GetDbConnection());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            // A failed backup should not stop the app from opening; the next start tries again.
+            app.Logger.LogWarning(ex, "Daily database backup failed.");
+        }
+    }
+
     db.Database.Migrate();
     var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
     await TaskEndpoints.PurgeDeletedAsync(db, now);
     await CardSync.SyncAllAsync(db, now);
-
-    try
-    {
-        app.Services.GetRequiredService<DatabaseBackup>().RunDaily((SqliteConnection)db.Database.GetDbConnection());
-    }
-    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
-    {
-        // A failed backup should not stop the app from opening; the next start tries again.
-        app.Logger.LogWarning(ex, "Daily database backup failed.");
-    }
 }
 
 app.UseJsonFieldErrors();

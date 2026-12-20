@@ -74,13 +74,55 @@ public sealed class BackupTests : IDisposable
     }
 
     [Fact]
-    public void Run_now_always_makes_a_new_copy_with_its_reason()
+    public void Before_restore_copies_are_kept_apart_and_never_push_out_daily_ones()
+    {
+        for (var day = 0; day < DatabaseBackup.Keep; day++)
+        {
+            _backup.RunDaily(_source);
+            _clock.Now = _clock.Now.AddDays(1);
+        }
+
+        for (var i = 0; i < 7; i++)
+        {
+            _backup.RunBeforeRestore(_source);
+            _clock.Now = _clock.Now.AddMilliseconds(1);
+        }
+
+        var names = BackupNames();
+        Assert.Equal(DatabaseBackup.Keep, names.Count(n => !n.Contains("before-restore")));
+        Assert.Equal(DatabaseBackup.KeepBeforeRestore, names.Count(n => n.Contains("before-restore")));
+        Assert.Contains("noxyn-2026-03-24-before-restore-003000006.db", names);
+        Assert.DoesNotContain("noxyn-2026-03-24-before-restore-003000000.db", names);
+    }
+
+    [Fact]
+    public void Two_restores_in_the_same_second_get_separate_copies()
+    {
+        var first = _backup.RunBeforeRestore(_source);
+        _clock.Now = _clock.Now.AddMilliseconds(250);
+        var second = _backup.RunBeforeRestore(_source);
+
+        Assert.Equal("noxyn-2026-03-10-before-restore-003000000.db", Path.GetFileName(first));
+        Assert.Equal("noxyn-2026-03-10-before-restore-003000250.db", Path.GetFileName(second));
+    }
+
+    [Fact]
+    public void A_finished_copy_leaves_no_temp_file()
     {
         _backup.RunDaily(_source);
-        var file = _backup.RunNow(_source, "before-restore");
 
-        Assert.Equal("noxyn-2026-03-10-before-restore-003000.db", Path.GetFileName(file));
-        Assert.Equal(2, BackupNames().Length);
+        Assert.DoesNotContain(Directory.GetFiles(BackupDir), f => f.EndsWith(".tmp", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_failed_copy_leaves_nothing_so_the_next_start_tries_again()
+    {
+        Directory.CreateDirectory(BackupDir);
+        using var broken = new SqliteConnection("Data Source=" + Path.Combine(_dataDir, "missing", "nope.db") + ";Mode=ReadOnly");
+
+        Assert.ThrowsAny<SqliteException>(() => _backup.RunDaily(broken));
+        Assert.Empty(Directory.GetFiles(BackupDir));
+        Assert.NotNull(_backup.RunDaily(_source));
     }
 
     public void Dispose()
@@ -93,14 +135,46 @@ public sealed class BackupTests : IDisposable
     }
 }
 
-public class StartupBackupTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public class StartupBackupTests
 {
     [Fact]
-    public async Task Starting_the_api_makes_the_days_backup_in_the_data_folder()
+    public async Task Starting_on_an_existing_database_backs_it_up_before_migrating()
     {
+        using var factory = new ApiFactory();
+        using (var cmd = factory.Connection.CreateCommand())
+        {
+            // An existing database from before the latest migrations: only the history table and a marker.
+            cmd.CommandText = """
+                CREATE TABLE "__EFMigrationsHistory" ("MigrationId" TEXT PRIMARY KEY, "ProductVersion" TEXT NOT NULL);
+                INSERT INTO "__EFMigrationsHistory" VALUES ('00000000000000_Old', '10.0.0');
+                CREATE TABLE marker (v TEXT);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        // The old schema cannot be migrated forward, which is fine: the backup must already exist by then.
+        try
+        {
+            await factory.CreateClient().GetAsync("/api/courses");
+        }
+        catch (Exception)
+        {
+        }
+
+        var backup = Assert.Single(Directory.GetFiles(Path.Combine(factory.DataDir, "backups"), "noxyn-*.db"));
+        using var copy = new SqliteConnection($"Data Source={backup};Pooling=False");
+        copy.Open();
+        using var check = copy.CreateCommand();
+        check.CommandText = "SELECT count(*) FROM sqlite_master WHERE name = 'marker'";
+        Assert.Equal(1L, check.ExecuteScalar());
+    }
+
+    [Fact]
+    public async Task A_brand_new_database_is_not_backed_up()
+    {
+        using var factory = new ApiFactory();
         await factory.CreateClient().GetAsync("/api/courses");
 
-        var backups = Directory.GetFiles(Path.Combine(factory.DataDir, "backups"), "noxyn-*.db");
-        Assert.Single(backups);
+        Assert.False(Directory.Exists(Path.Combine(factory.DataDir, "backups")));
     }
 }

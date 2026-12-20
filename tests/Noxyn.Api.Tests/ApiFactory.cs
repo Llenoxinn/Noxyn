@@ -17,6 +17,9 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    /// <summary>The test database, open for the factory's lifetime. Tests can prepare it before the API starts.</summary>
+    public SqliteConnection Connection => _connection;
+
     /// <summary>A throwaway data folder, so tests never write backups into the owner's real one.</summary>
     public string DataDir { get; } = Path.Combine(Path.GetTempPath(), "noxyn-tests", Guid.NewGuid().ToString("N"));
 

@@ -37,7 +37,7 @@ public static class RestoreEndpoints
                 return v.ToResult();
             }
 
-            var backupFile = backup.RunNow((SqliteConnection)db.Database.GetDbConnection(), "before-restore");
+            var backupFile = backup.RunBeforeRestore((SqliteConnection)db.Database.GetDbConnection());
 
             await using var tx = await db.Database.BeginTransactionAsync();
             await db.ReviewCards.ExecuteDeleteAsync();
