@@ -1,5 +1,5 @@
 import { Upload } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../api/client'
 import { useRestore, useRestorePreview } from '../../api/hooks'
 import type { RestoreCounts } from '../../api/types'
@@ -30,6 +30,18 @@ export function RestorePanel() {
   const [file, setFile] = useState<{ name: string; data: unknown } | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const [done, setDone] = useState<string | null>(null)
+  const openButton = useRef<HTMLButtonElement>(null)
+  const replaceButton = useRef<HTMLButtonElement>(null)
+  const confirming = file !== null && preview.data !== undefined
+  const wasConfirming = useRef(false)
+
+  // The buttons swap in place, so move focus with them: to "Replace my data" when the preview appears, and back to
+  // "Restore from export" when it closes. Otherwise keyboard and screen-reader focus falls back to the page.
+  useEffect(() => {
+    if (confirming) replaceButton.current?.focus()
+    else if (wasConfirming.current) openButton.current?.focus()
+    wasConfirming.current = confirming
+  }, [confirming])
 
   async function pick(picked: File | undefined) {
     setErrors([])
@@ -79,23 +91,23 @@ export function RestorePanel() {
           e.target.value = '' // so picking the same file again still fires
         }}
       />
-      {!file && (
-        <Button icon={<Upload size={16} />} loading={preview.isPending} onClick={() => input.current?.click()}>
+      {!confirming && (
+        <Button ref={openButton} icon={<Upload size={16} />} loading={preview.isPending} onClick={() => input.current?.click()}>
           Restore from export
         </Button>
       )}
 
-      {file && preview.data && (
+      {confirming && (
         <div className="set-restore__confirm" role="group" aria-label="Confirm restore">
           <p>
-            <strong>{file.name}</strong> has {describeCounts(preview.data)}.
+            <strong>{file.name}</strong> has {describeCounts(preview.data!)}.
           </p>
           <p className="set-muted">
             Restoring replaces your current tasks, schedule, notes, review cards and focus sessions. Courses stay as they are. A backup of the
             database is saved first.
           </p>
           <div className="set-restore__actions">
-            <Button variant="danger" loading={restore.isPending} onClick={confirm}>
+            <Button ref={replaceButton} variant="danger" loading={restore.isPending} onClick={confirm}>
               Replace my data
             </Button>
             <Button variant="ghost" disabled={restore.isPending} onClick={cancel}>

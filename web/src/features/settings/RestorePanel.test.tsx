@@ -49,13 +49,14 @@ describe('RestorePanel', () => {
 
     await user.upload(screen.getByLabelText('Export file'), exportFile())
     expect(await screen.findByText(/has 12 tasks, 1 class, 30 notes/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Replace my data' })).toHaveFocus()
     expect(posted(fetchMock, '/api/restore/preview')).toHaveLength(1)
     expect(posted(fetchMock, '/api/restore')).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: 'Replace my data' }))
     expect(await screen.findByRole('status')).toHaveTextContent('backed up as noxyn-2026-12-20-before-restore-101500.db')
     expect(posted(fetchMock, '/api/restore')).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'Restore from export' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore from export' })).toHaveFocus()
   })
 
   it('cancel restores nothing', async () => {
@@ -65,7 +66,7 @@ describe('RestorePanel', () => {
 
     await user.upload(screen.getByLabelText('Export file'), exportFile())
     await user.click(await screen.findByRole('button', { name: 'Cancel' }))
-    expect(screen.getByRole('button', { name: 'Restore from export' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore from export' })).toHaveFocus()
     expect(posted(fetchMock, '/api/restore')).toHaveLength(0)
   })
 
