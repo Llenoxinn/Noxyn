@@ -6,12 +6,13 @@ import { PageHeader } from '../components/PageHeader'
 import { Badge, Card } from '../components/ui'
 import { ScheduleEditor } from '../features/settings/ScheduleEditor'
 import '../features/settings/settings.css'
-import { THEMES, useTheme } from '../lib/theme'
+import { ACCENT_PRESETS, THEMES, useAccent, useTheme } from '../lib/theme'
 import { useRegisterCommands } from '../shell/commandsRegistry'
 import pkg from '../../package.json'
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme()
+  const { accent, setAccent } = useAccent()
   const classroom = useClassroomStatus()
   const [params, setParams] = useSearchParams()
   const [addOpen, setAddOpen] = useState(() => params.get('addClass') !== null)
@@ -68,6 +69,43 @@ export function SettingsPage() {
               })}
             </div>
           </fieldset>
+
+          <div className="accent-picker">
+            <div className="accent-picker__head">
+              <span className="accent-picker__label">Accent color</span>
+              {accent && (
+                <button type="button" className="accent-picker__reset" onClick={() => setAccent('')}>
+                  Reset to theme default
+                </button>
+              )}
+            </div>
+            <div className="accent-swatches" role="group" aria-label="Accent color presets">
+              {ACCENT_PRESETS.map((preset) => {
+                const active = accent.toLowerCase() === preset.value.toLowerCase()
+                return (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    className={active ? 'accent-swatch is-selected' : 'accent-swatch'}
+                    style={{ background: preset.value }}
+                    aria-label={preset.label}
+                    aria-pressed={active}
+                    title={preset.label}
+                    onClick={() => setAccent(preset.value)}
+                  />
+                )
+              })}
+              <label className="accent-custom" title="Custom accent color">
+                <input
+                  type="color"
+                  value={accent || '#1f6a47'}
+                  onChange={(e) => setAccent(e.target.value)}
+                  aria-label="Custom accent color"
+                />
+                <span>Custom</span>
+              </label>
+            </div>
+          </div>
         </Card>
 
         <Card role="region" aria-labelledby="set-data">

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { THEMES, isDarkTheme, readStoredTheme, useTheme } from './theme'
+import { THEMES, applyAccent, isDarkTheme, readStoredAccent, readStoredTheme, useAccent, useTheme } from './theme'
 
 afterEach(() => {
   localStorage.clear()
@@ -51,5 +51,25 @@ describe('useTheme', () => {
     act(() => result.current.setTheme('light'))
     expect(result.current.theme).toBe('light')
     expect(document.documentElement.dataset.theme).toBe('light')
+  })
+})
+
+describe('useAccent', () => {
+  it('applies, persists, and resets a custom accent color', () => {
+    const { result } = renderHook(() => useAccent())
+    expect(readStoredAccent()).toBe('')
+    act(() => result.current.setAccent('#1f6a47'))
+    expect(result.current.accent).toBe('#1f6a47')
+    expect(localStorage.getItem('noxyn-accent')).toBe('#1f6a47')
+    expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#1f6a47')
+
+    act(() => result.current.setAccent(''))
+    expect(localStorage.getItem('noxyn-accent')).toBeNull()
+    expect(document.documentElement.style.getPropertyValue('--accent')).toBe('')
+  })
+
+  it('ignores invalid hex values', () => {
+    applyAccent('not-a-color')
+    expect(document.documentElement.style.getPropertyValue('--accent')).toBe('')
   })
 })
