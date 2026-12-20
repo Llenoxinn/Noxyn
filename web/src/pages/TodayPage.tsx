@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Plus, Sun } from 'lucide-react'
-import { useCourses, useNotes, useTasks } from '../api/hooks'
+import { useSemesterCourses, useNotes, useTasks } from '../api/hooks'
 import type { TaskItem } from '../api/types'
 import { NextClassCard } from '../components/NextClassCard'
 import { FocusWeekCard } from '../features/focus/FocusWeekCard'
@@ -20,7 +20,7 @@ import './TodayPage.css'
 
 export function TodayPage() {
   const tasks = useTasks({ status: 'open' })
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const notes = useNotes()
   const { openTaskSheet } = useShell()
   const actions = useTaskActions()

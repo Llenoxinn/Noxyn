@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router'
 import { Plus, Settings } from 'lucide-react'
-import { useCourses } from '../api/hooks'
+import { useSemesterCourses } from '../api/hooks'
 import { Button } from '../components/ui'
 import { NAV_ITEMS } from './nav'
 
 /** Navigation list, shared by the desktop sidebar and the mobile "More" sheet. */
 export function SidebarNav({ onNavigate, onNewTask }: { onNavigate?: () => void; onNewTask: () => void }) {
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link is-active' : 'nav-link')
 
   return (

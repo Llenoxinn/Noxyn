@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useCourses, useCreateTask, useUpdateTask } from '../api/hooks'
+import { useSemesterCourses, useCreateTask, useUpdateTask } from '../api/hooks'
 import { ApiError } from '../api/client'
 import type { Priority, TaskInput, TaskItem, TaskType } from '../api/types'
 import { Badge, Button, CourseDot, Input, Select, Sheet, Textarea, useToast } from './ui'
@@ -41,7 +41,7 @@ interface Overrides {
 }
 
 function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const create = useCreateTask()
   const update = useUpdateTask()
   const { toast } = useToast()
