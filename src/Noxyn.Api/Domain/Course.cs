@@ -8,9 +8,10 @@ public enum CourseType
     GE,
     Major,
     PE,
+    Practice,
 }
 
-/// <summary>One of the 7 fixed courses. The course code is the key everywhere.</summary>
+/// <summary>One of the 7 fixed courses, or the DOJO practice area. The course code is the key everywhere.</summary>
 public class Course
 {
     public required string Code { get; set; }
@@ -20,7 +21,7 @@ public class Course
     public bool Credited { get; set; } = true;
 }
 
-/// <summary>Serializes as "GE" | "Major" | "PE" (exact names), unlike the camelCase enums elsewhere.</summary>
+/// <summary>Serializes as "GE" | "Major" | "PE" | "Practice" (exact names), unlike the camelCase enums elsewhere.</summary>
 public class CourseTypeConverter : JsonConverter<CourseType>
 {
     public override CourseType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

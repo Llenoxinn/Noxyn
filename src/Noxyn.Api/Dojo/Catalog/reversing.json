@@ -1,0 +1,1395 @@
+[
+  {
+    "id": "ng-reversing-assembly",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "Nightmare: Reversing assembly",
+    "url": "https://guyinatuxedo.github.io/01-intro_assembly/reversing_assembly/index.html",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [],
+    "learn": "Read small functions in assembly and say what they do",
+    "pairs": [
+      "cr-6",
+      "cr-7"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-ghidra",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "Nightmare: Ghidra",
+    "url": "https://guyinatuxedo.github.io/02-intro_tooling/ghidra/index.html",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra"
+    ],
+    "learn": "Load a binary, find main and read the decompiler",
+    "pairs": [
+      "cm-easy-reverse",
+      "ng-pico18-strings"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ghidra-class-beginner",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "ghidra",
+    "title": "Ghidra Beginner class (NSA)",
+    "url": "https://github.com/NationalSecurityAgency/ghidra/tree/master/GhidraDocs/GhidraClass/Beginner",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 120,
+    "requires": [
+      "ghidra"
+    ],
+    "learn": "The official Ghidra course: navigation, renaming, types",
+    "pairs": [
+      "cm-sh4ll1"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pc-intro-re",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "pwn.college",
+    "title": "Intro to Cybersecurity: Reverse Engineering",
+    "url": "https://pwn.college/intro-to-cybersecurity/reverse-engineering/",
+    "rung": 4,
+    "difficulty": 2,
+    "estMinutes": 240,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "Guided levels reversing file formats and license checks",
+    "pairs": [
+      "cm-really-easy"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "re4b-book",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "beginners.re",
+    "title": "Reverse Engineering for Beginners (book)",
+    "url": "https://beginners.re/",
+    "rung": 5,
+    "difficulty": 2,
+    "estMinutes": 120,
+    "requires": [],
+    "learn": "How compilers turn C into assembly, by pattern; read a chapter at a time",
+    "pairs": [
+      "cr-8",
+      "cr-10"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pc-program-security-re",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "pwn.college",
+    "title": "Program Security: Reverse Engineering",
+    "url": "https://pwn.college/program-security/reverse-engineering/",
+    "rung": 6,
+    "difficulty": 3,
+    "estMinutes": 300,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "Harder guided reversing with obfuscation and custom VMs",
+    "pairs": [
+      "cm-vmadventures-1"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-z3-angr",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "Nightmare: z3 and angr",
+    "url": "https://guyinatuxedo.github.io/z3_angr.html",
+    "rung": 7,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "python"
+    ],
+    "learn": "Let a solver find the input instead of reversing every branch",
+    "pairs": [
+      "ng-hs19-abyte",
+      "ng-defcamp-r100"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "mu-re101",
+    "kind": "lesson",
+    "category": "reversing",
+    "platform": "malwareunicorn",
+    "title": "Malware Unicorn: RE101",
+    "url": "https://malwareunicorn.org/workshops/re101.html",
+    "rung": 8,
+    "difficulty": 3,
+    "estMinutes": 240,
+    "requires": [
+      "vm"
+    ],
+    "learn": "Intro to reversing real Windows malware in a lab VM",
+    "warnings": [
+      "live-malware"
+    ],
+    "pairs": [
+      "cd-ransomed"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cr-6",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "challenges.re",
+    "title": "challenges.re #6",
+    "url": "https://challenges.re/6/",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Name the algorithm from short optimized assembly",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-pico18-strings",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "picoCTF 2018: strings",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/03-beginner_re/pico18_strings",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Find the flag with strings and grep",
+    "writeupUrl": "https://guyinatuxedo.github.io/03-beginner_re/pico18_strings/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-crk-elf-0",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "rootme",
+    "title": "ELF x86 - 0 protection",
+    "url": "https://www.root-me.org/en/Challenges/Cracking/ELF-x86-0-protection",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme",
+      "ghidra"
+    ],
+    "learn": "The first Root-Me crackme: strings and a compare",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-easy-reverse",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: easy_reverse",
+    "url": "https://crackmes.one/crackme/5b8a37a433c5d45fc286ad83",
+    "rung": 4,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "First crackme: find the password check in the decompiler",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5b8a37a433c5d45fc286ad83",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-helithumper-re",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "Helithumper: RE",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/03-beginner_re/helithumper_re",
+    "rung": 5,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Read a flag check character by character",
+    "writeupUrl": "https://guyinatuxedo.github.io/03-beginner_re/helithumper_re/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cr-7",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "challenges.re",
+    "title": "challenges.re #7",
+    "url": "https://challenges.re/7/",
+    "rung": 6,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Recognize a simple loop in four architectures",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-crk-pe-0",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "rootme",
+    "title": "PE x86 - 0 protection",
+    "url": "https://www.root-me.org/en/Challenges/Cracking/PE-x86-0-protection",
+    "rung": 7,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme",
+      "ghidra"
+    ],
+    "learn": "First Windows PE crackme",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-sh4ll1",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Sh4ll1",
+    "url": "https://crackmes.one/crackme/5aef37c733c5d41ac64b492e",
+    "rung": 8,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Follow user input to a comparison",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5aef37c733c5d41ac64b492e",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-really-easy",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: really easy",
+    "url": "https://crackmes.one/crackme/691fd9362d267f28f69b7f89",
+    "rung": 9,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "A modern beginner crackme with many community writeups",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/691fd9362d267f28f69b7f89",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw18-x86tour-pt1",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "CSAW 2018: x86 tour pt1",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/03-beginner_re/csaw18_x86tour_pt1",
+    "rung": 10,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Answer questions by reading raw assembly",
+    "writeupUrl": "https://guyinatuxedo.github.io/03-beginner_re/csaw18_x86tour_pt1/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-crk-elf-basic",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "rootme",
+    "title": "ELF x86 - Basic",
+    "url": "https://www.root-me.org/en/Challenges/Cracking/ELF-x86-Basic",
+    "rung": 11,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:rootme",
+      "ghidra"
+    ],
+    "learn": "Find a username and password in an ELF",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-nasm-crack",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: nasm crack",
+    "url": "https://crackmes.one/crackme/5ea48a1433c5d47611746436",
+    "rung": 12,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Reverse a handwritten assembly binary",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5ea48a1433c5d47611746436",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-level1",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Level1",
+    "url": "https://crackmes.one/crackme/646627a933c5d439389131d9",
+    "rung": 13,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Patch or reverse a simple key check",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/646627a933c5d439389131d9",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cr-8",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "challenges.re",
+    "title": "challenges.re #8",
+    "url": "https://challenges.re/8/",
+    "rung": 14,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Identify a busy algorithm from its constants",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-secret-key",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Secret key",
+    "url": "https://crackmes.one/crackme/6a46f20c8a86e4c2c5525631",
+    "rung": 15,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "ghidra",
+      "vm"
+    ],
+    "learn": "First Windows PE crackme in Ghidra or x64dbg",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/6a46f20c8a86e4c2c5525631",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-pleasecrackme",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: PleaseCrackMe",
+    "url": "https://crackmes.one/crackme/612e85d833c5d41acedffa4f",
+    "rung": 16,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Reverse a username-derived password",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/612e85d833c5d41acedffa4f",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw19-beleaf",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "CSAW 2019: beleaf",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/03-beginner_re/csaw19_beleaf",
+    "rung": 17,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Invert a lookup-table transform on the flag",
+    "writeupUrl": "https://guyinatuxedo.github.io/03-beginner_re/csaw19_beleaf/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-easyjerk",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: easyjerk",
+    "url": "https://crackmes.one/crackme/67fa22568f555589f3530a94",
+    "rung": 18,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Untangle a check spread across helper functions",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/67fa22568f555589f3530a94",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cr-10",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "challenges.re",
+    "title": "challenges.re #10",
+    "url": "https://challenges.re/10/",
+    "rung": 19,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Short but tricky bit-twiddling",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-sh4ll10",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Sh4ll10",
+    "url": "https://crackmes.one/crackme/5ccf3bf333c5d4419da559bd",
+    "rung": 20,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Recover a key from arithmetic transforms",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5ccf3bf333c5d4419da559bd",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-find-a-real-key",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: find a real key",
+    "url": "https://crackmes.one/crackme/629e1e5833c5d4251e72375f",
+    "rung": 21,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Tell a decoy check from the real one",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/629e1e5833c5d4251e72375f",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cr-12",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "challenges.re",
+    "title": "challenges.re #12",
+    "url": "https://challenges.re/12/",
+    "rung": 22,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Run and reverse a small Linux executable",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-easycrack--much0l0k0",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: EasyCrack - Much0l0k0",
+    "url": "https://crackmes.one/crackme/5cc1117833c5d4419da558dc",
+    "rung": 23,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Keygen-style reversing of a serial check",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5cc1117833c5d4419da558dc",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-crackme-not-main",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Crackme not main",
+    "url": "https://crackmes.one/crackme/5d1a37a233c5d410dc4d0c3f",
+    "rung": 24,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "The check is not in main: follow constructors and init code",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5d1a37a233c5d410dc4d0c3f",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-find-the-pass",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Find the pass",
+    "url": "https://crackmes.one/crackme/5fcbac7733c5d424269a1a93",
+    "rung": 25,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "vm"
+    ],
+    "learn": "Debug a Windows binary to watch the password form",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5fcbac7733c5d424269a1a93",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-crackme2-be-d4rk-fl0w",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: crackme2-be-D4RK_FL0W",
+    "url": "https://crackmes.one/crackme/5c95646333c5d46ecd37c960",
+    "rung": 26,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Layered checks with light obfuscation",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5c95646333c5d46ecd37c960",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cr-30",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "challenges.re",
+    "title": "challenges.re #30",
+    "url": "https://challenges.re/30/",
+    "rung": 27,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "A password-checking executable across platforms",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-login-cipher",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: login-cipher",
+    "url": "https://crackmes.one/crackme/5db0ef9f33c5d46f00e2c729",
+    "rung": 28,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Reverse a custom cipher on a login",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5db0ef9f33c5d46f00e2c729",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-grandfather-clock",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Grandfather Clock",
+    "url": "https://crackmes.one/crackme/60db74bb33c5d410b88430dc",
+    "rung": 29,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Time-dependent logic in a check",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/60db74bb33c5d410b88430dc",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-hs19-abyte",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "HSCTF 2019: A Byte",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/12-z3/hs19_abyte",
+    "rung": 30,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Solve a byte-wise check with z3",
+    "writeupUrl": "https://guyinatuxedo.github.io/12-z3/hs19_abyte/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-sh4ll3",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Sh4ll3",
+    "url": "https://crackmes.one/crackme/5aef76c233c5d41ac64b4930",
+    "rung": 31,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Multi-stage key check",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5aef76c233c5d41ac64b4930",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-defcamp-r100",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "DefCamp: r100",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/13-angr/defcamp_r100",
+    "rung": 32,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Let angr find the input that reaches the win path",
+    "writeupUrl": "https://guyinatuxedo.github.io/13-angr/defcamp_r100/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-vmadventures-1",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: VMAdventures 1",
+    "url": "https://crackmes.one/crackme/63bd7f5733c5d43ab4ecf3ad",
+    "rung": 33,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "ghidra",
+      "vm"
+    ],
+    "learn": "Reverse a tiny custom virtual machine",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/63bd7f5733c5d43ab4ecf3ad",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-branchless-branching",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: branchless branching",
+    "url": "https://crackmes.one/crackme/68692679aadb6eeafb398fdf",
+    "rung": 34,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Assembly with no branches: reason about data flow",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/68692679aadb6eeafb398fdf",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tokyowesterns17-revrevrev",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "TokyoWesterns 2017: revrevrev",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/12-z3/tokyowesterns17_revrevrev",
+    "rung": 35,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Invert bit reversals and string ops with z3",
+    "writeupUrl": "https://guyinatuxedo.github.io/12-z3/tokyowesterns17_revrevrev/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-iso-32",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: iso_32",
+    "url": "https://crackmes.one/crackme/5d8dfa7433c5d46f00e2c544",
+    "rung": 36,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "32-bit Linux reversing with a nontrivial algorithm",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5d8dfa7433c5d46f00e2c544",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-new-years-crackme-v02",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: New years crackme v02",
+    "url": "https://crackmes.one/crackme/5fde798f33c5d4264e590040",
+    "rung": 37,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "ghidra",
+      "vm"
+    ],
+    "learn": "Windows anti-debug basics",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/5fde798f33c5d4264e590040",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tuctf-future",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "TUCTF: future",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/12-z3/tuctf_future",
+    "rung": 38,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Model a matrix-based check in z3",
+    "writeupUrl": "https://guyinatuxedo.github.io/12-z3/tuctf_future/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-securesoftware-v1-5",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: SecureSoftware v1.5",
+    "url": "https://crackmes.one/crackme/6049c26733c5d42c3d016de3",
+    "rung": 39,
+    "difficulty": 3,
+    "estMinutes": 90,
+    "requires": [
+      "ghidra",
+      "vm"
+    ],
+    "learn": "A license check built like real shareware",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/6049c26733c5d42c3d016de3",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-securityfest-fairlight",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "SecurityFest: fairlight",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/13-angr/securityfest_fairlight",
+    "rung": 40,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "Symbolic execution on many small checks",
+    "writeupUrl": "https://guyinatuxedo.github.io/13-angr/securityfest_fairlight/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cd-ransomed",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "cyberdefenders",
+    "title": "CyberDefenders: Ransomed",
+    "url": "https://cyberdefenders.org/blueteam-ctf-challenges/ransomed/",
+    "rung": 41,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "account:cyberdefenders",
+      "vm",
+      "x64dbg"
+    ],
+    "learn": "Unpack and debug a ransomware sample with PEStudio and x32dbg",
+    "warnings": [
+      "live-malware"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-mind-the-stack",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Mind the Stack",
+    "url": "https://crackmes.one/crackme/6949bba50c16072f40f5a319",
+    "rung": 42,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Stack-based obfuscation of the check",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/6949bba50c16072f40f5a319",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-plaid19-icancount",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "nightmare",
+    "title": "PlaidCTF 2019: i can count",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/13-angr/plaid19_icancount",
+    "rung": 43,
+    "difficulty": 4,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "ghidra"
+    ],
+    "learn": "angr on a harder counting check",
+    "writeupUrl": "https://guyinatuxedo.github.io/13-angr/plaid19_icancount/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-staticauth",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: StaticAuth",
+    "url": "https://crackmes.one/crackme/6947f3c00c16072f40f5a2b0",
+    "rung": 44,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "ghidra",
+      "vm"
+    ],
+    "learn": "Statically linked Windows binary with a layered auth check",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/6947f3c00c16072f40f5a2b0",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-phantom",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Phantom",
+    "url": "https://crackmes.one/crackme/6b11c7cfc0ad374eab081dd2",
+    "rung": 45,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Hard modern Linux crackme",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/6b11c7cfc0ad374eab081dd2",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "cm-lookmeup",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "crackmes.one",
+    "title": "crackmes.one: Lookmeup",
+    "url": "https://crackmes.one/crackme/67bd52114e1a16f76a1ad5bc",
+    "rung": 46,
+    "difficulty": 4,
+    "estMinutes": 150,
+    "requires": [
+      "ghidra",
+      "linux"
+    ],
+    "learn": "Hard: table-driven checks",
+    "warnings": [
+      "untrusted-binary"
+    ],
+    "writeupUrl": "https://crackmes.one/crackme/67bd52114e1a16f76a1ad5bc",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "flareon-9",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "flare-on",
+    "title": "Flare-On 9 (2022): challenges 1-3",
+    "url": "https://flare-on.com/files/Flare-On9_Challenges.zip",
+    "rung": 47,
+    "difficulty": 4,
+    "estMinutes": 240,
+    "requires": [
+      "vm",
+      "ghidra"
+    ],
+    "learn": "Real competition reversing; start with the first three",
+    "warnings": [
+      "untrusted-binary",
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "flareon-10",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "flare-on",
+    "title": "Flare-On 10 (2023): challenges 1-3",
+    "url": "https://flare-on.com/files/Flare-On10_Challenges.7z",
+    "rung": 48,
+    "difficulty": 4,
+    "estMinutes": 240,
+    "requires": [
+      "vm",
+      "ghidra"
+    ],
+    "learn": "Real competition reversing; start with the first three",
+    "warnings": [
+      "untrusted-binary",
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "flareon-11",
+    "kind": "challenge",
+    "category": "reversing",
+    "platform": "flare-on",
+    "title": "Flare-On 11 (2024): challenges 1-3",
+    "url": "https://flare-on.com/files/Flare-On11_Challenges.zip",
+    "rung": 49,
+    "difficulty": 5,
+    "estMinutes": 300,
+    "requires": [
+      "vm",
+      "ghidra"
+    ],
+    "learn": "Real competition reversing; start with the first three",
+    "warnings": [
+      "untrusted-binary",
+      "large-download"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "wu-xz-disclosure",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "openwall",
+    "title": "Andres Freund: backdoor in upstream xz/liblzma leading to ssh server compromise",
+    "url": "https://www.openwall.com/lists/oss-security/2024/03/29/4",
+    "rung": 1,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "How a 500 ms slowdown led to finding a supply-chain backdoor",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-malwaretech-wannacry",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "malwaretech",
+    "title": "MalwareTech: How to Accidentally Stop a Global Cyber Attack",
+    "url": "https://www.malwaretech.com/2017/05/how-to-accidentally-stop-a-global-cyber-attacks.html",
+    "rung": 2,
+    "difficulty": 2,
+    "estMinutes": 25,
+    "requires": [],
+    "learn": "Spotting WannaCry's kill-switch domain during live analysis",
+    "verified": "manual",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-xz-script",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "swtch",
+    "title": "Russ Cox: The xz attack shell script",
+    "url": "https://research.swtch.com/xz-script",
+    "rung": 3,
+    "difficulty": 3,
+    "estMinutes": 40,
+    "requires": [],
+    "learn": "Deobfuscating the staged build-script payload, step by step",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-industroyer",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "eset",
+    "title": "ESET: Industroyer, biggest threat to industrial control systems since Stuxnet",
+    "url": "https://www.welivesecurity.com/2017/06/12/industroyer-biggest-threat-industrial-control-systems-since-stuxnet/",
+    "rung": 4,
+    "difficulty": 3,
+    "estMinutes": 40,
+    "requires": [],
+    "learn": "Mapping a malware family's modules and ICS protocol payloads",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-industroyer2",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "eset",
+    "title": "ESET: Industroyer2, Industroyer reloaded",
+    "url": "https://www.welivesecurity.com/2022/04/12/industroyer2-industroyer-reloaded/",
+    "rung": 5,
+    "difficulty": 3,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Comparing a new sample to an old family to attribute and explain it",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-sunburst",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "mandiant",
+    "title": "SolarWinds supply chain attack uses SUNBURST backdoor",
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor",
+    "rung": 6,
+    "difficulty": 4,
+    "estMinutes": 50,
+    "requires": [],
+    "learn": "Anti-analysis checks, DGA-style C2 and a backdoor hidden in a signed DLL",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-forcedentry-escape",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "projectzero",
+    "title": "FORCEDENTRY: Sandbox Escape",
+    "url": "https://googleprojectzero.blogspot.com/2022/03/forcedentry-sandbox-escape.html",
+    "rung": 7,
+    "difficulty": 5,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "Reversing an in-the-wild exploit's logic bugs in NSExpression and the sandbox",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-triangulation",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "kaspersky",
+    "title": "Operation Triangulation: The last (hardware) mystery",
+    "url": "https://securelist.com/operation-triangulation-the-last-hardware-mystery/111669/",
+    "rung": 8,
+    "difficulty": 5,
+    "estMinutes": 50,
+    "requires": [],
+    "learn": "Reversing an exploit chain down to undocumented hardware MMIO registers",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-stuxnet-dossier",
+    "kind": "writeup",
+    "category": "reversing",
+    "platform": "symantec",
+    "title": "Symantec: W32.Stuxnet Dossier (PDF)",
+    "url": "https://docs.broadcom.com/doc/security-response-w32-stuxnet-dossier-11-en",
+    "rung": 9,
+    "difficulty": 5,
+    "estMinutes": 120,
+    "requires": [],
+    "learn": "A full malware report: infection, rootkit, PLC payload and how it was reversed",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-ghidra",
+    "kind": "setup",
+    "category": "reversing",
+    "platform": "tool",
+    "title": "Ghidra",
+    "url": "https://ghidra-sre.org/",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "Free disassembler and decompiler; static analysis never runs the binary",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-x64dbg",
+    "kind": "setup",
+    "category": "reversing",
+    "platform": "tool",
+    "title": "x64dbg",
+    "url": "https://x64dbg.com/",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "vm"
+    ],
+    "learn": "Windows debugger for stepping through crackmes. Run untrusted ones in the VM",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  }
+]

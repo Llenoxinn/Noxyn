@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CheckSquare, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useCourses, useDeleteTask, useTasks } from '../api/hooks'
+import { useSemesterCourses, useDeleteTask, useTasks } from '../api/hooks'
 import type { TaskItem, TaskType } from '../api/types'
 import { PageHeader } from '../components/PageHeader'
 import { TaskSheet } from '../components/TaskSheet'
@@ -22,7 +22,7 @@ export function TasksPage() {
   const [deleting, setDeleting] = useState<TaskItem | undefined>()
   const [creating, setCreating] = useState(false)
 
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const tasks = useTasks({ status, courseCode: courseCode || undefined })
   const remove = useDeleteTask()
   const actions = useTaskActions()
