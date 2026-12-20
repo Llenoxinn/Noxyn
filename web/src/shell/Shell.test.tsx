@@ -51,7 +51,7 @@ describe('Shell navigation', () => {
     renderApp()
 
     const main = screen.getByRole('navigation', { name: 'Main' })
-    for (const label of ['Today', 'Tasks', 'Calendar', 'Notes', 'Classroom', 'Apps']) {
+    for (const label of ['Today', 'Tasks', 'Calendar', 'Notes', 'Review', 'Classroom', 'Apps']) {
       expect(within(main).getByRole('link', { name: label })).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument()
@@ -131,6 +131,8 @@ describe('Keyboard shortcuts', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
     await user.keyboard('gn')
     expect(await screen.findByRole('heading', { level: 1, name: 'Notes' })).toBeInTheDocument()
+    await user.keyboard('gr')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Review' })).toBeInTheDocument()
   })
 
   it('ignores the second key once the sequence window has passed', async () => {

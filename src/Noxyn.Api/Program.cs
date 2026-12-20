@@ -5,6 +5,7 @@ using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
+using Noxyn.Api.Review;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,8 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new CourseTypeConverter());
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
+
+builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 
 builder.Services.AddDbContext<NoxynDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Noxyn") ?? "Data Source=noxyn.db"));
@@ -26,13 +29,21 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<NoxynDbContext>().Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
+    db.Database.Migrate();
+    var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
+    await TaskEndpoints.PurgeDeletedAsync(db, now);
+    await CardSync.SyncAllAsync(db, now);
 }
+
+app.UseJsonFieldErrors();
 
 app.MapCourseEndpoints();
 app.MapTaskEndpoints();
 app.MapScheduleEndpoints();
 app.MapNoteEndpoints();
+app.MapReviewEndpoints();
+app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 app.MapTheoryEndpoints();

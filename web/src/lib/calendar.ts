@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
-import type { ScheduleSlot, TaskItem } from '../api/types'
-import { manilaDateKey } from './dates'
+import type { ScheduleSlot, TaskInput, TaskItem } from '../api/types'
+import { fromManilaInputValue, manilaDateKey } from './dates'
 
 /**
  * Calendar maths on Manila calendar days. A day is a "yyyy-MM-dd" key, so none of this
@@ -155,5 +155,111 @@ export function nextFocusKey(key: DayKey, pressed: string): DayKey | null {
     case 'PageUp': return addMonths(key, -1)
     case 'PageDown': return addMonths(key, 1)
     default: return null
+  }
+}
+
+// ---- time grid: overlap packing, pointer maths, Manila to UTC ----
+
+export const SNAP_MINUTES = 15
+const GRID_START = WEEK_START_HOUR * 60
+const GRID_END = WEEK_END_HOUR * 60
+
+export interface Packed {
+  /** Zero-based column inside the cluster of overlapping blocks. */
+  col: number
+  /** How many columns that cluster needs; width is 1 / cols. */
+  cols: number
+}
+
+/**
+ * Column packing for concurrent blocks. Blocks that overlap (directly or through a chain)
+ * form a cluster; inside it each block takes the first column that is free. Back-to-back
+ * blocks (end === start) do not overlap. The result is in the same order as the input.
+ */
+export function packColumns(items: { start: number; end: number }[]): Packed[] {
+  const order = items.map((_, i) => i).sort((a, b) => items[a].start - items[b].start || items[a].end - items[b].end)
+  const result: Packed[] = items.map(() => ({ col: 0, cols: 1 }))
+  let cluster: number[] = []
+  let columnEnds: number[] = []
+  let clusterEnd = -Infinity
+
+  const flush = () => {
+    for (const i of cluster) result[i].cols = columnEnds.length
+    cluster = []
+    columnEnds = []
+  }
+
+  for (const i of order) {
+    const { start, end } = items[i]
+    if (cluster.length > 0 && start >= clusterEnd) flush()
+    let col = columnEnds.findIndex((e) => e <= start)
+    if (col === -1) col = columnEnds.length
+    columnEnds[col] = end
+    result[i].col = col
+    cluster.push(i)
+    clusterEnd = Math.max(clusterEnd, end)
+  }
+  flush()
+  return result
+}
+
+/**
+ * Vertical positions (in minutes) for task markers in a single lane. Markers keep their own
+ * time unless the one above would be covered, then they move down by `gap`. Input order is kept.
+ */
+export function stackMarkers(starts: number[], gap: number): number[] {
+  const out = [...starts]
+  const order = starts.map((_, i) => i).sort((a, b) => starts[a] - starts[b])
+  let previous = -Infinity
+  for (const i of order) {
+    out[i] = Math.max(starts[i], previous + gap)
+    previous = out[i]
+  }
+  return out
+}
+
+export function snapMinutes(minutes: number, step = SNAP_MINUTES): number {
+  return Math.round(minutes / step) * step
+}
+
+/** Pointer y inside a grid of `height` px to snapped minutes after midnight, kept inside the last full slot. */
+export function yToMinutes(y: number, height: number): number {
+  if (!(height > 0)) return GRID_START
+  const raw = GRID_START + (y / height) * (GRID_END - GRID_START)
+  return Math.min(Math.max(snapMinutes(raw), GRID_START), GRID_END - SNAP_MINUTES)
+}
+
+/** Minutes after midnight to a 0 to 100 position on the 7:00 to 21:00 grid. */
+export function minutesToPercent(minutes: number): number {
+  return (Math.min(Math.max(minutes - GRID_START, 0), GRID_END - GRID_START) / (GRID_END - GRID_START)) * 100
+}
+
+export function minutesToTime(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
+/** Every 15-minute start the grid offers: 07:00 to 20:45. */
+export function slotOptions(): number[] {
+  const out: number[] = []
+  for (let m = GRID_START; m < GRID_END; m += SNAP_MINUTES) out.push(m)
+  return out
+}
+
+/** A Manila day plus minutes after midnight, as the UTC ISO instant to store in dueAt. */
+export function minutesToDueAt(key: DayKey, minutes: number): string {
+  return fromManilaInputValue(`${key}T${minutesToTime(minutes)}`)
+}
+
+/** The full PUT body for a task with a new dueAt; every other editable field is copied. */
+export function taskInputWithDue(task: TaskItem, dueAt: string | null): TaskInput {
+  return {
+    title: task.title,
+    details: task.details,
+    courseCode: task.courseCode,
+    type: task.type,
+    priority: task.priority,
+    dueAt,
   }
 }

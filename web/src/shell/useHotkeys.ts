@@ -13,13 +13,15 @@ export const SHORTCUTS: ShortcutInfo[] = [
   { keys: 'G then K', label: 'Go to Tasks' },
   { keys: 'G then C', label: 'Go to Calendar' },
   { keys: 'G then N', label: 'Go to Notes' },
+  { keys: 'G then R', label: 'Go to Review' },
+  { keys: 'G then F', label: 'Go to Focus' },
   { keys: '?', label: 'Show keyboard shortcuts' },
 ]
 
 const SEQUENCE_WINDOW_MS = 1000
 
 /** Second key after "g" -> route. */
-const GO_TO: Record<string, string> = { t: '/', k: '/tasks', c: '/calendar', n: '/notes' }
+const GO_TO: Record<string, string> = { t: '/', k: '/tasks', c: '/calendar', n: '/notes', r: '/review', f: '/focus' }
 
 export interface HotkeyHandlers {
   onNewTask: () => void

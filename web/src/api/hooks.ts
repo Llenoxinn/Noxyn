@@ -9,6 +9,9 @@ import type {
   NoteFilters,
   NoteInput,
   NoteSummary,
+  ReviewCard,
+  ReviewResult,
+  ReviewStats,
   ScheduleSlot,
   ScheduleSlotInput,
   TaskFilters,
@@ -28,6 +31,7 @@ export const keys = {
   tasks: ['tasks'] as const,
   schedule: ['schedule'] as const,
   notes: ['notes'] as const,
+  review: ['review'] as const,
   classroom: ['classroom'] as const,
 }
 
@@ -57,7 +61,11 @@ export function useUpdateTask() {
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: TaskInput }) =>
       api<TaskItem>(`/tasks/${id}`, { method: 'PUT', body: input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+    onSuccess: (saved) => {
+      // Put the saved copy in the cache first, so an Undo pressed before the refetch lands is built from it.
+      qc.setQueriesData<TaskItem[]>({ queryKey: keys.tasks }, (list) => list?.map((t) => (t.id === saved.id ? saved : t)))
+      return qc.invalidateQueries({ queryKey: keys.tasks })
+    },
   })
 }
 
@@ -74,6 +82,15 @@ export function useDeleteTask() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api<void>(`/tasks/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
+/** Undoes a delete: the task comes back with its original id. */
+export function useRestoreTask() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<TaskItem>(`/tasks/${id}/restore`, { method: 'POST' }),
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
   })
 }
@@ -124,11 +141,20 @@ export function useNote(id: number | undefined) {
   })
 }
 
+/** Notes whose body contains `[[<this note's title>]]`. Refreshed by any note mutation. */
+export function useBacklinks(id: number | undefined) {
+  return useQuery({
+    queryKey: [...keys.notes, 'backlinks', id],
+    queryFn: () => api<NoteSummary[]>(`/notes/${id}/backlinks`),
+    enabled: id !== undefined && Number.isFinite(id),
+  })
+}
+
 export function useCreateNote() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (input: NoteInput) => api<Note>('/notes', { method: 'POST', body: input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notes }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: keys.notes }), qc.invalidateQueries({ queryKey: keys.review })]),
   })
 }
 
@@ -137,7 +163,7 @@ export function useUpdateNote() {
   return useMutation({
     mutationFn: ({ id, input }: { id: number; input: NoteInput }) =>
       api<Note>(`/notes/${id}`, { method: 'PUT', body: input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notes }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: keys.notes }), qc.invalidateQueries({ queryKey: keys.review })]),
   })
 }
 
@@ -145,7 +171,7 @@ export function useDeleteNote() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api<void>(`/notes/${id}`, { method: 'DELETE' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notes }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: keys.notes }), qc.invalidateQueries({ queryKey: keys.review })]),
   })
 }
 
@@ -174,3 +200,25 @@ export function useClassroomAnnouncements() {
 // ---- export ----
 /** Plain URL for a download link: <a href={exportUrl}>. */
 export const exportUrl = `${API_BASE}/export`
+
+// ---- review (spaced repetition) ----
+export function useReviewDue(courseCode?: string) {
+  return useQuery({
+    queryKey: [...keys.review, 'due', courseCode ?? ''],
+    queryFn: () => api<ReviewCard[]>(`/review/due${queryString({ courseCode })}`),
+    staleTime: 0,
+  })
+}
+
+export function useReviewStats() {
+  return useQuery({ queryKey: [...keys.review, 'stats'], queryFn: () => api<ReviewStats>('/review/stats') })
+}
+
+export function useReviewCard() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ cardKey, result }: { cardKey: string; result: ReviewResult }) =>
+      api<ReviewCard>(`/review/${cardKey}`, { method: 'POST', body: { result } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...keys.review, 'stats'] }),
+  })
+}

@@ -54,7 +54,7 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 
 ## Theme (`lib/theme.ts`)
 
-`useTheme()` returns `{ theme: 'system'|'light'|'dark', setTheme }`; stored in `localStorage` (try/catch) and applied to `<html>`. `applyStoredTheme()` runs in `main.tsx`. Use it in Settings with a `SegmentedControl`.
+`useTheme()` returns `{ theme, setTheme }` for `system | light | dark | paper | midnight | forest | rose`; stored in `localStorage` (try/catch) and applied to `<html>` with transition suppression. `applyStoredTheme()` runs in `main.tsx`. `THEMES` drives both the Settings swatch picker and the Command Palette theme commands.
 
 ## Shell, shortcuts and command palette (`shell/`)
 
@@ -79,5 +79,5 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 |---|---|
 | Palette commands for tools, apps and notes | Registered once in `shell/Shell.tsx` (`useLauncherCommands`, `useNoteCommands`). Pages must not call them again. |
 | Next class card | `components/NextClassCard.tsx` (E). Optional `courseCode` filters to one course (used on `CoursePage`). |
-| Flashcard practice | `features/notes/PracticeDialog.tsx` (G): `PracticeButton` for one body, `CoursePracticeButton` pools the cards of all of a course's notes. |
+| Flashcard practice | `features/notes/PracticeDialog.tsx` (G): `PracticeButton` for one body (session only). Saved progress is on `/review`, which the course page links to. |
 | Route code splitting | `App.tsx` lazy-loads every page behind one `Suspense` with a skeleton fallback. |

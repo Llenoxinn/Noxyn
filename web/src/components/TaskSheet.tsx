@@ -99,7 +99,7 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
         label={task ? 'Title' : 'What needs doing?'}
         hint={task ? undefined : 'Try: DFA set fri 5pm #cmsc141 !high'}
         value={quick}
-        maxLength={400}
+        maxLength={200}
         error={error}
         autoComplete="off"
         onChange={(e) => {
