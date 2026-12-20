@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
@@ -48,6 +49,17 @@ app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 app.MapTheoryEndpoints();
+
+// One-command start (start.ps1) points Noxyn:WebDist at the built UI, so the API serves the app on the same port.
+// Any path that is not a file and not /api gets index.html, so reloading a deep link such as /notes/3 works.
+if (app.Configuration["Noxyn:WebDist"] is { Length: > 0 } webDist && Directory.Exists(webDist))
+{
+    var files = new PhysicalFileProvider(Path.GetFullPath(webDist));
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+    app.MapFallback("/api/{**rest}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = files });
+}
 
 app.Run();
 
