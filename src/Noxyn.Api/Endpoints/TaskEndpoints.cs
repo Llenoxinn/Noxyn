@@ -112,7 +112,7 @@ public static class TaskEndpoints
             return Results.Ok(task);
         });
 
-        group.MapDelete("/{id:int}", async (int id, NoxynDbContext db) =>
+        group.MapDelete("/{id:int}", async (int id, NoxynDbContext db, TimeProvider clock) =>
         {
             var task = await db.Tasks.FindAsync(id);
             if (task is null)
@@ -120,16 +120,38 @@ public static class TaskEndpoints
                 return Results.NotFound();
             }
 
-            db.Tasks.Remove(task);
+            task.DeletedAt = clock.GetUtcNow().UtcDateTime;
             await db.SaveChangesAsync();
             return Results.NoContent();
         });
+
+        // Restoring a task that is not deleted changes nothing, so pressing Undo twice is safe.
+        group.MapPost("/{id:int}/restore", async (int id, NoxynDbContext db) =>
+        {
+            var task = await db.Tasks.IgnoreQueryFilters().FirstOrDefaultAsync(t => t.Id == id);
+            if (task is null)
+            {
+                return Results.NotFound();
+            }
+
+            task.DeletedAt = null;
+            await db.SaveChangesAsync();
+            return Results.Ok(task);
+        });
+    }
+
+    /// <summary>Permanently removes tasks deleted more than 30 days ago. Runs at startup.</summary>
+    public static Task<int> PurgeDeletedAsync(NoxynDbContext db, DateTime now)
+    {
+        var cutoff = now.AddDays(-30);
+        return db.Tasks.IgnoreQueryFilters().Where(t => t.DeletedAt != null && t.DeletedAt < cutoff).ExecuteDeleteAsync();
     }
 
     private static async Task<Validator> ValidateAsync(NoxynDbContext db, TaskInput input)
     {
         var v = new Validator();
         v.Title(input.Title);
+        v.MaxLength("details", "Details", input.Details, 5_000);
         await v.CourseCodeAsync(db, input.CourseCode, required: false);
         if (input.Type is null)
         {
@@ -139,6 +161,11 @@ public static class TaskEndpoints
         if (input.Priority is null)
         {
             v.Add("priority", "Priority is required.");
+        }
+
+        if (input.DueAt is { Kind: DateTimeKind.Unspecified })
+        {
+            v.Add("dueAt", "Due date must include a UTC offset, e.g. 2026-03-10T23:59:00+08:00.");
         }
 
         return v;

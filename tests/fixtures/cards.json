@@ -1,0 +1,26 @@
+[
+  { "name": "pairs Q: and A: lines", "input": "Q: What is 2+2?\nA: 4", "expected": [{ "question": "What is 2+2?", "answer": "4" }] },
+  {
+    "name": "collects multi-line answers until a blank line",
+    "input": "Q: List the ACID letters\nA: Atomicity\nConsistency\nIsolation\n\nSome prose.",
+    "expected": [{ "question": "List the ACID letters", "answer": "Atomicity\nConsistency\nIsolation" }]
+  },
+  {
+    "name": "ends an answer at the next Q:",
+    "input": "Q: one\nA: 1\nQ: two\nA: 2",
+    "expected": [{ "question": "one", "answer": "1" }, { "question": "two", "answer": "2" }]
+  },
+  {
+    "name": "supports multi-line questions and CRLF",
+    "input": "Q: Define\r\nthe join\r\nA: Combine rows",
+    "expected": [{ "question": "Define\nthe join", "answer": "Combine rows" }]
+  },
+  {
+    "name": "drops a Q: with no A: and a stray A:",
+    "input": "A: orphan\n\nQ: lonely\n\nQ: ok\nA: yes",
+    "expected": [{ "question": "ok", "answer": "yes" }]
+  },
+  { "name": "ignores fenced code", "input": "```\nQ: x\nA: y\n```", "expected": [] },
+  { "name": "plain text has no cards", "input": "just notes", "expected": [] },
+  { "name": "drops empty questions and answers", "input": "Q:\nA: nothing\n\nQ: blank\nA:", "expected": [] }
+]

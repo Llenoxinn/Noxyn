@@ -2,11 +2,11 @@
 
 ## Goal
 
-Fix every finding from the M2 independent review, then add five features: spaced-repetition review, note backlinks, a day timeline with an unscheduled inbox, a grades tracker, and a focus timer. Everything stays local. Classroom stays a placeholder, so no outbound requests.
+Fix every finding from the M2 independent review, then add four features: spaced-repetition review, note backlinks, a day timeline with an unscheduled inbox, and a focus timer. Everything stays local. Classroom stays a placeholder, so no outbound requests.
 
 ## Shared rules for this milestone
 
-- **Migrations:** parallel agents each add their own EF Core migration, named after the feature (`AddReviewCards`, `AddGrades`, `AddFocusSessions`). At integration the orchestrator may replace these with one combined migration; nothing is released yet. Never edit existing migrations.
+- **Migrations:** parallel agents each add their own EF Core migration, named after the feature (`AddReviewCards`, `AddFocusSessions`). At integration the orchestrator may replace these with one combined migration; nothing is released yet. Never edit existing migrations.
 - **Endpoints:** each feature adds one `Endpoints/<Feature>Endpoints.cs` with a `Map<Feature>Endpoints()` extension method. Wiring it up adds one line in `Program.cs`.
 - **Export:** `GET /api/export` includes every new table.
 - **New pages:** each gets a route in the router, a nav item in the shell (sidebar plus the mobile "More" sheet), palette commands, and a `g <key>` shortcut only where listed.
@@ -55,19 +55,9 @@ The week-view pill overlap is fixed by U, not R.
 - **Time-blocking:** drag a task from the Inbox onto the grid, or press Enter on a focused inbox task and pick a time with the keyboard. Either sets `dueAt` to that slot through `PUT /api/tasks/{id}`. Drag uses native pointer events with no library, and a keyboard alternative is required.
 - **Fix:** in week and day views, tasks never overlap class blocks. Task markers sit in a narrow lane on the right of the column; class blocks at the same time sit side by side.
 
-## V: Grades tracker (`feat/grades`)
+## V: Grades tracker (dropped 2026-12-15)
 
-- **Data:** `Assessment { id, courseCode, name, category, weight (percent of the final grade, 0–100), score?, maxScore, dueAt?, createdAt, updatedAt }`, plus per-course `GradingScheme { courseCode, passingPercent (default 60), table: { minPercent, grade }[] }`. The default UP-style transmutation table is 1.00 / 1.25 / 1.50 / 1.75 / 2.00 / 2.25 / 2.50 / 2.75 / 3.00 / 5.00. The thresholds are editable per course because professors differ. The default thresholds are 96, 92, 88, 84, 80, 76, 72, 68, 60, then below 60 → 5.00, labeled "default, edit to match your syllabus".
-- **API:** CRUD at `/api/assessments` (`?courseCode=`), plus `GET` and `PUT /api/grading/{courseCode}`. Validation: weight 0–100, `score ≤ maxScore`, and course weights over 100% are allowed but warned about.
-- **Logic** (C# plus a mirrored, tested TS module):
-  - Current percentage = weighted average over graded assessments, normalized by graded weight.
-  - Projected grade comes from the table.
-  - "What do I need": the average needed on the remaining weight to reach a target grade.
-  - Semester GWA = Σ(grade × units) / Σ units over credited courses with grades. PE 2 is excluded because it is not credited.
-- **UI:**
-  - Route `/grades` (nav item "Grades", shortcut `g g`) with a per-course table, inline-editable scores and a GWA summary card.
-  - A "Plan honors in BELaude" button opens https://belaude.vercel.app in a new tab.
-  - The course page shows a grade summary.
+The owner's BELaude app already covers grades and honors planning, so Noxyn links to it from Apps and does not duplicate it. The partial work on `feat/grades` is not merged.
 
 ## W: Focus timer and study stats (`feat/focus`)
 
@@ -87,10 +77,29 @@ The week-view pill overlap is fixed by U, not R.
 3. Renaming a note's answer keeps the card's box; changing the question creates a new card.
 4. `[[Two's complement]]` links correctly, and that note's "Linked from" lists the linking note.
 5. Dropping an inbox task on 14:00 Thursday in the day view sets `dueAt` to 06:00Z that day.
-6. Grades: with assessments of 30% (score 90/100) and 20% (80/100) graded, the current percentage is 86.0. With the default table that is 1.75.
-7. The focus timer survives a reload mid-session, and a completed session appears in stats.
-8. All checks are green: `dotnet test`, `dotnet format --verify-no-changes`, `npm run lint` (0 warnings), `npm test`, `npm run build`.
+6. The focus timer survives a reload mid-session, and a completed session appears in stats.
+7. All checks are green: `dotnet test`, `dotnet format --verify-no-changes`, `npm run lint` (0 warnings), `npm test`, `npm run build`.
 
 ## Out of scope
 
-Google APIs (M0), notifications or OS alerts, recurring tasks (candidate for M4), sync between devices.
+Grades (BELaude), Google APIs (M0), notifications or OS alerts, recurring tasks (M5), sync between devices.
+
+## Work split
+
+- [x] R1 Reject date-times without an offset
+- [x] R2 Shared Mermaid setup
+- [x] R3 Task actions use the latest task
+- [x] R4 Task title limit of 200
+- [x] R5 Surrogate-safe excerpts
+- [x] R6 Size caps
+- [x] R7 Readable excerpts
+- [x] R8 Next-class card at 360 px
+- [x] R9 Non-ASCII note search
+- [x] R10 Enum errors keyed by field
+- [x] R11 Soft delete and restore
+- [x] S Spaced-repetition review
+- [x] T Note backlinks
+- [x] U Day timeline and inbox
+- [x] W Focus timer and study stats
+- [x] Integration on `feat/m3-app`
+- [ ] Independent review (W5) and owner walkthrough

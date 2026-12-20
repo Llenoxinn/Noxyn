@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { isDarkTheme, useTheme } from '../../lib/theme'
-import { loadMermaid } from './loadMermaid'
+import { renderMermaid } from '../../lib/mermaid'
 
 type State = { status: 'loading' } | { status: 'ready'; svg: string } | { status: 'error'; message: string }
 
@@ -16,15 +16,8 @@ export function MermaidBlock({ code }: { code: string }) {
   useEffect(() => {
     let cancelled = false
     const setState = (next: State) => setResult({ key: renderKey, state: next })
-    loadMermaid()
-      .then(async (mermaid) => {
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          theme: dark ? 'dark' : 'default',
-          fontFamily: 'inherit',
-        })
-        const { svg } = await mermaid.render(id, code)
+    renderMermaid(id, code)
+      .then(({ svg }) => {
         if (!cancelled) setState({ status: 'ready', svg })
       })
       .catch((error: unknown) => {

@@ -12,3 +12,4 @@
 .course-tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); }
 .course-tool { display: grid; gap: var(--space-1); height: 100%; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
 @media (hover: hover) { .course-tool:hover { background: var(--surface-2); } }
+.course-practice { text-decoration: none; align-self: flex-start; }

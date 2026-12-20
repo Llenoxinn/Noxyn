@@ -1,6 +1,8 @@
-import { useCompleteTask, useCreateTask, useDeleteTask, useUpdateTask } from '../../api/hooks'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCompleteTask, useDeleteTask, useRestoreTask, useUpdateTask } from '../../api/hooks'
 import type { TaskInput, TaskItem } from '../../api/types'
 import { useToast } from '../../components/ui'
+import { latestTask } from './latestTask'
 
 export function taskToInput(task: TaskItem, dueAt: string | null = task.dueAt): TaskInput {
   return {
@@ -13,12 +15,16 @@ export function taskToInput(task: TaskItem, dueAt: string | null = task.dueAt): 
   }
 }
 
-/** Complete / reschedule / drop with an Undo toast each. Shared by Today and Tasks. */
+/**
+ * Complete / reschedule / drop with an Undo toast each. Shared by Today and Tasks.
+ * Each one works from the newest cached task, and Undo puts back only the field it changed.
+ */
 export function useTaskActions() {
+  const qc = useQueryClient()
   const complete = useCompleteTask()
   const update = useUpdateTask()
   const remove = useDeleteTask()
-  const create = useCreateTask()
+  const restore = useRestoreTask()
   const { toast } = useToast()
 
   function setDone(task: TaskItem, completed: boolean) {
@@ -37,12 +43,13 @@ export function useTaskActions() {
   }
 
   async function reschedule(tasks: TaskItem[], dueAt: string, label: string) {
-    await Promise.all(tasks.map((t) => update.mutateAsync({ id: t.id, input: taskToInput(t, dueAt) })))
+    const before = tasks.map((t) => latestTask(qc, t))
+    await Promise.all(before.map((t) => update.mutateAsync({ id: t.id, input: taskToInput(t, dueAt) })))
     toast({
       message: tasks.length === 1 ? `Moved "${tasks[0].title}" to ${label}` : `Moved ${tasks.length} tasks to ${label}`,
       action: {
         label: 'Undo',
-        onClick: () => tasks.forEach((t) => update.mutate({ id: t.id, input: taskToInput(t) })),
+        onClick: () => before.forEach((t) => update.mutate({ id: t.id, input: taskToInput(latestTask(qc, t), t.dueAt) })),
       },
     })
   }
@@ -51,7 +58,7 @@ export function useTaskActions() {
     await remove.mutateAsync(task.id)
     toast({
       message: `Dropped "${task.title}"`,
-      action: { label: 'Undo', onClick: () => create.mutate(taskToInput(task)) },
+      action: { label: 'Undo', onClick: () => restore.mutate(task.id) },
     })
   }
 

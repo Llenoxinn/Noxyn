@@ -26,9 +26,17 @@ public class Validator
         {
             Add("title", "Title is required.");
         }
-        else if (title.Length > 200)
+        else if (title.Trim().Length > 200)
         {
             Add("title", "Title must be 200 characters or fewer.");
+        }
+    }
+
+    public void MaxLength(string field, string label, string? value, int max)
+    {
+        if (value is not null && value.Length > max)
+        {
+            Add(field, $"{label} must be {max:N0} characters or fewer.");
         }
     }
 

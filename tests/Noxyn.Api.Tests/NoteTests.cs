@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Noxyn.Api.Endpoints;
 
 namespace Noxyn.Api.Tests;
 
@@ -136,5 +137,39 @@ public class NoteTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var missing = await _client.PostAsJsonAsync("/api/notes", new { title = "x", body = "y", tags = Array.Empty<string>() });
         Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("Before\n```python\nprint('hi')\n```\nAfter", "Before After")]
+    [InlineData("Before\n~~~\ncode # here\n~~~\nAfter", "Before After")]
+    [InlineData("Intro\n```mermaid\ngraph TD; A-->B\n```\nEnd", "Intro End")]
+    [InlineData("Intro\n```js\nunclosed fence", "Intro")]
+    [InlineData("Start\n$$\n\\sum_{i=1}^{n} i\n$$\nEnd", "Start End")]
+    [InlineData("Let $\\varphi$ be total", "Let φ be total")]
+    [InlineData("Let $x \\in S$ hold", "Let x S hold")]
+    [InlineData("It costs $5 and $10 total", "It costs $5 and $10 total")]
+    [InlineData("The answer is ||42|| and ||ok||", "The answer is 42 and ok")]
+    public void MakeExcerpt_produces_readable_plain_text(string body, string expected)
+    {
+        Assert.Equal(expected, NoteEndpoints.MakeExcerpt(body));
+    }
+
+    [Fact]
+    public void MakeExcerpt_never_splits_a_surrogate_pair()
+    {
+        var excerpt = NoteEndpoints.MakeExcerpt(new string('x', 159) + "😀 tail");
+        Assert.Equal(new string('x', 159), excerpt);
+        Assert.All(excerpt, c => Assert.False(char.IsSurrogate(c)));
+    }
+
+    [Fact]
+    public async Task Search_ignores_case_for_non_ascii_text()
+    {
+        await _client.PostJsonAsync("/api/notes", Input("ARTS 1", "PEÑAFRANCIA", "ÉTUDE and Σ"));
+        foreach (var q in new[] { "peñafrancia", "étude", "σ" })
+        {
+            var json = await _client.GetFromJsonAsync<JsonElement>($"/api/notes?courseCode=ARTS%201&q={Uri.EscapeDataString(q)}");
+            Assert.Contains(json.EnumerateArray(), n => n.GetProperty("title").GetString() == "PEÑAFRANCIA");
+        }
     }
 }

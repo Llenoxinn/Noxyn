@@ -1,0 +1,72 @@
+# M5: Daily use
+
+## Goal
+
+Make Noxyn dependable and quick enough to open every day of the semester. Starts after M3 is merged, because most tasks here add tables.
+
+## Tasks, in order
+
+### D1: One-command start
+
+The API serves the built UI, so one script starts everything on one port and opens the browser. The two-process development setup stays as it is.
+
+### D2: Backup and restore
+
+- On startup, at most once a day, copy the database with SQLite's online backup and keep the latest 14 copies outside the repo.
+- Settings gains "Restore from export", which reads the `/api/export` JSON, previews the counts, backs up first, then replaces the data in one transaction.
+
+### D3: Recurring tasks
+
+Weekly repeats on chosen days until an end date, such as a lab report every Friday. Completing one occurrence leaves the others alone. Edits ask "this one" or "this and later".
+
+### D4: Calendar file import
+
+- Upload an `.ics` file that the owner exported by hand, for example from UVEC if it offers one. Noxyn never fetches a URL or logs in (P1).
+- Preview before saving. Items are keyed by source and event UID, so importing the same file twice adds nothing (P5), and fields the owner edited are kept. If the file has a new value for an edited field, the owner's edit wins and the preview shows the new value beside it.
+
+### D5: Absence tracker
+
+Log absences per class meeting and see how many remain before the course limit. The limit is editable per course and starts at 20% of class hours, labeled "check your syllabus".
+
+### D6: Course resources
+
+A list of links per course: syllabus, handouts, Classroom page, references. Links only, no file uploads (G3).
+
+### D7: Exam mode
+
+Pick an exam task and its notes to get a countdown, the due review cards from those notes, and suggested focus blocks before the exam. Built on M3's review cards and focus timer.
+
+### D8: Weekly review
+
+One page for Sunday planning: finished last week, slipped, study minutes per course, cards due, and the coming week's load.
+
+## Expected behaviors (checkable)
+
+1. One command serves the app and API from one port, and reloading a deep link such as `/notes/3` works.
+2. Export, then restore into an empty database, then export again: the data is identical. An invalid file changes nothing.
+3. A weekly task at 23:59 Manila time stays at 23:59 Manila on every occurrence.
+4. Importing the same `.ics` twice creates no duplicates and keeps the owner's edits.
+5. With 48 class hours and a 20% limit, the tracker allows 9.6 hours and warns before it is passed.
+6. Exam mode lists only cards from the chosen notes.
+7. The weekly review's study minutes match `GET /api/focus/stats` for the same week.
+
+## To decide before starting
+
+- Where backups go (suggestion: `%LOCALAPPDATA%\Noxyn\backups`).
+- Whether the `.ics` parser is a package or a small hand-written reader. Test it against a real export first.
+
+## Out of scope
+
+Grades and honors planning (BELaude does this), OS notifications, sync between devices, UVEC automation and Google APIs (M0).
+
+## Work split
+
+- [ ] D1 One-command start
+- [ ] D2 Backup and restore
+- [ ] D3 Recurring tasks
+- [ ] D4 Calendar file import
+- [ ] D5 Absence tracker
+- [ ] D6 Course resources
+- [ ] D7 Exam mode
+- [ ] D8 Weekly review
+- [ ] Independent review (W5) and owner walkthrough

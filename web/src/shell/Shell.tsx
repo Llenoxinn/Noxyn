@@ -17,12 +17,17 @@ import { SidebarNav } from './SidebarNav'
 import { useHotkeys } from './useHotkeys'
 import { useLauncherCommands } from '../data/launcherCommands'
 import { useNoteCommands } from '../features/notes/useNoteCommands'
+import { FocusPill } from '../features/focus/FocusPill'
+import { FocusTimerProvider } from '../features/focus/FocusTimerProvider'
+import { useFocusCommands } from '../features/focus/useFocusCommands'
 import { THEMES, saveTheme } from '../lib/theme'
 
 export function Shell() {
   return (
     <CommandsProvider>
-      <ShellInner />
+      <FocusTimerProvider>
+        <ShellInner />
+      </FocusTimerProvider>
     </CommandsProvider>
   )
 }
@@ -86,6 +91,7 @@ function ShellInner() {
   useRegisterCommands(seeded)
   useLauncherCommands()
   useNoteCommands()
+  useFocusCommands()
 
   return (
     <ShellContext.Provider value={actions}>
@@ -96,6 +102,7 @@ function ShellInner() {
           <SidebarNav onNewTask={actions.openTaskSheet} />
         </aside>
 
+        <FocusPill />
         <main className="shell__main" id="main">
           <div className="shell__content">
             <Suspense fallback={<PageSkeleton />}>

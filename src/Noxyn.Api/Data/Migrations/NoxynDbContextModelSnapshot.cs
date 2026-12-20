@@ -99,6 +99,41 @@ namespace Noxyn.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.FocusSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Completed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EndedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PlannedMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseCode");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("FocusSessions");
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.Note", b =>
                 {
                     b.Property<int>("Id")
@@ -134,6 +169,37 @@ namespace Noxyn.Api.Data.Migrations
                     b.HasIndex("UpdatedAt");
 
                     b.ToTable("Notes");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.ReviewCard", b =>
+                {
+                    b.Property<string>("CardKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Box")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CardKey");
+
+                    b.HasIndex("DueAt");
+
+                    b.HasIndex("NoteId");
+
+                    b.ToTable("ReviewCards");
                 });
 
             modelBuilder.Entity("Noxyn.Api.Domain.ScheduleSlot", b =>
@@ -186,6 +252,9 @@ namespace Noxyn.Api.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Details")
                         .HasColumnType("TEXT");
 
@@ -216,12 +285,34 @@ namespace Noxyn.Api.Data.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.FocusSession", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Noxyn.Api.Domain.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.Note", b =>
                 {
                     b.HasOne("Noxyn.Api.Domain.Course", null)
                         .WithMany()
                         .HasForeignKey("CourseCode")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.ReviewCard", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Note", null)
+                        .WithMany()
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

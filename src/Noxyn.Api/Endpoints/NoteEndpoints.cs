@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Data;
 using Noxyn.Api.Domain;
+using Noxyn.Api.Review;
 
 namespace Noxyn.Api.Endpoints;
 
@@ -13,6 +14,42 @@ public static partial class NoteEndpoints
 {
     private const int ExcerptLength = 160;
 
+    [GeneratedRegex(@"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex FencedCode();
+
+    /// <summary>Same pattern as PATTERN in web/src/features/notes/remarkWikiLinks.ts.</summary>
+    [GeneratedRegex(@"\[\[([^\[\]\n]+?)\]\]")]
+    private static partial Regex WikiLinkPattern();
+
+    [GeneratedRegex(@"\$\$.*?\$\$", RegexOptions.Singleline)]
+    private static partial Regex DisplayMath();
+
+    [GeneratedRegex(@"\$(?=\S)([^$\n]*?\S)\$")]
+    private static partial Regex InlineMath();
+
+    [GeneratedRegex(@"\\([A-Za-z]+)")]
+    private static partial Regex TexCommand();
+
+    [GeneratedRegex(@"\|\|(.+?)\|\|")]
+    private static partial Regex Spoiler();
+
+    private static readonly Dictionary<string, string> TexSymbols = new()
+    {
+        ["alpha"] = "α",
+        ["beta"] = "β",
+        ["gamma"] = "γ",
+        ["delta"] = "δ",
+        ["epsilon"] = "ε",
+        ["theta"] = "θ",
+        ["lambda"] = "λ",
+        ["mu"] = "μ",
+        ["pi"] = "π",
+        ["sigma"] = "σ",
+        ["phi"] = "φ",
+        ["varphi"] = "φ",
+        ["omega"] = "ω",
+    };
+
     [GeneratedRegex(@"\[([^\]]*)\]\([^)]*\)")]
     private static partial Regex Link();
 
@@ -22,13 +59,24 @@ public static partial class NoteEndpoints
     [GeneratedRegex(@"\s+")]
     private static partial Regex Whitespace();
 
-    /// <summary>First 160 characters of the body as plain text (simple Markdown symbol stripping).</summary>
+    /// <summary>First 160 characters of the body as readable plain text: code, math blocks and Mermaid are dropped, inline math keeps its content, spoilers keep their text.</summary>
     public static string MakeExcerpt(string body)
     {
-        var text = Link().Replace(body, "$1");
+        var text = FencedCode().Replace(body.Replace("\r\n", "\n"), " ");
+        text = DisplayMath().Replace(text, " ");
+        text = InlineMath().Replace(text, m => TexCommand().Replace(m.Groups[1].Value, c => TexSymbols.GetValueOrDefault(c.Groups[1].Value, "")));
+        text = Spoiler().Replace(text, "$1");
+        text = Link().Replace(text, "$1");
         text = MarkdownSymbols().Replace(text, "");
         text = Whitespace().Replace(text, " ").Trim();
-        return text.Length <= ExcerptLength ? text : text[..ExcerptLength].TrimEnd();
+        if (text.Length <= ExcerptLength)
+        {
+            return text;
+        }
+
+        // Cutting between the halves of a surrogate pair would leave a broken character.
+        var cut = char.IsHighSurrogate(text[ExcerptLength - 1]) ? ExcerptLength - 1 : ExcerptLength;
+        return text[..cut].TrimEnd();
     }
 
     public static void MapNoteEndpoints(this IEndpointRouteBuilder app)
@@ -43,13 +91,14 @@ public static partial class NoteEndpoints
                 query = query.Where(n => n.CourseCode == courseCode);
             }
 
+            var notes = await query.OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id).ToListAsync();
             if (!string.IsNullOrWhiteSpace(q))
             {
-                var needle = q.Trim().ToLower();
-                query = query.Where(n => n.Title.ToLower().Contains(needle) || n.Body.ToLower().Contains(needle));
+                // Filtered here because SQLite's lower() only folds ASCII, so "É" would not match "é".
+                var needle = q.Trim();
+                notes = notes.Where(n => n.Title.Contains(needle, StringComparison.OrdinalIgnoreCase) || n.Body.Contains(needle, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            var notes = await query.OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id).ToListAsync();
             return notes.Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
         });
 
@@ -57,6 +106,24 @@ public static partial class NoteEndpoints
             await db.Notes.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id) is { } note
                 ? Results.Ok(note)
                 : Results.NotFound());
+
+        group.MapGet("/{id:int}/backlinks", async (int id, NoxynDbContext db) =>
+        {
+            var title = await db.Notes.AsNoTracking().Where(n => n.Id == id).Select(n => n.Title).FirstOrDefaultAsync();
+            if (title is null)
+            {
+                return Results.NotFound();
+            }
+
+            // Same rule as the web's remarkWikiLinks: the text inside [[ ]] is trimmed and compared ignoring case.
+            var wanted = title.Trim();
+            var candidates = await db.Notes.AsNoTracking().Where(n => n.Id != id && n.Body.Contains("[[")).ToListAsync();
+            var linking = candidates
+                .Where(n => WikiLinkPattern().Matches(n.Body).Any(m => string.Equals(m.Groups[1].Value.Trim(), wanted, StringComparison.OrdinalIgnoreCase)))
+                .OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id)
+                .Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
+            return Results.Ok(linking);
+        });
 
         group.MapPost("/", async (NoteInput input, NoxynDbContext db, TimeProvider clock) =>
         {
@@ -70,6 +137,8 @@ public static partial class NoteEndpoints
             var note = new Note { CourseCode = input.CourseCode!, Title = input.Title!.Trim(), CreatedAt = now, UpdatedAt = now };
             Apply(note, input);
             db.Notes.Add(note);
+            await db.SaveChangesAsync();
+            await CardSync.SyncAsync(db, note, now);
             await db.SaveChangesAsync();
             return Results.Created($"/api/notes/{note.Id}", note);
         });
@@ -90,6 +159,7 @@ public static partial class NoteEndpoints
 
             Apply(note, input);
             note.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+            await CardSync.SyncAsync(db, note, note.UpdatedAt);
             await db.SaveChangesAsync();
             return Results.Ok(note);
         });
@@ -113,14 +183,30 @@ public static partial class NoteEndpoints
         var v = new Validator();
         v.Title(input.Title);
         await v.CourseCodeAsync(db, input.CourseCode, required: true);
+        v.MaxLength("body", "Body", input.Body, 200_000);
+        var tags = CleanTags(input.Tags);
+        if (tags.Count > 20)
+        {
+            v.Add("tags", "A note can have at most 20 tags.");
+        }
+
+        if (tags.Any(t => t.Length > 40))
+        {
+            v.Add("tags", "Each tag must be 40 characters or fewer.");
+        }
+
         return v;
     }
+
+    /// <summary>Trims tags, drops blank ones, and keeps the first of any that differ only by case.</summary>
+    private static List<string> CleanTags(List<string>? tags)
+        => (tags ?? []).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private static void Apply(Note note, NoteInput input)
     {
         note.CourseCode = input.CourseCode!;
         note.Title = input.Title!.Trim();
         note.Body = input.Body ?? "";
-        note.Tags = input.Tags ?? [];
+        note.Tags = CleanTags(input.Tags);
     }
 }

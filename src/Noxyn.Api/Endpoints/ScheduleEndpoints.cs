@@ -73,6 +73,7 @@ public static partial class ScheduleEndpoints
     {
         var v = new Validator();
         await v.CourseCodeAsync(db, input.CourseCode, required: true);
+        v.MaxLength("room", "Room", input.Room?.Trim(), 60);
 
         if (input.DayOfWeek is null or < 0 or > 6)
         {
@@ -111,7 +112,7 @@ public static partial class ScheduleEndpoints
         slot.DayOfWeek = input.DayOfWeek!.Value;
         slot.StartTime = input.StartTime!;
         slot.EndTime = input.EndTime!;
-        slot.Room = string.IsNullOrWhiteSpace(input.Room) ? null : input.Room;
+        slot.Room = string.IsNullOrWhiteSpace(input.Room) ? null : input.Room.Trim();
         slot.Kind = input.Kind!.Value;
     }
 }

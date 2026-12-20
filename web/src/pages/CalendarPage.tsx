@@ -5,6 +5,7 @@ import { useSchedule, useTasks } from '../api/hooks'
 import { PageHeader } from '../components/PageHeader'
 import { Button, IconButton, SegmentedControl, Skeleton } from '../components/ui'
 import { DayPanel } from '../features/calendar/DayPanel'
+import { DayView } from '../features/calendar/DayView'
 import { MonthGrid } from '../features/calendar/MonthGrid'
 import { WeekAgenda, WeekGrid } from '../features/calendar/WeekView'
 import '../features/calendar/calendar.css'
@@ -13,7 +14,7 @@ import type { DayKey } from '../lib/calendar'
 import { todayKey } from '../lib/dates'
 import { useRegisterCommands } from '../shell/commandsRegistry'
 
-type View = 'month' | 'week'
+type View = 'month' | 'week' | 'day'
 
 export function CalendarPage() {
   const navigate = useNavigate()
@@ -32,6 +33,7 @@ export function CalendarPage() {
     () => [
       { id: 'calendar.month', label: 'Calendar: month view', group: 'Calendar', keywords: ['grid'], run: () => setView('month') },
       { id: 'calendar.week', label: 'Calendar: week view', group: 'Calendar', keywords: ['schedule'], run: () => setView('week') },
+      { id: 'calendar.day', label: 'Calendar: day view', group: 'Calendar', keywords: ['timeline', 'inbox', 'time block'], run: () => setView('day') },
       { id: 'calendar.today', label: 'Calendar: jump to today', group: 'Calendar', run: () => setFocusKey(todayKey()) },
       { id: 'schedule.add', label: 'Add class to schedule', group: 'Create', keywords: ['timetable', 'lecture', 'lab'], run: () => navigate('/settings?addClass=1') },
     ],
@@ -39,9 +41,15 @@ export function CalendarPage() {
   )
   useRegisterCommands(commands)
 
-  const step = (dir: 1 | -1) => setFocusKey((k) => (view === 'month' ? addMonths(k, dir) : addDays(k, dir * 7)))
-  const title = view === 'month' ? formatDayKey(focusKey, 'MMMM yyyy') : `${formatDayKey(days[0], 'd MMM')} – ${formatDayKey(days[6], 'd MMM yyyy')}`
-  const unit = view === 'month' ? 'month' : 'week'
+  const step = (dir: 1 | -1) => setFocusKey((k) => (view === 'month' ? addMonths(k, dir) : addDays(k, dir * (view === 'day' ? 1 : 7))))
+  const title =
+    view === 'month'
+      ? formatDayKey(focusKey, 'MMMM yyyy')
+      : view === 'day'
+        ? formatDayKey(focusKey, 'EEEE, d MMMM yyyy')
+        : `${formatDayKey(days[0], 'd MMM')} – ${formatDayKey(days[6], 'd MMM yyyy')}`
+  const unit = view
+  const inbox = useMemo(() => (tasks.data ?? []).filter((t) => !t.dueAt && !t.completedAt), [tasks.data])
   const loading = tasks.isPending || schedule.isPending
   const failed = tasks.isError || schedule.isError
 
@@ -58,6 +66,7 @@ export function CalendarPage() {
             options={[
               { value: 'month', label: 'Month' },
               { value: 'week', label: 'Week' },
+              { value: 'day', label: 'Day' },
             ]}
           />
         }
@@ -77,6 +86,8 @@ export function CalendarPage() {
         <Skeleton height="28rem" />
       ) : view === 'month' ? (
         <MonthGrid focusKey={focusKey} today={today} tasksMap={tasksMap} slots={slots} onFocusKey={setFocusKey} onOpen={setOpenKey} />
+      ) : view === 'day' ? (
+        <DayView dayKey={focusKey} today={today} tasksMap={tasksMap} slots={slots} inbox={inbox} />
       ) : (
         <>
           <WeekGrid days={days} today={today} tasksMap={tasksMap} slots={slots} onOpenDay={setOpenKey} />

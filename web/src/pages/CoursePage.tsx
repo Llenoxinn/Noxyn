@@ -5,7 +5,6 @@ import { NextClassCard } from '../components/NextClassCard'
 import { PageHeader } from '../components/PageHeader'
 import { Badge, Card, CourseDot, EmptyState, Skeleton } from '../components/ui'
 import { toolsForCourse } from '../data/tools'
-import { CoursePracticeButton } from '../features/notes/PracticeDialog'
 import { formatManila } from '../lib/dates'
 import './CoursePage.css'
 
@@ -115,7 +114,7 @@ export function CoursePage() {
             <h2 id="course-notes">Notes</h2>
             <Link to="/notes">All notes</Link>
           </div>
-          <CoursePracticeButton noteIds={noteList.map((n) => n.id)} />
+          <Link className="ui-btn ui-btn--secondary ui-btn--md course-practice" to={`/review?course=${encodeURIComponent(code)}`}>Practice</Link>
           {notes.isError ? (
             <p className="course-muted" role="alert">Could not load notes.</p>
           ) : noteList.length === 0 ? (

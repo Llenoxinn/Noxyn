@@ -15,19 +15,38 @@ One local app for the 2nd Year, 2nd Semester courses: see what is due, track tas
 | Classroom | Official Classroom API, read-only scopes | Allowed and documented; nothing is written to Classroom. |
 | UVEC | No scraping, no automated login | Avoid any risk to the school account. Use official exports or manual entry only. |
 
+## Decisions (2026-12-15)
+
+| Topic | Decision | Why |
+|---|---|---|
+| Second language | F# for the theory tools, as a library the C# API calls | The owner wants to try a less common stack. F# fits automata and grammars, and nothing existing is rewritten. |
+| PHP/Laravel | Not used | It would replace or duplicate the working API. |
+| Grades | Left to BELaude, linked from Apps | It already exists. |
+
+## Architecture
+
+```
+React + Vite + TypeScript (web/)
+        |  /api
+ASP.NET Core API, C# (src/Noxyn.Api)
+        |-- EF Core -> SQLite
+        |-- Noxyn.Theory, F# (src/Noxyn.Theory, planned in M4)
+        `-- IClassroomSource (sample data now, Google after M0)
+```
+
 ## Milestones
 
 Each milestone gets its own `docs/specs/<name>.md` before work starts.
 
-> **2026-12-08 update:** The owner deferred M0 (no Google API yet). M2 is now the full local app with Classroom as a placeholder; see [m2-full-app.md](m2-full-app.md). M3–M6 below are folded into M2 except the real Classroom sync.
+> **2026-12-15 update:** renumbered to match what was built. The original M4 (calendar), M5 (notes) and M6 (course tools) shipped inside M2, and Classroom sync moved from M3 to M6.
 
-- [ ] **M0 — Classroom API spike (deferred).** Prove that the up.edu.ph account can grant read-only Classroom access, or document the block and choose a fallback. See [m0-classroom-spike.md](m0-classroom-spike.md).
-- [ ] **M1 — Skeleton.** Solution layout (`src/Noxyn.Api`, `tests/Noxyn.Api.Tests`, `web/`), SQLite + first migration, the 7 courses seeded, React shell with a sidebar of courses, and the Vite dev proxy to the API. Checks (`dotnet test`, `dotnet format --verify-no-changes`, `npm run lint`, `npm test`, `npm run build`) run green.
-- [ ] **M2 — Tasks & assignments.** Create, edit, complete and delete tasks with course, due date, type (assignment, exam, reading, other) and priority. Today and This Week views.
-- [ ] **M3 — Classroom sync.** Import coursework as tasks (source `classroom`, keyed by Classroom IDs so a re-sync updates and never duplicates), show announcements per course, and add a manual "Sync now" button.
-- [ ] **M4 — Calendar.** Week and month views of tasks plus the weekly class schedule. Optional: UVEC calendar export (`.ics`) if UVEC offers one.
-- [ ] **M5 — Notes / reviewer.** Markdown notes per course and topic with KaTeX math (CMSC 141, MATH 10), Mermaid diagrams (automata, ER diagrams), and code blocks (SQL, assembly). Search across notes. Review mode that hides answers.
-- [ ] **M6 — Course tools.** One small tool per major course, picked when the course starts. Candidates: a DFA/NFA simulator (CMSC 141), an SQL playground (CMSC 127), a base/two's-complement converter (CMSC 133), and a citation/research-log helper (CMSC 106).
+- [ ] **M0: Classroom API spike (deferred by the owner).** Prove that the up.edu.ph account can grant read-only Classroom access, or document the block and choose a fallback. See [m0-classroom-spike.md](m0-classroom-spike.md).
+- [x] **M1: Skeleton.** Solution, database, seeded courses and the React shell. See [m1-skeleton.md](m1-skeleton.md).
+- [x] **M2: Full local app.** Tasks, calendar, notes, four course tools, the Classroom placeholder and Apps. The owner walkthrough is still pending. See [m2-full-app.md](m2-full-app.md).
+- [ ] **M3: Review fixes and study features (in progress).** Spaced repetition, backlinks, day timeline and focus timer. See [m3-more.md](m3-more.md).
+- [ ] **M4: Theory lab in F#.** Regex, grammar, Turing machine, normalization and float tools, plus generated practice. Can be built beside M3. See [m4-theory-lab.md](m4-theory-lab.md).
+- [ ] **M5: Daily use.** One-command start, backups, recurring tasks, calendar file import, absences, resources, exam mode and weekly review. Starts after M3. See [m5-daily-use.md](m5-daily-use.md).
+- [ ] **M6: Classroom sync.** Import coursework as tasks, keyed by Classroom IDs so a re-sync never duplicates, with announcements and a "Sync now" button. Needs M0 first.
 
 ## Out of scope (needs an explicit request)
 
@@ -35,3 +54,4 @@ Each milestone gets its own `docs/specs/<name>.md` before work starts.
 - Writing to Classroom (submitting work, posting).
 - Multiple users, public deployment, a mobile app.
 - AI features.
+- Grades and honors planning (BELaude does this).
