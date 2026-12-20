@@ -1,6 +1,6 @@
 import './shell.css'
 import { Suspense, useMemo, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Menu, Plus } from 'lucide-react'
 import { useCourses } from '../api/hooks'
 import { Sheet, Skeleton } from '../components/ui'
@@ -36,6 +36,7 @@ const TAB_ITEMS = NAV_ITEMS.slice(0, 4) // Today, Tasks, Calendar, Notes; the re
 
 function ShellInner() {
   const navigate = useNavigate()
+  const location = useLocation()
   const courses = useCourses()
   const [taskSheetOpen, setTaskSheetOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -106,7 +107,9 @@ function ShellInner() {
         <main className="shell__main" id="main">
           <div className="shell__content">
             <Suspense fallback={<PageSkeleton />}>
-              <Outlet />
+              <div key={location.pathname} className="page-enter">
+                <Outlet />
+              </div>
             </Suspense>
           </div>
         </main>
