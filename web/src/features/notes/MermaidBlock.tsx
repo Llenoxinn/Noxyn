@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { isDarkTheme, useTheme } from '../../lib/theme'
 import { renderMermaid } from '../../lib/mermaid'
 
 type State = { status: 'loading' } | { status: 'ready'; svg: string } | { status: 'error'; message: string }
@@ -6,12 +7,15 @@ type State = { status: 'loading' } | { status: 'ready'; svg: string } | { status
 /** Renders one Mermaid diagram. The library is imported only when a block exists; failures show inline. */
 export function MermaidBlock({ code }: { code: string }) {
   const id = 'mmd' + useId().replace(/[^a-zA-Z0-9]/g, '')
-  const [result, setResult] = useState<{ code: string; state: State } | null>(null)
-  const state: State = result?.code === code ? result.state : { status: 'loading' }
+  const { theme } = useTheme()
+  const dark = isDarkTheme(theme)
+  const renderKey = `${dark ? 'dark' : 'light'}:${code}`
+  const [result, setResult] = useState<{ key: string; state: State } | null>(null)
+  const state: State = result?.key === renderKey ? result.state : { status: 'loading' }
 
   useEffect(() => {
     let cancelled = false
-    const setState = (next: State) => setResult({ code, state: next })
+    const setState = (next: State) => setResult({ key: renderKey, state: next })
     renderMermaid(id, code)
       .then(({ svg }) => {
         if (!cancelled) setState({ status: 'ready', svg })
@@ -23,7 +27,7 @@ export function MermaidBlock({ code }: { code: string }) {
     return () => {
       cancelled = true
     }
-  }, [code, id])
+  }, [code, dark, id, renderKey])
 
   if (state.status === 'error') {
     return (

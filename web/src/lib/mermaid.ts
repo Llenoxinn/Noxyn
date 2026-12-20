@@ -1,10 +1,13 @@
+import { isDarkTheme, type ThemePreference } from './theme'
+
 type MermaidTheme = 'dark' | 'default'
 
 let initializedTheme: MermaidTheme | null = null
 
 function currentTheme(): MermaidTheme {
   const explicit = document.documentElement.dataset.theme
-  if (explicit) return explicit === 'dark' ? 'dark' : 'default'
+  // Named themes (paper, midnight, …) each have a light or dark scheme.
+  if (explicit) return isDarkTheme(explicit as ThemePreference) ? 'dark' : 'default'
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
 }
 

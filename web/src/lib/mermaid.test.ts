@@ -37,4 +37,11 @@ describe('renderMermaid', () => {
     expect(initialize).toHaveBeenCalledTimes(3)
     expect(initialize).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'default' }))
   })
+
+  it('uses the dark Mermaid theme for named dark themes', async () => {
+    const { renderMermaid } = await import('./mermaid')
+    document.documentElement.dataset.theme = 'midnight'
+    await renderMermaid('a', 'x')
+    expect(initialize).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'dark' }))
+  })
 })
