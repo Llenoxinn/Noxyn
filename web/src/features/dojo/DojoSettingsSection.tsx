@@ -61,6 +61,7 @@ function DojoSettingsForm({ initial }: { initial: DojoSettings }) {
 
       <fieldset className="dojo-fieldset">
         <legend className="dojo-subtitle">Category by weekday</legend>
+        <p className="dojo-muted dojo-small dojo-lead">Stego / OSINT alternates by week: stego on even ISO weeks, OSINT on odd ones.</p>
         <div className="dojo-weekdays">
           {WEEKDAYS.map((day, i) => (
             <Select key={day} label={day} value={map[i]} onChange={(e) => setMap((m) => m.map((v, j) => (j === i ? e.target.value : v)))}>

@@ -19,7 +19,7 @@ export function CareerTab() {
     <div className="dojo-stack">
       <Card role="region" aria-labelledby="career-browse" className="dojo-section">
         <h2 id="career-browse" className="dojo-section__title">Certifications, courses and competitions</h2>
-        <p className="dojo-muted dojo-small">Free first. Costs are only what each provider's page says; check before you pay.</p>
+        <p className="dojo-muted dojo-small dojo-lead">Free first. Costs are only what each provider's page says; check before you pay.</p>
         <div className="dojo-filters">
           <Select label="Track" value={track} onChange={(e) => setTrack(e.target.value)}>
             <option value="">All tracks</option>

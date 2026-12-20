@@ -49,7 +49,7 @@ function CheckInFormBody({ item, onDone }: { item: DojoItem; onDone: () => void 
           }
           toast({
             message: 'Checked in',
-            duration: 8000,
+            duration: 12000,
             action: {
               label: 'Save as note',
               onClick: () =>

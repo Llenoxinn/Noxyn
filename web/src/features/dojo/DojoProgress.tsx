@@ -127,7 +127,7 @@ export function CatalogBrowser() {
   return (
     <Card role="region" aria-labelledby="dojo-catalog" className="dojo-section">
       <h2 id="dojo-catalog" className="dojo-section__title">Catalog</h2>
-      <p className="dojo-muted dojo-small">Noxyn only links out. Solve on the platform itself, then check in here.</p>
+      <p className="dojo-muted dojo-small dojo-lead">Noxyn only links out. Solve on the platform itself, then check in here.</p>
       <div className="dojo-filters">
         <Select label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">All</option>

@@ -22,7 +22,7 @@ export const SLOT_LABELS: Record<string, string> = { challenge: 'Challenge', les
 
 /** Weekday map entries besides plain categories (Settings). */
 export const WEEKDAY_RULES: { value: string; label: string }[] = [
-  { value: 'stego-osint', label: 'Stego / OSINT (alternating weeks)' },
+  { value: 'stego-osint', label: 'Stego / OSINT' },
   { value: 'weakest', label: 'Weakest focus category' },
   { value: 'review', label: 'Review' },
 ]
