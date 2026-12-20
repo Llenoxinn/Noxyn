@@ -98,6 +98,40 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 - Settings has a **"My setup"** checklist built from every `requires` value in the catalog. `account:*` values and `ssh` (built into Windows 11) are manual toggles. Every other value is ticked by its setup item, or manually. `linux` is ticked by the WSL2 item.
 - Rung 0 `setup` items: an analysis VM (`vm`, for live malware and untrusted binaries), WSL2 Ubuntu (`linux`), gdb + pwndbg, pwntools, Python 3, Ghidra, x64dbg, Wireshark, Suricata, Volatility 3, Burp Suite Community, CyberChef, Docker. A setup item's id is `setup-<value>` (for example `setup-gdb`), and checking it in as solved ticks that checklist entry.
 
+## Career (`/dojo/career`)
+
+A tab inside Dojo for certifications, courses and competitions across four tracks: offensive security, defensive security and forensics, networking, and AI engineering (including agentic development). It is a planning and résumé tool, not part of the daily set: the Today card and the selector never use it.
+
+```ts
+interface CareerItem {
+  id: string;
+  kind: 'cert' | 'course' | 'competition'; // cert = gives a credential; course = learning only; competition = an event or event index
+  track: 'offensive' | 'defensive' | 'networking' | 'ai';
+  provider: string;
+  title: string;
+  url: string;
+  level: 'starter' | 'intermediate' | 'advanced';
+  cost: 'free' | 'free-coursera' | 'paid'; // free-coursera = free if the owner's university Coursera plan includes it
+  costNote?: string;          // only facts read on the provider's page (e.g. "US$349 per exam attempt"); never a guessed price
+  credential: 'exam' | 'badge' | 'certificate' | 'none';
+  why: string;                // one line: what it is worth for CTFs or a résumé
+  dojo?: DojoItem['category'][]; // Dojo categories whose practice counts as prep
+  verified: 'verified' | 'manual';
+  checkedAt: string;
+  source: 'seed' | 'user';
+}
+```
+
+- Seed file: `src/Noxyn.Api/Dojo/Career/career.json`, upserted by `id` at startup like the catalog (user items are never overwritten).
+- **Status per item:** planned, in progress or earned. Earned stores the date and an optional credential URL (badge or certificate link).
+- **Browse:** filter by track, cost and level. Each card shows cost, credential type and the costNote.
+- **Prep link:** an in-progress item with `dojo` categories shows how many Dojo challenges were solved in those categories since it was started. Nothing else changes in the daily flow.
+- **Résumé view:** earned items grouped by track, newest first, as plain text with a copy button (title, provider, month and year, credential URL).
+- **Competitions:** listed like other items. Noxyn only links to event pages; it never reads dates from them.
+- Data (same `AddDojo` migration): `CareerItems` and `CareerProgress { itemId, status, startedOn?, earnedOn?, credentialUrl?, updatedAt }`. Export includes both.
+- API: `GET/POST/PUT /api/dojo/career/items`, `PUT /api/dojo/career/items/{id}/progress`, `GET /api/dojo/career/resume`.
+- Tests: career catalog test (unique ids, valid enums, `dojo` values are real categories); xUnit for the progress rules and the prep count; Vitest for the résumé text.
+
 ## Data (EF Core, one migration `AddDojo`)
 
 - `DojoItems` (the catalog, as above; `requires` and `pairs` stored as JSON text).
@@ -138,7 +172,8 @@ Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 2
 - [x] Catalog batch: reversing (57 items, approved 2026-12-20).
 - [x] Catalog batch: stego + OSINT (29 + 41 items, approved 2026-12-20).
 - [x] Catalog batch: standalone writeups + Rung 0 setup (41 + 13 items, approved 2026-12-20).
-- [ ] Code (after M3 merges): seed `DOJO`, migration, selector, endpoints, UI.
+- [x] Career batch: certifications, courses and competitions (45 items, approved 2026-12-20).
+- [ ] Code: seed `DOJO`, migration, selector, endpoints, UI, Career tab.
 
 ## Out of scope
 
