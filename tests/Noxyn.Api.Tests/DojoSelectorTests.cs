@@ -233,4 +233,20 @@ public class DojoSelectorTests
         Assert.Equal(new DateOnly(2026, 12, 14), DojoClock.ManilaDate(new DateTimeOffset(2026, 12, 14, 15, 59, 0, TimeSpan.Zero)));
         Assert.Equal(new DateOnly(2026, 12, 15), DojoClock.ManilaDate(new DateTimeOffset(2026, 12, 14, 16, 0, 0, TimeSpan.Zero)));
     }
+
+    [Fact]
+    public void The_streak_is_lenient_about_today_and_resets_after_a_missed_day()
+    {
+        var days = new List<DojoCheckIn> { C("w1", Mon.AddDays(-3), "solved"), C("w2", Mon.AddDays(-1), "attempted"), C("wu-w", Mon.AddDays(-2), "solved") };
+        Assert.Equal(3, DojoStats.Streak(days, Mon)); // today empty does not break it yet
+
+        days.Add(C("w3", Mon, "solved"));
+        Assert.Equal(4, DojoStats.Streak(days, Mon));
+
+        var gap = new List<DojoCheckIn> { C("w1", Mon.AddDays(-3), "solved"), C("w2", Mon.AddDays(-1), "solved") };
+        Assert.Equal(1, DojoStats.Streak(gap, Mon));
+
+        // A skip has no reflection and does not count.
+        Assert.Equal(0, DojoStats.Streak([C("w1", Mon.AddDays(-1), "skipped", null)], Mon));
+    }
 }
