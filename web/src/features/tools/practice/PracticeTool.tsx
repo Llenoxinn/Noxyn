@@ -43,9 +43,13 @@ function Exercise({ exercise }: { exercise: PracticeExercise }) {
   )
 }
 
+/** The server's seed is an int. */
+const MAX_SEED = 2_147_483_647
+
 function Practice({ kind }: { kind: PracticeKind }) {
   const [seed, setSeed] = useState(randomSeed)
   const [seedText, setSeedText] = useState(String(seed))
+  const [seedError, setSeedError] = useState<string | null>(null)
   const [answer, setAnswer] = useState('')
   const exercise = useTheory<PracticeExercise>('practice/new', { kind, seed })
   const check = useMutation({
@@ -57,6 +61,7 @@ function Practice({ kind }: { kind: PracticeKind }) {
   const open = (next: number) => {
     setSeed(next)
     setSeedText(String(next))
+    setSeedError(null)
     setAnswer('')
     check.reset()
   }
@@ -68,8 +73,10 @@ function Practice({ kind }: { kind: PracticeKind }) {
 
   const goToSeed = (e: React.FormEvent) => {
     e.preventDefault()
-    const n = Number(seedText)
-    if (Number.isInteger(n) && n > 0) open(n)
+    const text = seedText.trim()
+    const n = Number(text)
+    if (/^\d+$/.test(text) && n >= 1 && n <= MAX_SEED) open(n)
+    else setSeedError(`Use a whole number from 1 to ${MAX_SEED}.`)
   }
 
   return (
@@ -82,6 +89,7 @@ function Practice({ kind }: { kind: PracticeKind }) {
             hint="The same seed always gives the same exercise."
             value={seedText}
             inputMode="numeric"
+            error={seedError ?? undefined}
             onChange={(e) => setSeedText(e.target.value)}
             className="tool__mono"
           />

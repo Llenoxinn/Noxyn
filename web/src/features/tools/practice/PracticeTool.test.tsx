@@ -57,4 +57,31 @@ describe('PracticeTool', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }))
     expect(fetchMock).toHaveBeenLastCalledWith('/api/theory/practice/new', expect.objectContaining({ body: '{"kind":"keys","seed":42}' }))
   })
+
+  it.each(['0', '1.5', '', '3000000000', 'abc'])('rejects the seed "%s" with a field error and no request', async (text) => {
+    const user = userEvent.setup({ delay: null })
+    fetchMock.mockImplementation(() => Promise.resolve(Response.json(keysExercise)))
+    renderWith(<KeysPracticeTool />)
+    await screen.findByText('A → B')
+    const calls = fetchMock.mock.calls.length
+    const seed = screen.getByLabelText(/^Seed/)
+    await user.clear(seed)
+    if (text) await user.type(seed, text)
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(screen.getByText('Use a whole number from 1 to 2147483647.')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.length).toBe(calls)
+  })
+
+  it('accepts the largest seed', async () => {
+    const user = userEvent.setup({ delay: null })
+    fetchMock.mockImplementation(() => Promise.resolve(Response.json(keysExercise)))
+    renderWith(<KeysPracticeTool />)
+    await screen.findByText('A → B')
+    const seed = screen.getByLabelText(/^Seed/)
+    await user.clear(seed)
+    await user.type(seed, '2147483647')
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/theory/practice/new', expect.objectContaining({ body: '{"kind":"keys","seed":2147483647}' }))
+    expect(screen.queryByText('Use a whole number from 1 to 2147483647.')).not.toBeInTheDocument()
+  })
 })
