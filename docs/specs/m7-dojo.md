@@ -56,7 +56,7 @@ type Warning = 'live-malware' | 'untrusted-binary' | 'large-download';
 - **`large-download`:** a memory or disk image, usually 1 GB or more. The UI shows an amber badge: "Large download. Check disk space; analysing it with 5.7 GB of RAM may need the VM closed or a smaller tool profile."
 - All badges also appear on the Dojo page catalog browser and in check-in sheets. The selector never hides warned items; it only labels them.
 
-Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20–40 challenges each for stego and OSINT, about 40 standalone writeups, plus about 14 setup items. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
+Catalog size target: 50–70 each for web, forensics, pwn and reversing, about 20–40 challenges each for stego and OSINT, about 40 standalone writeups, plus 13 setup items. Researched in batches, one category per batch, each batch reviewed by the owner before it is committed.
 
 ## Daily flow
 
@@ -116,21 +116,21 @@ interface CareerItem {
   credential: 'exam' | 'badge' | 'certificate' | 'none';
   why: string;                // one line: what it is worth for CTFs or a résumé
   dojo?: DojoItem['category'][]; // Dojo categories whose practice counts as prep
-  verified: 'verified' | 'manual';
+  verified: 'verified' | 'manual'; // verified = the link loaded with a title match; manual = owner checks in browser
   checkedAt: string;
   source: 'seed' | 'user';
 }
 ```
 
-- Seed file: `src/Noxyn.Api/Dojo/Career/career.json`, upserted by `id` at startup like the catalog (user items are never overwritten).
-- **Status per item:** planned, in progress or earned. Earned stores the date and an optional credential URL (badge or certificate link).
+- Seed file: `src/Noxyn.Api/Dojo/Career/career.json`, upserted by `id` at startup like the catalog (user items are never overwritten). Reseeding never touches `CareerProgress`. Seed items missing from the file stay in the database, so progress on them survives. The API edits only `source = 'user'` items.
+- **Status per item:** planned, in progress or earned; any status can change to any other, and every kind can be earned (a competition entered counts). Moving to in progress sets `startedOn` to today's Manila date if empty. Earned requires `earnedOn` (defaults to today's Manila date) and stores an optional credential URL (badge or certificate link). Moving back from earned clears `earnedOn` and keeps `startedOn`.
 - **Browse:** filter by track, cost and level. Each card shows cost, credential type and the costNote.
-- **Prep link:** an in-progress item with `dojo` categories shows how many Dojo challenges were solved in those categories since it was started. Nothing else changes in the daily flow.
-- **Résumé view:** earned items grouped by track, newest first, as plain text with a copy button (title, provider, month and year, credential URL).
+- **Prep link:** an in-progress item with `dojo` categories shows how many Dojo `challenge` items it counts: distinct items whose latest check-in is *solved*, in those categories, with a check-in Manila date from `startedOn` through `earnedOn` (or today if not earned). Nothing else changes in the daily flow.
+- **Résumé view:** earned items grouped by track in the order offensive, defensive, networking, AI, each group sorted by `earnedOn` newest first, as plain text with a copy button. One line per item: `Title, Provider (Mon YYYY), credentialUrl`, with the URL part left out when there is none.
 - **Competitions:** listed like other items. Noxyn only links to event pages; it never reads dates from them.
 - Data (same `AddDojo` migration): `CareerItems` and `CareerProgress { itemId, status, startedOn?, earnedOn?, credentialUrl?, updatedAt }`. Export includes both.
 - API: `GET/POST/PUT /api/dojo/career/items`, `PUT /api/dojo/career/items/{id}/progress`, `GET /api/dojo/career/resume`.
-- Tests: career catalog test (unique ids, valid enums, `dojo` values are real categories); xUnit for the progress rules and the prep count; Vitest for the résumé text.
+- Tests: career catalog test (unique ids, unique urls, valid enums, `dojo` values are real categories); xUnit for the progress rules and the prep count; Vitest for the résumé text.
 
 ## Data (EF Core, one migration `AddDojo`)
 
