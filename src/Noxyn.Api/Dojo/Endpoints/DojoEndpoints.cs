@@ -33,7 +33,7 @@ public static partial class DojoEndpoints
             var day = await LoadDay(db, today);
             if (day is null)
             {
-                return Results.Ok(new DojoPending(true, DojoSelector.CategoryFor(await InputAsync(db, today))));
+                return Results.Ok(new DojoPending(true, DojoSelector.ResolveCategory(await InputAsync(db, today))));
             }
 
             return Results.Ok(await ViewAsync(db, day, today));

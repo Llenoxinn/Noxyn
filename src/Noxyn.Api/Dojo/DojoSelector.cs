@@ -29,14 +29,21 @@ public static class DojoSelector
 
     public static string CategoryFor(DojoInput input) => CategoryFor(input, new State(input));
 
+    /// <summary>The category a plan will actually use: the weekday's (or the override), or the fallback when it has nothing open.</summary>
+    public static string ResolveCategory(DojoInput input, string? categoryOverride = null) => Resolve(input, new State(input), categoryOverride);
+
+    private static string Resolve(DojoInput input, State s, string? categoryOverride)
+    {
+        var category = categoryOverride ?? CategoryFor(input, s);
+        return category != "review" && !s.HasOpenChallenge(category)
+            ? Weakest(s, requireOpen: true) ?? DojoVocab.Categories.FirstOrDefault(s.HasOpenChallenge) ?? category
+            : category;
+    }
+
     public static DojoPlan Plan(DojoInput input, string mode, string? categoryOverride)
     {
         var s = new State(input);
-        var category = categoryOverride ?? CategoryFor(input, s);
-        if (category != "review" && !s.HasOpenChallenge(category))
-        {
-            category = Weakest(s, requireOpen: true) ?? DojoVocab.Categories.FirstOrDefault(s.HasOpenChallenge) ?? category;
-        }
+        var category = Resolve(input, s, categoryOverride);
 
         var items = new List<DojoPlanItem>();
         var blocked = new List<string>();

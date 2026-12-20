@@ -102,6 +102,17 @@ public class DojoSelectorTests
     }
 
     [Fact]
+    public void The_suggested_category_is_the_one_the_plan_uses()
+    {
+        // Monday is web, but web is all solved: the suggestion already names the fallback.
+        var solved = new[] { "w1", "w2", "w3" }.Select(id => C(id, Mon.AddDays(-1), "solved")).ToList();
+        var input = Input(checkIns: solved);
+        Assert.Equal("web", DojoSelector.CategoryFor(input));
+        Assert.Equal("forensics", DojoSelector.ResolveCategory(input));
+        Assert.Equal(DojoSelector.ResolveCategory(input), DojoSelector.Plan(input, "solve", null).Category);
+    }
+
+    [Fact]
     public void Learn_takes_a_lesson_and_its_easiest_unsolved_pair()
     {
         var items = Catalog();
