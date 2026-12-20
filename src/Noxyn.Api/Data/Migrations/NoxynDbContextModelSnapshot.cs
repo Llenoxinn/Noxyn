@@ -265,6 +265,9 @@ namespace Noxyn.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("SeriesId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -281,6 +284,8 @@ namespace Noxyn.Api.Data.Migrations
                     b.HasIndex("CourseCode");
 
                     b.HasIndex("DueAt");
+
+                    b.HasIndex("SeriesId");
 
                     b.ToTable("Tasks");
                 });

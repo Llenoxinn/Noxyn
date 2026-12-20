@@ -34,6 +34,7 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
             e.Property(t => t.Priority).HasConversion<string>();
             e.HasOne<Course>().WithMany().HasForeignKey(t => t.CourseCode).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(t => t.DueAt);
+            e.HasIndex(t => t.SeriesId);
             e.HasQueryFilter(t => t.DeletedAt == null); // hides deleted tasks from every query
         });
 

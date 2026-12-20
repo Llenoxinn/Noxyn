@@ -33,6 +33,9 @@ public class TaskItem
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 
+    /// <summary>Shared by the occurrences of a weekly series (see POST /api/tasks/series); null for a one-off task.</summary>
+    public Guid? SeriesId { get; set; }
+
     /// <summary>Set when the task is deleted. Deleted tasks are hidden, can be restored, and are purged after 30 days.</summary>
     [JsonIgnore]
     public DateTime? DeletedAt { get; set; }
