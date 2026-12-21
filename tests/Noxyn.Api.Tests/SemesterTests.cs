@@ -14,18 +14,22 @@ public class SemesterTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Semester_starts_empty_and_can_be_set_and_cleared()
     {
-        var empty = await _client.GetFromJsonAsync<JsonElement>("/api/semester");
+        // Other tests in this class set the semester and xUnit does not promise an order, so start from a fresh database.
+        await using var fresh = new ApiFactory();
+        var client = fresh.CreateClient();
+
+        var empty = await client.GetFromJsonAsync<JsonElement>("/api/semester");
         Assert.Equal(JsonValueKind.Null, empty.GetProperty("startDate").ValueKind);
         Assert.Equal(JsonValueKind.Null, empty.GetProperty("endDate").ValueKind);
 
-        var put = await _client.PutAsJsonAsync("/api/semester", new { startDate = "2026-01-26", endDate = "2026-05-29" });
+        var put = await client.PutAsJsonAsync("/api/semester", new { startDate = "2026-01-26", endDate = "2026-05-29" });
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
-        var saved = await _client.GetFromJsonAsync<JsonElement>("/api/semester");
+        var saved = await client.GetFromJsonAsync<JsonElement>("/api/semester");
         Assert.Equal("2026-01-26", saved.GetProperty("startDate").GetString());
         Assert.Equal("2026-05-29", saved.GetProperty("endDate").GetString());
 
-        await _client.PutAsJsonAsync("/api/semester", new { startDate = (string?)null, endDate = (string?)null });
-        var cleared = await _client.GetFromJsonAsync<JsonElement>("/api/semester");
+        await client.PutAsJsonAsync("/api/semester", new { startDate = (string?)null, endDate = (string?)null });
+        var cleared = await client.GetFromJsonAsync<JsonElement>("/api/semester");
         Assert.Equal(JsonValueKind.Null, cleared.GetProperty("endDate").ValueKind);
     }
 
