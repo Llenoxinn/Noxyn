@@ -130,8 +130,12 @@ export function useSchedule() {
 export function useClassSchedule() {
   const schedule = useSchedule()
   const semester = useSemester()
-  const data = useMemo(() => schedule.data && withSemester(schedule.data, semester.data), [schedule.data, semester.data])
-  return { data, isPending: schedule.isPending, isError: schedule.isError }
+  // Without the semester, classes would show past its end, so wait for it and treat its failure as a failure.
+  const data = useMemo(
+    () => (schedule.data && semester.data ? withSemester(schedule.data, semester.data) : undefined),
+    [schedule.data, semester.data],
+  )
+  return { data, isPending: schedule.isPending || semester.isPending, isError: schedule.isError || semester.isError }
 }
 
 export function useSemester() {

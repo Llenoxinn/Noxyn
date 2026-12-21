@@ -2,14 +2,17 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createQueryClient } from '../../api/hooks'
+import { createQueryClient, keys } from '../../api/hooks'
 import { ToastProvider } from '../../components/ui'
 import { SemesterPanel } from './SemesterPanel'
 
 let puts: unknown[] = []
+let current = { startDate: '2026-01-26', endDate: '2026-05-29' }
 
 function setup(semester = { startDate: '2026-01-26', endDate: '2026-05-29' }) {
   puts = []
+  current = semester
+  const qc = createQueryClient(false)
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
@@ -18,16 +21,17 @@ function setup(semester = { startDate: '2026-01-26', endDate: '2026-05-29' }) {
         puts.push({ url, body })
         return Promise.resolve(Response.json(body))
       }
-      return Promise.resolve(Response.json(semester))
+      return Promise.resolve(Response.json(current))
     }),
   )
   render(
-    <QueryClientProvider client={createQueryClient(false)}>
+    <QueryClientProvider client={qc}>
       <ToastProvider>
         <SemesterPanel />
       </ToastProvider>
     </QueryClientProvider>,
   )
+  return qc
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -61,5 +65,14 @@ describe('SemesterPanel', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('The last day must be on or after the first.')
     expect(screen.getByLabelText('Last day')).toHaveAttribute('aria-invalid', 'true')
     expect(puts).toHaveLength(0)
+  })
+
+  it('shows the new dates when the saved semester changes, e.g. after a restore', async () => {
+    const qc = setup()
+    await screen.findByDisplayValue('2026-01-26')
+    current = { startDate: '2026-02-02', endDate: '2026-06-05' }
+    await qc.invalidateQueries({ queryKey: keys.semester })
+    expect(await screen.findByDisplayValue('2026-02-02')).toBeInTheDocument()
+    expect(screen.getByLabelText('Last day')).toHaveValue('2026-06-05')
   })
 })

@@ -57,4 +57,13 @@ describe('ScheduleSheet', () => {
     await user.click(screen.getByRole('button', { name: 'Add class' }))
     expect(await screen.findByText('EndTime must be after StartTime.')).toBeInTheDocument()
   })
+
+  it('ties the optional-dates note to both date fields', async () => {
+    stubFetch()
+    renderSheet()
+    const note = screen.getByText(/Leave empty to use the semester/)
+    expect(note.id).toBeTruthy()
+    expect(screen.getByLabelText('First class').getAttribute('aria-describedby')).toContain(note.id)
+    expect(screen.getByLabelText('Last class').getAttribute('aria-describedby')).toContain(note.id)
+  })
 })

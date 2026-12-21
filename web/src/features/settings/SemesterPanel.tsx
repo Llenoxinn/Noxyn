@@ -10,7 +10,8 @@ export function SemesterPanel() {
   const semester = useSemester()
   if (semester.isPending) return null
   if (semester.isError) return <p role="alert">Could not load the semester. Is the API running?</p>
-  return <SemesterForm saved={semester.data} />
+  // Remount when the saved dates change (e.g. after a restore), so the inputs never hold stale dates.
+  return <SemesterForm key={`${semester.data.startDate}|${semester.data.endDate}`} saved={semester.data} />
 }
 
 function SemesterForm({ saved }: { saved: Semester }) {
