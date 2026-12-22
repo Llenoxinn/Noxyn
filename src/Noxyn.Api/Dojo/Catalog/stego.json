@@ -1,0 +1,547 @@
+[
+  {
+    "id": "stego-toolkit",
+    "kind": "lesson",
+    "category": "stego",
+    "platform": "github",
+    "title": "stego-toolkit: tools and checklist",
+    "url": "https://github.com/DominicBreuker/stego-toolkit",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "docker"
+    ],
+    "learn": "A checklist of image and audio stego tools (zsteg, steghide, binwalk, stegsolve) in one Docker image",
+    "pairs": [
+      "rz-70",
+      "rz-118"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "stegonline",
+    "kind": "lesson",
+    "category": "stego",
+    "platform": "stegonline",
+    "title": "StegOnline",
+    "url": "https://georgeom.net/StegOnline/",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Browser-based bit-plane browsing and LSB extraction",
+    "pairs": [
+      "rz-18"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "aperisolve",
+    "kind": "lesson",
+    "category": "stego",
+    "platform": "aperisolve",
+    "title": "Aperi'Solve",
+    "url": "https://www.aperisolve.com/",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [],
+    "learn": "Run zsteg, steghide, binwalk and exiftool on an image in one upload",
+    "pairs": [
+      "rz-71"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "exiftool-docs",
+    "kind": "lesson",
+    "category": "stego",
+    "platform": "exiftool",
+    "title": "ExifTool documentation",
+    "url": "https://exiftool.org/",
+    "rung": 4,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Reading and writing metadata in images, audio and documents",
+    "pairs": [
+      "rz-70"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-70",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Victor you're hidding me something",
+    "url": "https://ringzer0ctf.com/challenges/70",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-118",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: You're lost? Use the map",
+    "url": "https://ringzer0ctf.com/challenges/118",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-18",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Look inside the house",
+    "url": "https://ringzer0ctf.com/challenges/18",
+    "rung": 3,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-71",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Victor reloaded",
+    "url": "https://ringzer0ctf.com/challenges/71",
+    "rung": 4,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-22",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: A ghost sound",
+    "url": "https://ringzer0ctf.com/challenges/22",
+    "rung": 5,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-122",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Brainsick",
+    "url": "https://ringzer0ctf.com/challenges/122",
+    "rung": 6,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-129",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Missing Pieces",
+    "url": "https://ringzer0ctf.com/challenges/129",
+    "rung": 7,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-188",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Hidden In Plain Sight",
+    "url": "https://ringzer0ctf.com/challenges/188",
+    "rung": 8,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-231",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: I'm Goronyo Babad Nigerian prince",
+    "url": "https://ringzer0ctf.com/challenges/231",
+    "rung": 9,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-244",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: The vestige of dial-up Internet",
+    "url": "https://ringzer0ctf.com/challenges/244",
+    "rung": 10,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-194",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Pixel Everywhere",
+    "url": "https://ringzer0ctf.com/challenges/194",
+    "rung": 11,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-265",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: The Sloth",
+    "url": "https://ringzer0ctf.com/challenges/265",
+    "rung": 12,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-106",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Your old friend Orloge Simard",
+    "url": "https://ringzer0ctf.com/challenges/106",
+    "rung": 13,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-215",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Love Letter",
+    "url": "https://ringzer0ctf.com/challenges/215",
+    "rung": 14,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-10",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Can you see through the matrix!",
+    "url": "https://ringzer0ctf.com/challenges/10",
+    "rung": 15,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-296",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Crazy Cat Lady",
+    "url": "https://ringzer0ctf.com/challenges/296",
+    "rung": 16,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-208",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: 5 beautiful colors",
+    "url": "https://ringzer0ctf.com/challenges/208",
+    "rung": 17,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-245",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Can you see through the matrix reloaded!",
+    "url": "https://ringzer0ctf.com/challenges/245",
+    "rung": 18,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-293",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Not just 64",
+    "url": "https://ringzer0ctf.com/challenges/293",
+    "rung": 19,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-316",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Even the Odds",
+    "url": "https://ringzer0ctf.com/challenges/316",
+    "rung": 20,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-268",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Stay Classy!",
+    "url": "https://ringzer0ctf.com/challenges/268",
+    "rung": 21,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-69",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Walk the line!",
+    "url": "https://ringzer0ctf.com/challenges/69",
+    "rung": 22,
+    "difficulty": 5,
+    "estMinutes": 90,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-299",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Stop the violence",
+    "url": "https://ringzer0ctf.com/challenges/299",
+    "rung": 23,
+    "difficulty": 5,
+    "estMinutes": 90,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-349",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Hidden out of sight",
+    "url": "https://ringzer0ctf.com/challenges/349",
+    "rung": 24,
+    "difficulty": 5,
+    "estMinutes": 90,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "rz-323",
+    "kind": "challenge",
+    "category": "stego",
+    "platform": "ringzer0",
+    "title": "RingZer0: Stop the violence 2",
+    "url": "https://ringzer0ctf.com/challenges/323",
+    "rung": 25,
+    "difficulty": 5,
+    "estMinutes": 90,
+    "requires": [
+      "account:ringzer0"
+    ],
+    "learn": "Image/file stego: check metadata, LSB, strings and embedded files",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-cyberchef",
+    "kind": "setup",
+    "category": "stego",
+    "platform": "tool",
+    "title": "CyberChef",
+    "url": "https://gchq.github.io/CyberChef/",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 10,
+    "requires": [],
+    "learn": "Browser tool for decoding, encodings and quick data carving; nothing to install",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  }
+]

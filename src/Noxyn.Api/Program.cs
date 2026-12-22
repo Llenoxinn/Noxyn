@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
+using Noxyn.Api.Dojo;
+using Noxyn.Api.Dojo.Endpoints;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
 using Noxyn.Api.Review;
@@ -54,6 +56,7 @@ var app = builder.Build();
     var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
     await TaskEndpoints.PurgeDeletedAsync(db, now);
     await CardSync.SyncAllAsync(db, now);
+    await DojoCatalog.SeedAsync(db);
 }
 
 app.UseJsonFieldErrors();
@@ -68,6 +71,7 @@ app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 app.MapRestoreEndpoints();
 app.MapTheoryEndpoints();
+app.MapDojoEndpoints();
 
 // One-command start (start.ps1) points Noxyn:WebDist at the built UI, so the API serves the app on the same port.
 // Any path that is not a file and not /api gets index.html, so reloading a deep link such as /notes/3 works.

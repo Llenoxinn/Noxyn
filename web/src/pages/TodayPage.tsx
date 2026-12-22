@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Plus, Sun } from 'lucide-react'
-import { useCourses, useNotes, useTasks } from '../api/hooks'
+import { useSemesterCourses, useNotes, useTasks } from '../api/hooks'
 import type { TaskItem } from '../api/types'
 import { NextClassCard } from '../components/NextClassCard'
+import { DojoTodayCard } from '../features/dojo/DojoTodayCard'
 import { FocusWeekCard } from '../features/focus/FocusWeekCard'
 import { PageHeader } from '../components/PageHeader'
 import { TaskSheet } from '../components/TaskSheet'
@@ -20,7 +21,7 @@ import './TodayPage.css'
 
 export function TodayPage() {
   const tasks = useTasks({ status: 'open' })
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const notes = useNotes()
   const { openTaskSheet } = useShell()
   const actions = useTaskActions()
@@ -51,6 +52,7 @@ export function TodayPage() {
       <NextClassCard now={now} />
       <ReviewDueCard />
       <FocusWeekCard />
+      <DojoTodayCard showPageLink />
 
       {tasks.isPending ? (
         <div className="today-loading"><Spinner label="Loading tasks" /></div>

@@ -2,7 +2,7 @@ using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Data;
 
-/// <summary>The 7 fixed courses, exactly as in the README table (P8).</summary>
+/// <summary>The 7 fixed courses, exactly as in the README table, then the DOJO practice area (P8).</summary>
 public static class CourseSeed
 {
     public static readonly Course[] All =
@@ -15,5 +15,7 @@ public static class CourseSeed
         new() { Code = "CMSC 141", Title = "Introduction to the Theory of Computation", Type = CourseType.Major, Units = 3 },
         // The README leaves the PE 2 title blank and shows its units in parentheses (not credited).
         new() { Code = "PE 2", Title = "Physical Education 2", Type = CourseType.PE, Units = 2, Credited = false },
+        // Not a semester course: holds promoted Dojo notes and is left out of semester counts (M7).
+        new() { Code = "DOJO", Title = "Dojo", Type = CourseType.Practice, Units = 0, Credited = false },
     ];
 }
