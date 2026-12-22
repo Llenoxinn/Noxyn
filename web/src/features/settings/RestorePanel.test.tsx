@@ -35,7 +35,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('describeCounts', () => {
   it('uses singular and plural', () => {
-    expect(describeCounts(counts)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions, 4 Dojo check-ins, 1 Career item')
+    expect(describeCounts(counts)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions, 4 Dojo check-ins, 1 Career item with progress')
   })
 
   it('leaves Dojo out for a file from before Dojo', () => {

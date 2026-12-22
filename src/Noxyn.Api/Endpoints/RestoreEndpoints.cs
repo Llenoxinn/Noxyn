@@ -1,7 +1,9 @@
+using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Data;
 using Noxyn.Api.Dojo;
+using Noxyn.Api.Dojo.Endpoints;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Review;
 
@@ -261,6 +263,55 @@ public static class RestoreEndpoints
         foreach (var p in f.CareerProgress.Where(p => !career.Contains(p.ItemId)))
         {
             v.Add("file", $"Career progress points at '{p.ItemId}', which is not in the file or the catalog.");
+        }
+
+        // The Dojo pages parse these dates and trust these values, so a bad one must stop the restore, not break a page after it.
+        void Date(string what, string? value, bool required)
+        {
+            if (value is null ? required : !DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            {
+                v.Add("file", $"{what} has the date '{value}'; dates are written yyyy-MM-dd.");
+            }
+        }
+
+        void OneOf(string what, string value, string[] allowed)
+        {
+            if (!allowed.Contains(value))
+            {
+                v.Add("file", $"{what} has the status '{value}'; it must be one of: {string.Join(", ", allowed)}.");
+            }
+        }
+
+        foreach (var d in f.DojoDays)
+        {
+            Date($"Dojo day {d.Id}", d.Date, required: true);
+        }
+
+        foreach (var c in f.DojoCheckIns)
+        {
+            Date($"Dojo check-in {c.Id}", c.Date, required: true);
+            OneOf($"Dojo check-in {c.Id}", c.Status, DojoVocab.Statuses);
+        }
+
+        foreach (var p in f.CareerProgress)
+        {
+            OneOf($"Career progress for '{p.ItemId}'", p.Status, DojoVocab.CareerStatuses);
+            Date($"Career progress for '{p.ItemId}'", p.StartedOn, required: false);
+            Date($"Career progress for '{p.ItemId}'", p.EarnedOn, required: false);
+        }
+
+        // The same rules as PUT /api/dojo/settings.
+        foreach (var s in f.DojoSettings)
+        {
+            if (s.ChallengeCount is < 1 or > 5)
+            {
+                v.Add("file", "Dojo challenges per day must be between 1 and 5.");
+            }
+
+            if (s.WeekdayMap is not { Count: 7 } map || map.Any(e => !DojoVocab.Categories.Contains(e) && !DojoEndpoints.WeekdayRules.Contains(e)))
+            {
+                v.Add("file", $"The Dojo weekday map needs 7 entries, Monday first, each a category or one of: {string.Join(", ", DojoEndpoints.WeekdayRules)}.");
+            }
         }
     }
 

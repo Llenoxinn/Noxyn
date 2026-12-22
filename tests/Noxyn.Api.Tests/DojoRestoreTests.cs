@@ -115,4 +115,72 @@ public class DojoRestoreTests
 
         Assert.Equal(before, await client.GetStringAsync("/api/export"));
     }
+    /// <summary>Restores <paramref name="change"/>d copy of the target's own export and expects it refused with a message containing <paramref name="says"/>.</summary>
+    private static async Task RefusedAsync(Action<JsonObject> change, string says)
+    {
+        using var target = new DojoFactory();
+        var client = target.CreateClient();
+        await SeedDojoAsync(client);
+        var before = await client.GetStringAsync("/api/export");
+        var file = JsonNode.Parse(before)!.AsObject();
+        change(file);
+
+        var preview = await client.PostAsync("/api/restore/preview", Json(file.ToJsonString()));
+        Assert.Equal(HttpStatusCode.BadRequest, preview.StatusCode);
+        var response = await client.PostAsync("/api/restore", Json(file.ToJsonString()));
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(says, await response.Content.ReadAsStringAsync());
+        Assert.Equal(before, await client.GetStringAsync("/api/export"));
+    }
+
+    [Fact]
+    public Task An_incomplete_dojo_part_is_refused() => RefusedAsync(f => f.Remove("careerProgress"), "Dojo part is incomplete");
+
+    [Fact]
+    public Task A_bad_check_in_date_is_refused() => RefusedAsync(f => f["dojoCheckIns"]![0]!["date"] = "14/12/2026", "yyyy-MM-dd");
+
+    [Fact]
+    public Task A_bad_day_date_is_refused() => RefusedAsync(f => f["dojoDays"]![0]!["date"] = "someday", "yyyy-MM-dd");
+
+    [Fact]
+    public Task A_bad_check_in_status_is_refused() => RefusedAsync(f => f["dojoCheckIns"]![0]!["status"] = "maybe", "status");
+
+    [Fact]
+    public Task A_bad_career_status_is_refused() => RefusedAsync(f => f["careerProgress"]![0]!["status"] = "done", "status");
+
+    [Fact]
+    public Task A_bad_career_date_is_refused() => RefusedAsync(f => f["careerProgress"]![0]!["startedOn"] = "soon", "yyyy-MM-dd");
+
+    [Fact]
+    public Task A_challenge_count_outside_1_to_5_is_refused() => RefusedAsync(f => f["dojoSettings"]![0]!["challengeCount"] = 9, "between 1 and 5");
+
+    [Fact]
+    public Task A_week_plan_without_7_valid_days_is_refused() => RefusedAsync(f => f["dojoSettings"]![0]!["weekdayMap"] = new JsonArray("web", "crypto"), "weekday map");
+
+    [Fact]
+    public Task Two_sets_of_settings_are_refused() => RefusedAsync(f => f["dojoSettings"]!.AsArray().Add(f["dojoSettings"]![0]!.DeepClone()), "only one set");
+
+    [Fact]
+    public Task Two_days_on_one_date_are_refused() => RefusedAsync(f => f["dojoDays"]!.AsArray().Add(new JsonObject { ["id"] = 99, ["date"] = f["dojoDays"]![0]!["date"]!.GetValue<string>(), ["mode"] = "solve", ["category"] = "web", ["rerollUsed"] = false, ["createdAt"] = "2026-12-14T00:00:00Z", ["items"] = new JsonArray() }), "dates");
+
+    [Fact]
+    public Task A_null_entry_is_refused() => RefusedAsync(f => f["dojoCheckIns"]!.AsArray().Add(null), "null");
+
+    [Fact]
+    public async Task Restore_removes_an_own_item_the_file_lacks_and_leaves_catalog_items_as_the_catalog_has_them()
+    {
+        using var target = new DojoFactory();
+        var client = target.CreateClient();
+        var file = JsonNode.Parse(await client.GetStringAsync("/api/export"))!.AsObject();
+        var natas = file["dojoItems"]!.AsArray().Single(i => i!["id"]!.GetValue<string>() == "natas-0")!;
+        var title = natas["title"]!.GetValue<string>();
+        natas["title"] = "Changed in the file";
+        await client.PostJsonAsync("/api/dojo/items", new { kind = "challenge", category = "web", platform = "mine", title = "My lab", url = "https://example.com/lab", difficulty = 2, estMinutes = 30, requires = Array.Empty<string>(), learn = "IDOR by changing the id.", warnings = Array.Empty<string>(), pairs = Array.Empty<string>() });
+
+        (await client.PostAsync("/api/restore", Json(file.ToJsonString()))).EnsureSuccessStatusCode();
+
+        var items = JsonNode.Parse(await client.GetStringAsync("/api/export"))!["dojoItems"]!.AsArray();
+        Assert.DoesNotContain(items, i => i!["source"]!.GetValue<string>() == "user");
+        Assert.Equal(title, items.Single(i => i!["id"]!.GetValue<string>() == "natas-0")!["title"]!.GetValue<string>());
+    }
 }

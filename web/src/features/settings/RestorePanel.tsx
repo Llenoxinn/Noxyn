@@ -15,7 +15,7 @@ export function describeCounts(c: RestoreCounts): string {
     part(c.reviewCards, 'review card', 'review cards'),
     part(c.focus, 'focus session', 'focus sessions'),
     ...(c.dojoCheckIns === null ? [] : [part(c.dojoCheckIns, 'Dojo check-in', 'Dojo check-ins')]),
-    ...(c.careerProgress === null ? [] : [part(c.careerProgress, 'Career item', 'Career items')]),
+    ...(c.careerProgress === null ? [] : [part(c.careerProgress, 'Career item with progress', 'Career items with progress')]),
   ].join(', ')
 }
 
