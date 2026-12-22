@@ -26,7 +26,7 @@ Theme is on `<html data-theme="light|dark">`; absent means follow the system. Gr
 | `Checkbox` | `label?` (or `aria-label`), native checkbox attrs; animated tick |
 | `Dialog` | `open`, `onClose`, `title`, `description?`, `footer?`, `placement` center/side, `initialFocusRef?`. Traps focus, Esc closes, restores focus. Put `data-autofocus` on the element to focus first |
 | `Sheet` | Dialog as a right-hand sheet; bottom sheet under 768px |
-| `ToastProvider` / `useToast()` | `toast({ message, action?: {label, onClick}, duration?, tone? })`. Undo pattern: `toast({ message: 'Task completed', action: { label: 'Undo', onClick: () => complete.mutate({ id, completed: false }) } })` |
+| `ToastProvider` / `useToast()` | `toast({ message, action?: {label, onClick}, duration?, tone? })`, printed as one slip under the bar (a new one replaces the old; 3.2 s, or 6 s with an action). Undo pattern: `toast({ message: 'Task completed', action: { label: 'Undo', onClick: () => complete.mutate({ id, completed: false }) } })` |
 | `Badge` | `tone` neutral/accent/success/warning/danger |
 | `Card` | `padded` (default true) |
 | `EmptyState` | `icon?`, `title`, `description?`, `action?` |
@@ -54,14 +54,14 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 
 ## Theme (`lib/theme.ts`)
 
-`useTheme()` returns `{ theme, setTheme }` for `system | light | dark | paper | midnight | forest | rose`; stored in `localStorage` (try/catch) and applied to `<html>` with transition suppression. `applyStoredTheme()` runs in `main.tsx`. `THEMES` drives both the Settings swatch picker and the Command Palette theme commands.
+`useTheme()` returns `{ theme, setTheme }` for `system | light | dark | paper | midnight | forest | rose`; stored in `localStorage` (try/catch) and applied to `<html>` with transition suppression. `applyStoredTheme()` runs in `main.tsx`. `THEMES` drives both the Settings swatch picker and the search theme commands.
 
-## Shell, shortcuts and command palette (`shell/`)
+## Shell, shortcuts and search (`shell/`)
 
-- Routes live in `App.tsx`; `Shell` renders the sidebar (>= 768px), bottom tab bar (< 768px, with a "More" sheet) and an `<Outlet />`.
-- `useShell()` gives `openTaskSheet()`, `openCommandPalette()`, `openShortcuts()` to any page.
-- Shortcuts are handled only in `shell/useHotkeys.ts` (list shown in the `?` sheet is `SHORTCUTS` in the same file; update both). Ctrl/Cmd+K opens the palette everywhere; plain keys (`N`, `?`, `g` then `t/k/c/n` within 1s) never fire in input/textarea/select/contenteditable or while a dialog is open.
-- Register commands from any page or component: `useRegisterCommands(commands)` from `shell/commandsRegistry.ts` (the provider is `shell/commands.tsx`), with `{ id, label, group, keywords?, run }`. They are removed on unmount. The shell seeds every route, every course, "New task" and "Keyboard shortcuts".
+- Routes live in `App.tsx`; `Shell` renders the walk, the bar, the menu drawer, the section tabs (`shell/nav.ts`) and an `<Outlet />`, with the markup of the redesign prototype. Under 760px the five words become the bottom tab bar.
+- `useShell()` gives `openTaskSheet()`, `openSearch()`, `openShortcuts()` to any page.
+- Shortcuts are handled only in `shell/useHotkeys.ts` (list shown in the `?` sheet is `SHORTCUTS` in the same file; update both). Ctrl/Cmd+K opens search everywhere and Escape closes the menu; plain keys (`N`, `?`, `g` then `t/k/c/n/l/r/f/d` within 900ms) never fire in input/textarea/select/radio/contenteditable or while a dialog is open.
+- Register commands from any page or component: `useRegisterCommands(commands)` from `shell/commandsRegistry.ts` (the provider is `shell/commands.tsx`), with `{ id, label, group, keywords?, run }`. They are removed on unmount and listed by search, which already covers places, courses, tasks and notes.
 
 ## Page ownership
 
@@ -77,7 +77,7 @@ Also: `components/PageHeader` (`title`, `subtitle?`, `actions?` slot; use it fir
 
 | Concern | Where it lives |
 |---|---|
-| Palette commands for tools, apps and notes | Registered once in `shell/Shell.tsx` (`useLauncherCommands`, `useNoteCommands`). Pages must not call them again. |
+| Search commands for tools, apps and notes | Registered once in `shell/Shell.tsx` (`useLauncherCommands`, `useNoteCommands`). Pages must not call them again. |
 | Next class card | `components/NextClassCard.tsx` (E). Optional `courseCode` filters to one course (used on `CoursePage`). |
 | Flashcard practice | `features/notes/PracticeDialog.tsx` (G): `PracticeButton` for one body (session only). Saved progress is on `/review`, which the course page links to. |
 | Route code splitting | `App.tsx` lazy-loads every page behind one `Suspense` with a skeleton fallback. |

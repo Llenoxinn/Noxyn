@@ -68,7 +68,7 @@ dotnet run --project src/Noxyn.Api     # API on http://localhost:5180
 npm run dev --prefix web               # UI on http://localhost:5173, proxies /api to the API
 ```
 
-Open <http://localhost:5173>. Press `Ctrl+K` for the command palette and `?` for shortcuts.
+Open <http://localhost:5173>. Press `Ctrl+K` to search and `?` for shortcuts.
 
 The database is `%LOCALAPPDATA%\Noxyn\noxyn.db`, outside the repo, so deleting a checkout never loses it. The API creates it and applies migrations on every start. Set `Noxyn:DataDir` to move the folder. Daily backups go to `%LOCALAPPDATA%\Noxyn\backups`; to roll back, stop Noxyn and copy a backup over `noxyn.db`.
 

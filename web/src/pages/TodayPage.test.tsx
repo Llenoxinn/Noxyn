@@ -55,7 +55,7 @@ function renderToday() {
     <QueryClientProvider client={createQueryClient(false)}>
       <MemoryRouter>
         <ToastProvider>
-          <ShellContext.Provider value={{ openTaskSheet: vi.fn(), openCommandPalette: vi.fn(), openShortcuts: vi.fn() }}>
+          <ShellContext.Provider value={{ openTaskSheet: vi.fn(), openSearch: vi.fn(), openShortcuts: vi.fn() }}>
             <TodayPage />
           </ShellContext.Provider>
         </ToastProvider>

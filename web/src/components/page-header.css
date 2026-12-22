@@ -1,0 +1,5 @@
+/* Page header of the pages that are not rebuilt yet. */
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
+.page-header__text { min-width: 0; }
+.page-header__sub { margin-top: var(--space-1); color: var(--text-muted); }
+.page-header__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }

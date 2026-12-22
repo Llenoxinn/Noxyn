@@ -35,8 +35,8 @@
 
 .focus-pill {
   position: fixed;
-  top: max(var(--space-3), env(safe-area-inset-top));
-  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
   z-index: var(--z-nav);
   display: inline-flex;
   align-items: center;
@@ -53,6 +53,7 @@
   text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
+@media (max-width: 760px) { .focus-pill { bottom: 84px; } }
 .focus-pill:hover { background: var(--surface-hover); text-decoration: none; }
 .focus-pill--running { color: var(--accent); }
 .focus-pill--break { color: var(--success); }
