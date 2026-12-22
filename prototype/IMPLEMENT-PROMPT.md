@@ -117,7 +117,7 @@ One page or component group per commit, with conventional commit messages, as AG
 ## Verification for each step
 
 - Screenshot the real app and the prototype at the same route, at 1440×900 and 390×844, in all five themes. Compare them yourself before calling a page done. `prototype/tools/sheet2.js` shows how (`node sheet2.js <route> <theme> [390]`).
-- Run a contrast audit on the real app in all five themes on desktop and phone. `prototype/tools/contrast.js` is a working example (`node contrast.js [phone] <theme>`, plus `@route,route` to limit it). It walks every visible text node and composites the backgrounds and opacity underneath. Run one theme per process: two runs at once overload this PC and time out. Target: zero failing text. The only accepted exception is the time wheel's faded outer rows.
+- Run a contrast audit on the real app in all five themes on desktop and phone. `prototype/tools/contrast.js` is a working example (`node contrast.js [phone] <theme>`, plus `@route,route` to limit it). It walks every visible text node and composites the backgrounds and opacity underneath. Run one theme per process: two runs at once overload this PC and time out. Target: zero failing text, disabled controls included. The prototype passes this today.
 - `prototype/tools/test.js` lists the interactions that must keep working. Turn the relevant ones into real tests in `web/`.
 - Before every commit, all gates from AGENTS.md must be green: `dotnet test`, `dotnet format --verify-no-changes`, `npm run lint --prefix web`, `npm test --prefix web -- --maxWorkers=2` and `npm run build --prefix web`.
 
@@ -130,7 +130,7 @@ One page or component group per commit, with conventional commit messages, as AG
 
 - Add npm or NuGet packages (no Tailwind, shadcn, GSAP or Motion).
 - Push, open PRs or merge.
-- Commit `prototype/`, `AGENTS.md`, `CLAUDE.md` or `docs/devlog.md`.
+- Commit `AGENTS.md`, `CLAUDE.md` or `docs/devlog.md`.
 - Touch UVEC.
 - Add Google scopes.
 - Put secrets or tokens in the repo, logs or browser.
