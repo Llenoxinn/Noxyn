@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noxyn prototype</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23309a4d' d='M0 0h4v1h-3v4h-1zM4 1h1v4h-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="walk" class="walk" role="status"></div>
+<div class="bar">
+  <button class="logo" data-act="menu" aria-expanded="false" aria-controls="menu" aria-label="Noxyn menu"><svg viewBox="0 0 5 5" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h.86v.86H0zM1 0h.86v.86H1zM2 0h.86v.86H2zM3 0h.86v.86H3zM0 1h.86v.86H0zM4 1h.86v.86H4zM0 2h.86v.86H0zM4 2h.86v.86H4zM0 3h.86v.86H0zM4 3h.86v.86H4zM0 4h.86v.86H0zM4 4h.86v.86H4z"/></svg><b>noxyn</b><i class="cv" aria-hidden="true"></i></button>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="ib" id="sndb" data-act="snd"></button>
+  <button class="srch" data-act="search" aria-label="Search"><svg class="lu" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+  <button class="add" data-act="new" aria-label="New task"><svg class="lu" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>New task</span></button>
+<div id="toast" role="status"></div></div>
+<div id="menu" hidden></div>
+<nav id="sub" aria-label="Section"></nav>
+<main id="main" tabindex="-1"><div id="app"></div></main>
+<dialog id="dlg" aria-label="Dialog"></dialog>
+<div id="demo"><button data-act="demo">Prototype controls</button><div><label>Time of day <b id="timev">13:10</b><input type="range" id="time" min="9" max="19" step="0.0166667" value="13.1667"></label><p>State</p><div class="seg wrap"><button data-act="mode:normal" aria-pressed="true">Normal</button><button data-act="mode:empty">Empty</button><button data-act="mode:break">Break</button><button data-act="mode:loading">Loading</button><button data-act="mode:down">API down</button><button data-act="mode:crash">Crash</button></div><p>Jump to a state</p><nav class="jump"><a href="#focus.running">Focus running</a><a href="#focus.paused">Paused</a><a href="#focus.last">Last minute</a><a href="#focus.done">Done</a><a href="#focus.break">Break</a><a href="#focus.early">Stopped early</a><a href="#review.trace">Trace question</a><a href="#review.code">Code question</a><a href="#nowhere">Missing page</a></nav></div></div>
+<script src="data.js"></script><script src="viz.js"></script><script src="ui.js"></script><script src="export.js"></script><script src="code.js"></script><script src="app.js"></script><script src="settings.js"></script><script src="places.js"></script><script src="parts.js"></script>
+</body>
+</html>
