@@ -10,7 +10,7 @@ const POSTERS = {
   focus: { name: 'Focus', head: '10 hours.\nOne thing at a time.', sub: 'Every building is a block of focus. Every lit window is a minute.', stats: [['10 h', 'in seven days'], [String(BLOCKS.length), 'blocks'], ['3 h 15 m', 'on CMSC 127'], ['+2 h 10 m', 'on the week before']], parts: ['city'] },
   career: { name: 'Career', head: 'Three stops done,\nthree trains moving.', sub: 'Four lines. A solid stop is a certificate earned.', stats: [['3', 'earned'], ['3', 'in progress'], ['4', 'planned'], ['4', 'lines']], parts: ['map'] },
 };
-const PART = { week: ['week/', '8 to 14 Mar', 2.5], piles: ['boxes/', '1, 2, 4, 8 and 16 days', 5], coming: ['coming-up/', 'next 14 days', 4.5], belt: ['belt/', 'day 12 of 30', 4.06], rack: ['rack/', SOLVED + ' solves', 2.6], city: ['focus/', '10 h', 2.4], map: ['career/', 'four lines', 2.28] }; // name, note, width over height
+const PART = { week: ['week/', '8 to 14 Mar', 2.5], piles: ['boxes/', '1, 2, 4, 8 and 16 days', 5], coming: ['coming-up/', 'next 14 days', 4.5], belt: ['belt/', 'day 12 of 30', 4.22], rack: ['rack/', SOLVED + ' solves', 2.6], city: ['focus/', '10 h', 2.4], map: ['career/', 'four lines', 2.28] }; // name, note, width over height
 const svgImg = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); });
 
 async function drawPoster(cv, o) {
