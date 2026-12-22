@@ -10,10 +10,14 @@ Make Noxyn dependable and quick enough to open every day of the semester. Starts
 
 The API serves the built UI, so one script starts everything on one port and opens the browser. The two-process development setup stays as it is.
 
+Built as `start.ps1`: it runs `npm run build`, then the API in Release on `http://localhost:5190` with `Noxyn:WebDist` pointing at `web/dist`. Paths that are not files and not `/api` get `index.html`. The database moved to `%LOCALAPPDATA%\Noxyn\noxyn.db` (`Noxyn:DataDir` overrides it), and migrations now run on every start, not only in Development.
+
 ### D2: Backup and restore
 
 - On startup, at most once a day, copy the database with SQLite's online backup and keep the latest 14 copies outside the repo.
 - Settings gains "Restore from export", which reads the `/api/export` JSON, previews the counts, backs up first, then replaces the data in one transaction.
+
+Built: backups are `%LOCALAPPDATA%\Noxyn\backups\noxyn-<Manila date>.db`, made on startup and pruned to the newest 14. `POST /api/restore/preview` checks a file and returns counts without changing anything; `POST /api/restore` makes a `-before-restore-` backup, then replaces tasks, schedule, notes, review cards, focus sessions and the Dojo and Career data (days, check-ins, dead links, settings, progress and user-added items) in one transaction. Courses are never touched (P8), and catalog (seed) Dojo and Career items stay as the catalog has them. A file with an unknown course code, duplicate ids, a card whose note is missing, a Dojo row pointing at a challenge or Career item that is neither in the file nor in the catalog, a date not written yyyy-MM-dd, an unknown check-in or Career status, or Dojo settings the Settings page would refuse is rejected whole. An export from before Dojo has no Dojo lists; restoring it keeps the current Dojo and Career data. A focus session whose task is not in the file (the export leaves out deleted tasks) keeps the session and drops the link; a Dojo check-in whose note is not in the file does the same.
 
 ### D3: Recurring tasks
 
@@ -52,7 +56,7 @@ One page for Sunday planning: finished last week, slipped, study minutes per cou
 
 ## To decide before starting
 
-- Where backups go (suggestion: `%LOCALAPPDATA%\Noxyn\backups`).
+- ~~Where backups go~~ Decided 2026-12-20: `%LOCALAPPDATA%\Noxyn\backups`, next to the database at `%LOCALAPPDATA%\Noxyn\noxyn.db`.
 - Whether the `.ics` parser is a package or a small hand-written reader. Test it against a real export first.
 
 ## Out of scope
@@ -61,8 +65,8 @@ Grades and honors planning (BELaude does this), OS notifications, sync between d
 
 ## Work split
 
-- [ ] D1 One-command start
-- [ ] D2 Backup and restore
+- [x] D1 One-command start
+- [x] D2 Backup and restore
 - [ ] D3 Recurring tasks
 - [ ] D4 Calendar file import
 - [ ] D5 Absence tracker

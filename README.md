@@ -9,6 +9,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 - **Calendar:** deadlines and class schedule in one view.
 - **Notes / reviewer:** Markdown notes per course and topic, with math, diagrams and code.
 - **Review and focus:** spaced-repetition cards from notes, a day timeline for time-blocking, and a Pomodoro focus timer with study stats.
+- **Your data stays safe:** the database is backed up once a day (latest 14 kept), and Settings can export everything as JSON or restore from an export.
 - **Dojo:** a daily CTF check-in (`/dojo`) that recommends external challenges, lessons and writeups across web, forensics, pwn, reversing, stego and OSINT. Noxyn only links out; you solve on the platform and check in with what you learned. It also has a streak, progress, a technique index and a Career tab of certifications, courses and competitions with résumé lines.
 - **Course tools:** small study tools per course, e.g. an automata simulator for CMSC 141, plus an F# theory lab: regex to minimal DFA and equivalence, grammar to CNF with CYK, a Turing machine, database normalization, an IEEE 754 float inspector and seeded practice exercises.
 
@@ -39,7 +40,7 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 
 ## Status
 
-M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. M3 is merged: fixes from the M2 review, spaced-repetition review cards (`/review`), note backlinks with `[[Note title]]`, a calendar day view with an inbox you can drag tasks from, and a focus timer with weekly stats (`/focus`). M4 adds the F# theory lab under Tools: regex lab, grammar lab, Turing machine, normalization lab, float inspector, and regex and key practice. M7 adds Dojo (`/dojo`, shortcut `g d`): a frozen daily set chosen by weekday and mode, check-ins that can become DOJO notes, warnings before live-malware or untrusted-binary links, and the Career tab (`/dojo/career`). Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
+M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. M3 is merged: fixes from the M2 review, spaced-repetition review cards (`/review`), note backlinks with `[[Note title]]`, a calendar day view with an inbox you can drag tasks from, and a focus timer with weekly stats (`/focus`). M4 adds the F# theory lab under Tools: regex lab, grammar lab, Turing machine, normalization lab, float inspector, and regex and key practice. M7 adds Dojo (`/dojo`, shortcut `g d`): a frozen daily set chosen by weekday and mode, check-ins that can become DOJO notes, warnings before live-malware or untrusted-binary links, and the Career tab (`/dojo/career`). M5 (daily use) has started: `start.ps1` runs everything on one port, and the database is backed up daily and can be restored from an export in Settings. Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
 
 Screenshots from a real browser pass are in [docs/screenshots/](docs/screenshots/).
 
@@ -50,12 +51,26 @@ Prerequisites: .NET 10 SDK and Node 24 on Windows 11.
 ```
 dotnet tool restore
 npm install --prefix web
+```
 
-dotnet run --project src/Noxyn.Api     # API on http://localhost:5180 (creates noxyn.db)
+**Daily use, one command:**
+
+```
+powershell -ExecutionPolicy Bypass -File start.ps1
+```
+
+It builds the UI, serves the app and the API together on <http://localhost:5190> and opens the browser. Ctrl+C stops it.
+
+**Development, two processes with hot reload:**
+
+```
+dotnet run --project src/Noxyn.Api     # API on http://localhost:5180
 npm run dev --prefix web               # UI on http://localhost:5173, proxies /api to the API
 ```
 
 Open <http://localhost:5173>. Press `Ctrl+K` for the command palette and `?` for shortcuts.
+
+The database is `%LOCALAPPDATA%\Noxyn\noxyn.db`, outside the repo, so deleting a checkout never loses it. The API creates it and applies migrations on every start. Set `Noxyn:DataDir` to move the folder. Daily backups go to `%LOCALAPPDATA%\Noxyn\backups`; to roll back, stop Noxyn and copy a backup over `noxyn.db`.
 
 Checks (all must pass before a commit):
 

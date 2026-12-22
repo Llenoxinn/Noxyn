@@ -11,6 +11,8 @@ import type {
   NoteSummary,
   ReviewCard,
   ReviewResult,
+  RestoreCounts,
+  RestoreResult,
   ReviewStats,
   ScheduleSlot,
   ScheduleSlotInput,
@@ -215,6 +217,20 @@ export function useClassroomAnnouncements() {
 // ---- export ----
 /** Plain URL for a download link: <a href={exportUrl}>. */
 export const exportUrl = `${API_BASE}/export`
+
+/** Checks an export file and counts what it holds. Changes nothing. */
+export function useRestorePreview() {
+  return useMutation({ mutationFn: (file: unknown) => api<RestoreCounts>('/restore/preview', { method: 'POST', body: file }) })
+}
+
+/** Replaces the data with an export file (the API backs up first), then refreshes every screen. */
+export function useRestore() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (file: unknown) => api<RestoreResult>('/restore', { method: 'POST', body: file }),
+    onSuccess: () => qc.invalidateQueries(),
+  })
+}
 
 // ---- review (spaced repetition) ----
 export function useReviewDue(courseCode?: string) {

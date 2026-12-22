@@ -23,7 +23,7 @@ public record DojoSettingsView(int ChallengeCount, List<string> WeekdayMap, List
 
 public static partial class DojoEndpoints
 {
-    private static readonly string[] WeekdayRules = ["stego-osint", "weakest", "review"];
+    internal static readonly string[] WeekdayRules = ["stego-osint", "weakest", "review"];
 
     [GeneratedRegex("[^a-z0-9]+")]
     private static partial Regex NonSlug();

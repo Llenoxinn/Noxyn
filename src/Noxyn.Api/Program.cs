@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Noxyn.Api.Classroom;
 using Noxyn.Api.Data;
 using Noxyn.Api.Dojo;
@@ -20,18 +22,36 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 
-builder.Services.AddDbContext<NoxynDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Noxyn") ?? "Data Source=noxyn.db"));
+builder.Services.AddSingleton<NoxynPaths>();
+builder.Services.AddSingleton<DatabaseBackup>();
+builder.Services.AddDbContext<NoxynDbContext>((sp, o) => o.UseSqlite(sp.GetRequiredService<NoxynPaths>().ConnectionString));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClassroomSource, SampleClassroomSource>();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// Every start, in any environment: make the day's backup, bring the schema up to date, purge old deleted tasks
+// and resync review cards.
 {
+    Directory.CreateDirectory(app.Services.GetRequiredService<NoxynPaths>().DataDir);
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<NoxynDbContext>();
+
+    // Before migrating, so a schema upgrade that goes wrong can be rolled back. A brand-new database has nothing to keep.
+    if (db.Database.GetAppliedMigrations().Any())
+    {
+        try
+        {
+            app.Services.GetRequiredService<DatabaseBackup>().RunDaily((SqliteConnection)db.Database.GetDbConnection());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException)
+        {
+            // A failed backup should not stop the app from opening; the next start tries again.
+            app.Logger.LogWarning(ex, "Daily database backup failed.");
+        }
+    }
+
     db.Database.Migrate();
     var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
     await TaskEndpoints.PurgeDeletedAsync(db, now);
@@ -49,8 +69,20 @@ app.MapReviewEndpoints();
 app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
+app.MapRestoreEndpoints();
 app.MapTheoryEndpoints();
 app.MapDojoEndpoints();
+
+// One-command start (start.ps1) points Noxyn:WebDist at the built UI, so the API serves the app on the same port.
+// Any path that is not a file and not /api gets index.html, so reloading a deep link such as /notes/3 works.
+if (app.Configuration["Noxyn:WebDist"] is { Length: > 0 } webDist && Directory.Exists(webDist))
+{
+    var files = new PhysicalFileProvider(Path.GetFullPath(webDist));
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+    app.MapFallback("/api/{**rest}", () => Results.NotFound());
+    app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = files });
+}
 
 app.Run();
 

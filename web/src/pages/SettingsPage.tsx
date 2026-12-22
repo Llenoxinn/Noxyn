@@ -5,6 +5,7 @@ import { exportUrl, useClassroomStatus } from '../api/hooks'
 import { PageHeader } from '../components/PageHeader'
 import { Badge, Card } from '../components/ui'
 import { DojoSettingsSection } from '../features/dojo/DojoSettingsSection'
+import { RestorePanel } from '../features/settings/RestorePanel'
 import { ScheduleEditor } from '../features/settings/ScheduleEditor'
 import '../features/settings/settings.css'
 import { ACCENT_PRESETS, THEMES, useAccent, useTheme } from '../lib/theme'
@@ -113,11 +114,17 @@ export function SettingsPage() {
 
         <Card role="region" aria-labelledby="set-data">
           <h2 id="set-data" className="set-section__title">Data</h2>
-          <p className="set-muted" style={{ marginBottom: 'var(--space-3)' }}>Download courses, tasks, schedule and notes as one JSON file.</p>
-          <a className="ui-btn ui-btn--secondary ui-btn--md set-link" href={exportUrl} download>
-            <span className="ui-btn__icon" aria-hidden="true"><Download size={16} /></span>
-            Export data
-          </a>
+          <p className="set-muted" style={{ marginBottom: 'var(--space-3)' }}>
+            Download everything as one JSON file, or restore from one. Noxyn also backs up the database once a day to %LOCALAPPDATA%\Noxyn\backups and keeps the
+            latest 14.
+          </p>
+          <div className="set-data-actions">
+            <a className="ui-btn ui-btn--secondary ui-btn--md set-link" href={exportUrl} download>
+              <span className="ui-btn__icon" aria-hidden="true"><Download size={16} /></span>
+              Export data
+            </a>
+            <RestorePanel />
+          </div>
         </Card>
 
         <Card role="region" aria-labelledby="set-about">

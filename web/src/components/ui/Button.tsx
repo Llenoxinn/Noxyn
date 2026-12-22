@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { Spinner } from './Spinner'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
@@ -11,6 +11,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode
   /** Shows a spinner and disables the button. */
   loading?: boolean
+  /** React 19 passes ref as a plain prop; it reaches the <button> through ...rest, e.g. to move focus. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function Button({
