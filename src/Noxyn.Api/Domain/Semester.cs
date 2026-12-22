@@ -11,4 +11,7 @@ public class Semester
     public int Id { get; set; } = SingletonId;
     public DateOnly? StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
+
+    /// <summary>What the owner calls it, at most 80 characters.</summary>
+    public string? Name { get; set; }
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Data;
@@ -20,7 +21,7 @@ public sealed record ExportFile(
     List<Note>? Notes,
     List<ReviewCard>? ReviewCards,
     List<FocusSession>? Focus,
-    SemesterDates? Semester = null,
+    RestoreSemester? Semester = null,
     List<DojoItem>? DojoItems = null,
     List<DojoDay>? DojoDays = null,
     List<DojoDayItem>? DojoDayItems = null,
@@ -29,6 +30,27 @@ public sealed record ExportFile(
     List<DojoDeadLink>? DojoDeadLinks = null,
     List<CareerItem>? CareerItems = null,
     List<CareerProgress>? CareerProgress = null);
+
+// System.Text.Json calls a setter only when the key is in the file, so this shape can tell "absent" (a file from
+// before the field: keep the current value) from null (back to the default).
+
+/// <summary>The semester in a file: the dates, and the name if the file has one.</summary>
+public sealed class RestoreSemester
+{
+    private readonly string? _name;
+
+    public DateOnly? StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
+
+    public string? Name
+    {
+        get => _name;
+        init => (_name, HasName) = (value, true);
+    }
+
+    [JsonIgnore]
+    public bool HasName { get; private init; }
+}
 
 /// <summary>DojoCheckIns and CareerProgress are null when the file has no Dojo part, because then Dojo stays as it is.</summary>
 public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress);
@@ -111,7 +133,13 @@ public static class RestoreEndpoints
             db.Notes.AddRange(file.Notes!);
             db.ReviewCards.AddRange(file.ReviewCards!);
             db.FocusSessions.AddRange(file.Focus!);
-            await SemesterEndpoints.SaveAsync(db, file.Semester ?? new SemesterDates(null, null));
+            // A file from before semesters has none: the current one stays.
+            if (file.Semester is { } semester)
+            {
+                var name = semester.HasName ? semester.Name : (await SemesterEndpoints.GetAsync(db)).Name;
+                await SemesterEndpoints.SaveAsync(db, new SemesterDates(semester.StartDate, semester.EndDate, name));
+            }
+
             await RestoreDojoAsync(db, dojo, file.Notes!.Select(n => n.Id).ToHashSet());
             await db.SaveChangesAsync();
 
@@ -405,6 +433,8 @@ public static class RestoreEndpoints
         {
             v.Add("file", "The semester ends before it starts.");
         }
+
+        v.MaxLength("file", "The semester name", f.Semester?.Name?.Trim(), SemesterEndpoints.MaxName);
 
         return v;
     }

@@ -77,10 +77,12 @@ export interface ScheduleSlot {
 }
 export type ScheduleSlotInput = Omit<ScheduleSlot, 'id'>
 
-/** The semester's first and last day, Manila "yyyy-MM-dd". Either may be null. */
+/** The semester's first and last day, Manila "yyyy-MM-dd", and its name. Any may be null. */
 export interface Semester {
   startDate: string | null
   endDate: string | null
+  /** At most 80 characters. PUT replaces the whole semester, so leaving it out clears it. */
+  name?: string | null
 }
 
 export interface NoteSummary {

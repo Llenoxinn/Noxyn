@@ -3,13 +3,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient, keys } from '../../api/hooks'
+import type { Semester } from '../../api/types'
 import { ToastProvider } from '../../components/ui'
 import { SemesterPanel } from './SemesterPanel'
 
 let puts: unknown[] = []
-let current = { startDate: '2026-01-26', endDate: '2026-05-29' }
+let current: Semester = { startDate: '2026-01-26', endDate: '2026-05-29' }
 
-function setup(semester = { startDate: '2026-01-26', endDate: '2026-05-29' }) {
+function setup(semester: Semester = { startDate: '2026-01-26', endDate: '2026-05-29' }) {
   puts = []
   current = semester
   const qc = createQueryClient(false)
@@ -45,6 +46,14 @@ describe('SemesterPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Save semester' }))
     await waitFor(() => expect(puts).toEqual([{ url: '/api/semester', body: { startDate: '2026-01-26', endDate: '2026-06-05' } }]))
     expect(await screen.findByText('Semester saved')).toBeInTheDocument()
+  })
+
+  it('saving sends the saved name back, so it is not wiped', async () => {
+    const user = userEvent.setup()
+    setup({ startDate: '2026-01-26', endDate: '2026-05-29', name: '2nd Sem' })
+    await screen.findByDisplayValue('2026-01-26')
+    await user.click(screen.getByRole('button', { name: 'Save semester' }))
+    await waitFor(() => expect(puts).toEqual([{ url: '/api/semester', body: { startDate: '2026-01-26', endDate: '2026-05-29', name: '2nd Sem' } }]))
   })
 
   it('an empty field saves as no date', async () => {
