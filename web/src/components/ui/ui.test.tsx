@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -69,7 +69,7 @@ describe('Toast', () => {
     expect(screen.getByText('Task completed')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     expect(onUndo).toHaveBeenCalledTimes(1)
-    expect(screen.queryByText('Task completed')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText('Task completed')).not.toBeInTheDocument())
   })
 })
 
