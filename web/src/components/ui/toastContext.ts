@@ -1,7 +1,12 @@
 import { createContext, useContext } from 'react'
+import type { ReactNode } from 'react'
 
 export interface ToastOptions {
   message: string
+  /** A second line under the message. */
+  sub?: string
+  /** Drawn instead of the tick, e.g. a course mark. */
+  mark?: ReactNode
   /** Optional button, e.g. { label: 'Undo', onClick } . Clicking it dismisses the message. */
   action?: { label: string; onClick: () => void }
   /** Auto-dismiss in ms. Default 6000 with an action, 3200 without. */

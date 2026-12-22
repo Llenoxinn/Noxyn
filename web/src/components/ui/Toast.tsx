@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { burn } from '../../lib/burn'
 import { Sound } from '../../lib/sound'
-import { BackIcon, TickIcon, TornEdge } from '../../nx/icons'
+import { Slip } from '../../nx/Slip'
 import { SlipHostContext, ToastContext } from './toastContext'
 import type { ToastEntry, ToastFn } from './toastContext'
 
@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [on, el])
 
-  const content = entry && <Slip key={entry.id} entry={entry} onDismiss={dismiss} />
+  const content = entry && <PrintedSlip key={entry.id} entry={entry} onDismiss={dismiss} />
 
   return (
     <SlipHostContext.Provider value={setHost}>
@@ -70,34 +70,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 }
 
-function Slip({ entry, onDismiss }: { entry: ToastEntry; onDismiss: (id: number) => void }) {
+function PrintedSlip({ entry, onDismiss }: { entry: ToastEntry; onDismiss: (id: number) => void }) {
   const bad = entry.tone === 'danger'
   const { action } = entry
   return (
-    <>
-      <div className={`slipin ${bad ? 'bad' : ''}`} role={bad ? 'alert' : undefined}>
-        <span className="slipm">{bad ? <b>!</b> : <TickIcon />}</span>
-        <span>
-          <b>{entry.message}</b>
-        </span>
-        {action && (
-          <button
-            type="button"
-            className="undo"
-            onClick={() => {
-              // The button goes away with the slip: keep the keyboard on the page, not lost on <body>.
-              document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
-              action.onClick()
-              onDismiss(entry.id)
-              Sound.play('undo')
-            }}
-          >
-            {action.label === 'Undo' && <BackIcon />}
-            {action.label}
-          </button>
-        )}
-      </div>
-      <TornEdge />
-    </>
+    <Slip
+      title={entry.message}
+      sub={entry.sub}
+      mark={entry.mark}
+      bad={bad}
+      role={bad ? 'alert' : undefined}
+      action={action?.label}
+      onAction={() => {
+        // The button goes away with the slip: keep the keyboard on the page, not lost on <body>.
+        document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true })
+        action?.onClick()
+        onDismiss(entry.id)
+        Sound.play('undo')
+      }}
+    />
   )
 }
