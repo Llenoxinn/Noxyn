@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { COURSE_IDS, palette, ratio } from '../design/themes'
 import { THEMES, resolveTheme, useAccent, useTheme } from '../lib/theme'
 import { Mark } from '../nx/Mark'
-import { SecHead } from '../nx/SecHead'
+import { Box } from './Box'
+import { SystemControls } from './SystemControls'
 
 /**
  * Development only (/dev/system): the prototype's #system page drawn with the app's real tokens and parts,
@@ -29,15 +30,6 @@ const SWATCHES: [string, string?][] = [
 
 const SAY: Record<string, string> = { text: 'Midterm reviewer', muted: 'CMSC 141, problem set', faint: 'Not connected', accent: 'Open calendar', danger: '2 days late', warning: '14:00' }
 const GROUNDS: [string, string][] = [['bg', 'page'], ['surface', 'surface'], ['surface2', 'surface 2']]
-
-function Box({ id, title, note, full, children }: { id: string; title: string; note: string; full?: boolean; children: React.ReactNode }) {
-  return (
-    <section className={full ? 'sys full' : 'sys'} data-sys={id}>
-      <SecHead name={`${title}/`} note={note} />
-      {children}
-    </section>
-  )
-}
 
 /** The live value of a token, read from <html>. */
 const token = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${n}`).trim()
@@ -189,6 +181,7 @@ export function SystemPage() {
             ))}
           </div>
         </Box>
+        <SystemControls />
       </div>
     </>
   )
