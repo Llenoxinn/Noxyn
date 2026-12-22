@@ -9,7 +9,7 @@ Every screen of Noxyn works for real on the owner's laptop. Tasks, the class sch
 Apple-like minimal: system-feeling, soft surfaces, generous spacing, quiet color, one accent, crisp type, light and dark. UI agents load and apply these skills before writing UI: `apple-design`, `minimalist-ui`, `frontend-design:frontend-design`, `impeccable`, `no-ai-design-slop`, `craft`, `better-ui`, `better-typography`, `better-colors`, `better-accessibility`, `emil-design-eng`, `responsive-design`. Where they conflict, the Apple-like minimal direction wins, then accessibility.
 
 - **Type:** the system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif`) and a mono for codes, times and code blocks. No web-font download.
-- **Tokens:** every color, radius, space, shadow and duration is a CSS custom property in `web/src/styles/tokens.css`, with light and dark values. Theme follows the system and can be overridden in Settings.
+- **Tokens:** every color, radius, space, shadow and duration is a CSS custom property. Colours come from the five palettes in `web/src/design/themes.ts` and are written onto `<html>`; `web/src/styles/tokens.css` keeps spacing, radii, motion and the older token names as aliases. Theme follows the system and can be overridden in Settings.
 - **Course colors:** each of the 7 courses has one muted color token, used as a small dot or bar and never as a large fill.
 - **Motion:** short (120–240 ms) and purposeful, and respects `prefers-reduced-motion`.
 - **Layout:** sidebar navigation on wide screens, and a bottom tab bar under 768 px. No horizontal scroll at 360 px.
@@ -76,7 +76,7 @@ The sample Classroom data comes from a `SampleClassroomSource` class behind an `
 9. **Apps `/apps`:** a launcher for the owner's other projects, each a card with name, one-line description, an "Open" button (live URL, new tab, `rel="noopener"`) and a GitHub link. The data lives in one typed file, `web/src/data/apps.ts`, so adding an app is one edit. Sidebar item "Apps". Initial entries:
    - **BELaude**: "Plan your path to Latin honors at UP: the semester GWA you need." Live at https://belaude.vercel.app, repo https://github.com/Llenoxinn/BELaude.
    - **Sylvi** (local folder `ricus`): "Lay out and print true-size ID photo packages." No live URL yet, so the card shows "Not deployed" and offers only the repo link, https://github.com/Llenoxinn/sylvi.
-10. **Settings `/settings`:** weekly class schedule editor, theme (System, Light, Dark; stored in `localStorage` as a per-device preference), and Export data (downloads `/api/export`).
+10. **Settings `/settings`:** weekly class schedule editor, theme (System, Green, Dark, Midnight, Rose, Paper, plus a custom accent; stored in `localStorage` as a per-device preference. System is Green when Windows is light and Dark when it is dark, and is the default), and Export data (downloads `/api/export`).
 
 ## Libraries (P9)
 
