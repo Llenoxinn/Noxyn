@@ -8,6 +8,7 @@ import type {
   ClassroomItem,
   ClassroomStatus,
   Course,
+  CourseLook,
   Note,
   NoteFilters,
   NoteInput,
@@ -62,6 +63,16 @@ export function useSemesterCourses() {
     queryFn: () => api<Course[]>('/courses'),
     staleTime: Infinity,
     select: (courses: Course[]) => (Array.isArray(courses) ? courses.filter(isSemesterCourse) : courses),
+  })
+}
+
+/** Changes a course's mark and colour, the only editable parts (P8). */
+export function useUpdateCourse() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ code, look }: { code: string; look: CourseLook }) =>
+      api<Course>(`/courses/${encodeURIComponent(code)}`, { method: 'PATCH', body: look }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.courses }),
   })
 }
 

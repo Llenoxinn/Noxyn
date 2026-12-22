@@ -108,7 +108,7 @@ export function RestorePanel() {
             {preview.data!.dojoCheckIns === null
               ? 'Restoring replaces your current tasks, schedule, notes, review cards and focus sessions. This file is from before Dojo, so Dojo and Career stay as they are.'
               : 'Restoring replaces your current tasks, schedule, notes, review cards, focus sessions, Dojo and Career.'}{' '}
-            Courses stay as they are. A backup of the database is saved first.
+            Course codes and titles stay as they are; their marks and colours come from the file, if it has them. A backup of the database is saved first.
           </p>
           <div className="set-restore__actions">
             <Button ref={replaceButton} variant="danger" loading={restore.isPending} onClick={confirm}>

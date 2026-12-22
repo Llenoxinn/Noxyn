@@ -8,6 +8,15 @@ export interface Course {
   type: 'GE' | 'Major' | 'PE' | 'Practice'
   units: number
   credited: boolean
+  /** The chosen pixel mark (a key of MARKS in design/marks.ts) and "#rrggbb" colour; null means the default. */
+  mark?: string | null
+  color?: string | null
+}
+
+/** PATCH /api/courses/{code}: send both; null goes back to the default. */
+export interface CourseLook {
+  mark: string | null
+  color: string | null
 }
 
 /** GET /api/backups/latest. */

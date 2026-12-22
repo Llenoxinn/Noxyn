@@ -11,11 +11,11 @@ using Noxyn.Api.Review;
 namespace Noxyn.Api.Endpoints;
 
 /// <summary>
-/// The JSON that GET /api/export writes. Courses are fixed data (P8), so a restore reads them but never changes them.
+/// The JSON that GET /api/export writes. Courses are fixed data (P8), so a restore takes only their mark and colour from the file.
 /// The Dojo and Career lists come all together or not at all: an export from before Dojo has none of them.
 /// </summary>
 public sealed record ExportFile(
-    List<Course>? Courses,
+    List<RestoreCourse>? Courses,
     List<TaskItem>? Tasks,
     List<ScheduleSlot>? Schedule,
     List<Note>? Notes,
@@ -31,8 +31,35 @@ public sealed record ExportFile(
     List<CareerItem>? CareerItems = null,
     List<CareerProgress>? CareerProgress = null);
 
-// System.Text.Json calls a setter only when the key is in the file, so this shape can tell "absent" (a file from
+// System.Text.Json calls a setter only when the key is in the file, so these two shapes can tell "absent" (a file from
 // before the field: keep the current value) from null (back to the default).
+
+/// <summary>What a restore reads from a course: the code, and the mark and colour if the file has them.</summary>
+public sealed class RestoreCourse
+{
+    private readonly string? _mark;
+    private readonly string? _color;
+
+    public string? Code { get; init; }
+
+    public string? Mark
+    {
+        get => _mark;
+        init => (_mark, HasMark) = (value, true);
+    }
+
+    public string? Color
+    {
+        get => _color;
+        init => (_color, HasColor) = (value, true);
+    }
+
+    [JsonIgnore]
+    public bool HasMark { get; private init; }
+
+    [JsonIgnore]
+    public bool HasColor { get; private init; }
+}
 
 /// <summary>The semester in a file: the dates, and the name if the file has one.</summary>
 public sealed class RestoreSemester
@@ -126,6 +153,15 @@ public static class RestoreEndpoints
             foreach (var s in file.Focus!.Where(s => s.TaskId is { } id && !taskIds.Contains(id)))
             {
                 s.TaskId = null;
+            }
+
+            var courses = await db.Courses.Where(c => c.Type != CourseType.Practice).ToDictionaryAsync(c => c.Code);
+            foreach (var c in file.Courses!)
+            {
+                if (c.Code is { } code && courses.TryGetValue(code, out var course))
+                {
+                    CourseEndpoints.Apply(course, c.HasMark ? c.Mark : course.Mark, c.HasColor ? c.Color : course.Color);
+                }
             }
 
             db.Tasks.AddRange(file.Tasks!);
@@ -354,7 +390,7 @@ public static class RestoreEndpoints
             return v;
         }
 
-        if (f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!))
+        if (f.Courses.Contains(null!) || f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!))
         {
             v.Add("file", "The lists must not contain empty (null) items.");
             return v;
@@ -376,6 +412,11 @@ public static class RestoreEndpoints
             {
                 v.Add("file", $"{what} ids must be positive and unique.");
             }
+        }
+
+        foreach (var c in f.Courses)
+        {
+            CourseEndpoints.ValidateLook(v, "file", "file", c.Mark, c.Color);
         }
 
         Ids("Task", f.Tasks.Select(t => t.Id));
