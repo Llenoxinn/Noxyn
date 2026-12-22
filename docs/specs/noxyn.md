@@ -2,7 +2,7 @@
 
 ## Goal
 
-One local app for the 2nd Year, 2nd Semester courses: see what is due, track tasks, view a calendar, review notes and use small course tools. It replaces checking UVEC, Google Classroom and separate notes one by one.
+One local app for the 2nd Year, 2nd Semester courses: see what is due, track tasks, view a calendar, review notes and use small course tools. It replaces checking UVEC, Google Classroom and separate notes one by one. It also has Dojo, a daily security-practice area that may outlive the semester (see [m7-dojo.md](m7-dojo.md)).
 
 ## Decisions (2026-12-08)
 
@@ -47,6 +47,7 @@ Each milestone gets its own `docs/specs/<name>.md` before work starts.
 - [x] **M4: Theory lab in F#.** Regex, grammar, Turing machine, normalization and float tools, plus generated practice. The owner walkthrough is still pending. See [m4-theory-lab.md](m4-theory-lab.md).
 - [ ] **M5: Daily use.** One-command start, backups, recurring tasks, calendar file import, absences, resources, exam mode and weekly review. In progress: D1 (one-command start), D2 (backup and restore) and D3 (recurring tasks) are built. See [m5-daily-use.md](m5-daily-use.md).
 - [ ] **M6: Classroom sync.** Import coursework as tasks, keyed by Classroom IDs so a re-sync never duplicates, with announcements and a "Sync now" button. Needs M0 first.
+- [x] **M7: Dojo.** A daily CTF check-in that recommends external challenges, lessons and writeups (it never hosts them), with check-in reflections, ladders, a streak, a technique index and a Career tab. The owner walkthrough is still pending. See [m7-dojo.md](m7-dojo.md).
 
 ## Out of scope (needs an explicit request)
 

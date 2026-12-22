@@ -19,12 +19,20 @@ public static class ExportEndpoints
             var reviewCards = await db.ReviewCards.AsNoTracking().OrderBy(c => c.NoteId).ThenBy(c => c.CardKey).ToListAsync();
             var focus = await db.FocusSessions.AsNoTracking().OrderBy(f => f.Id).ToListAsync();
             var semester = await SemesterEndpoints.GetAsync(db);
+            var dojoItems = await db.DojoItems.AsNoTracking().OrderBy(i => i.Id).ToListAsync();
+            var dojoDays = await db.DojoDays.AsNoTracking().OrderBy(d => d.Date).ToListAsync();
+            var dojoDayItems = await db.DojoDayItems.AsNoTracking().OrderBy(i => i.Id).ToListAsync();
+            var dojoCheckIns = await db.DojoCheckIns.AsNoTracking().OrderBy(c => c.Id).ToListAsync();
+            var dojoSettings = await db.DojoSettings.AsNoTracking().ToListAsync();
+            var dojoDeadLinks = await db.DojoDeadLinks.AsNoTracking().OrderBy(d => d.Id).ToListAsync();
+            var careerItems = await db.CareerItems.AsNoTracking().OrderBy(i => i.Id).ToListAsync();
+            var careerProgress = await db.CareerProgress.AsNoTracking().OrderBy(p => p.ItemId).ToListAsync();
 
             // The owner lives in Asia/Manila (UTC+8, no DST), so name the file by the Manila date.
             var date = clock.GetUtcNow().AddHours(8).ToString("yyyy-MM-dd");
             http.Response.Headers.ContentDisposition = $"attachment; filename=\"noxyn-export-{date}.json\"";
 
-            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus, semester });
+            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus, semester, dojoItems, dojoDays, dojoDayItems, dojoCheckIns, dojoSettings, dojoDeadLinks, careerItems, careerProgress });
         });
     }
 }

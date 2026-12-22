@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Noxyn.Api.Dojo;
 using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Data;
@@ -12,6 +13,14 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
     public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
     public DbSet<FocusSession> FocusSessions => Set<FocusSession>();
     public DbSet<Semester> Semesters => Set<Semester>();
+    public DbSet<DojoItem> DojoItems => Set<DojoItem>();
+    public DbSet<DojoDay> DojoDays => Set<DojoDay>();
+    public DbSet<DojoDayItem> DojoDayItems => Set<DojoDayItem>();
+    public DbSet<DojoCheckIn> DojoCheckIns => Set<DojoCheckIn>();
+    public DbSet<DojoSettings> DojoSettings => Set<DojoSettings>();
+    public DbSet<DojoDeadLink> DojoDeadLinks => Set<DojoDeadLink>();
+    public DbSet<CareerItem> CareerItems => Set<CareerItem>();
+    public DbSet<CareerProgress> CareerProgress => Set<CareerProgress>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -66,6 +75,34 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
             e.HasOne<Course>().WithMany().HasForeignKey(f => f.CourseCode).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<TaskItem>().WithMany().HasForeignKey(f => f.TaskId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(f => f.StartedAt);
+        });
+
+        modelBuilder.Entity<DojoItem>(e => e.HasIndex(i => new { i.Category, i.Kind, i.Rung }));
+
+        modelBuilder.Entity<DojoDay>(e =>
+        {
+            e.HasIndex(d => d.Date).IsUnique();
+            e.HasMany(d => d.Items).WithOne().HasForeignKey(i => i.DayId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DojoDayItem>(e => e.HasOne<DojoItem>().WithMany().HasForeignKey(i => i.ItemId).OnDelete(DeleteBehavior.Restrict));
+
+        modelBuilder.Entity<DojoCheckIn>(e =>
+        {
+            e.HasOne<DojoItem>().WithMany().HasForeignKey(c => c.ItemId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Note>().WithMany().HasForeignKey(c => c.NoteId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(c => new { c.ItemId, c.CreatedAt });
+            e.HasIndex(c => c.Date);
+        });
+
+        modelBuilder.Entity<DojoSettings>(e => e.Property(s => s.Id).ValueGeneratedNever());
+
+        modelBuilder.Entity<DojoDeadLink>(e => e.HasOne<DojoItem>().WithMany().HasForeignKey(d => d.ItemId).OnDelete(DeleteBehavior.Cascade));
+
+        modelBuilder.Entity<CareerProgress>(e =>
+        {
+            e.HasKey(p => p.ItemId);
+            e.HasOne<CareerItem>().WithMany().HasForeignKey(p => p.ItemId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

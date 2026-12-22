@@ -1,4 +1,4 @@
-import { AppWindow, CalendarDays, CheckSquare, GraduationCap, Layers, NotebookText, Sun, Timer } from 'lucide-react'
+import { AppWindow, CalendarDays, CheckSquare, GraduationCap, Layers, NotebookText, Sun, Swords, Timer } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface NavItem {
@@ -14,6 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/notes', label: 'Notes', icon: NotebookText },
   { to: '/review', label: 'Review', icon: Layers },
+  { to: '/dojo', label: 'Dojo', icon: Swords },
   { to: '/classroom', label: 'Classroom', icon: GraduationCap },
   { to: '/apps', label: 'Apps', icon: AppWindow },
   { to: '/focus', label: 'Focus', icon: Timer },

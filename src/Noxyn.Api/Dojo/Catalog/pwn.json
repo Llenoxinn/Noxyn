@@ -1,0 +1,1663 @@
+[
+  {
+    "id": "pc-linux-luminarium",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "pwn.college",
+    "title": "Linux Luminarium",
+    "url": "https://pwn.college/linux-luminarium/",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 180,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "The Linux command line every pwn challenge assumes",
+    "pairs": [
+      "otw-bandit-0",
+      "otw-bandit-5"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pc-computing-101",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "pwn.college",
+    "title": "Computing 101",
+    "url": "https://pwn.college/computing-101/",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 180,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "How programs, memory and assembly actually work",
+    "pairs": [
+      "px-stack-zero"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-assembly",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: Intro to x86-64 assembly",
+    "url": "https://guyinatuxedo.github.io/01-intro_assembly/assembly/index.html",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "Registers, the stack and calling conventions",
+    "pairs": [
+      "px-stack-zero",
+      "ng-csaw18-boi"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-gdb-gef",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: gdb with gef",
+    "url": "https://guyinatuxedo.github.io/02-intro_tooling/gdb-gef/index.html",
+    "rung": 4,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "gdb"
+    ],
+    "learn": "Breakpoints, stepping and reading the stack in gdb",
+    "pairs": [
+      "px-stack-one",
+      "ng-tamu19-pwn1"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-pwntools",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: pwntools",
+    "url": "https://guyinatuxedo.github.io/02-intro_tooling/pwntools/index.html",
+    "rung": 5,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "linux",
+      "pwntools"
+    ],
+    "learn": "Scripting exploits with pwntools",
+    "pairs": [
+      "ng-csaw18-boi",
+      "ng-tamu19-pwn1"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pwntools-intro",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "pwntools",
+    "title": "pwntools: Getting started",
+    "url": "https://docs.pwntools.com/en/stable/intro.html",
+    "rung": 6,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "linux",
+      "pwntools"
+    ],
+    "learn": "Tubes, packing and ELF helpers",
+    "pairs": [
+      "ng-csaw16-warmup"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pc-binary-exploitation",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "pwn.college",
+    "title": "Intro to Cybersecurity: Binary Exploitation",
+    "url": "https://pwn.college/intro-to-cybersecurity/binary-exploitation/",
+    "rung": 7,
+    "difficulty": 2,
+    "estMinutes": 240,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "Guided memory-corruption levels in a browser dojo",
+    "pairs": [
+      "px-stack-two",
+      "ng-csaw18-getit"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-mitigation-nx",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: NX",
+    "url": "https://guyinatuxedo.github.io/6.1-mitigation_nx/index.html",
+    "rung": 8,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Why the stack is not executable and what that forces",
+    "pairs": [
+      "ng-csaw17-pilot"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-mitigation-aslr-pie",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: ASLR and PIE",
+    "url": "https://guyinatuxedo.github.io/5.1-mitigation_aslr_pie/index.html",
+    "rung": 9,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "Address randomization and why you need leaks",
+    "pairs": [
+      "ng-csaw19-babyboi"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-mitigation-canary",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: Stack canaries",
+    "url": "https://guyinatuxedo.github.io/7.1-mitigation_canary/index.html",
+    "rung": 10,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [],
+    "learn": "How canaries detect overflows and how leaks defeat them",
+    "pairs": [
+      "ng-dcquals19-speedrun1"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-guide",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: Beginners' guide",
+    "url": "https://ropemporium.com/guide.html",
+    "rung": 11,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [],
+    "learn": "Gadgets, calling conventions and building your first ROP chain",
+    "pairs": [
+      "rop-ret2win",
+      "rop-split"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-fmt-strings",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Nightmare: Format strings",
+    "url": "https://guyinatuxedo.github.io/fmt.html",
+    "rung": 12,
+    "difficulty": 3,
+    "estMinutes": 40,
+    "requires": [],
+    "learn": "Reading and writing memory with printf",
+    "pairs": [
+      "px-format-zero",
+      "ng-backdoor17-bbpwn"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pc-rop",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "pwn.college",
+    "title": "Program Security: Return Oriented Programming",
+    "url": "https://pwn.college/program-security/return-oriented-programming/",
+    "rung": 13,
+    "difficulty": 3,
+    "estMinutes": 300,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "ROP at scale with guided levels",
+    "pairs": [
+      "rop-callme"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "pc-format-string",
+    "kind": "lesson",
+    "category": "pwn",
+    "platform": "pwn.college",
+    "title": "Software Exploitation: Format String Exploits",
+    "url": "https://pwn.college/software-exploitation/format-string-exploits/",
+    "rung": 14,
+    "difficulty": 4,
+    "estMinutes": 300,
+    "requires": [
+      "account:pwncollege"
+    ],
+    "learn": "Format string exploitation in depth",
+    "pairs": [
+      "px-format-two"
+    ],
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-bandit-0",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Bandit Level 0",
+    "url": "https://overthewire.org/wargames/bandit/bandit0.html",
+    "rung": 1,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "ssh"
+    ],
+    "learn": "Log in over SSH and read a file",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-bandit-5",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Bandit Level 5",
+    "url": "https://overthewire.org/wargames/bandit/bandit5.html",
+    "rung": 2,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "ssh"
+    ],
+    "learn": "find with size and permission filters",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-zero",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack Zero",
+    "url": "https://exploit.education/phoenix/stack-zero/",
+    "rung": 3,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Overflow a buffer to change an adjacent variable",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "kr-fd",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.kr",
+    "title": "pwnable.kr: fd",
+    "url": "https://pwnable.kr/play.php",
+    "rung": 4,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "account:pwnablekr",
+      "ssh"
+    ],
+    "learn": "File descriptors and argv",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-bandit-9",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Bandit Level 9",
+    "url": "https://overthewire.org/wargames/bandit/bandit9.html",
+    "rung": 5,
+    "difficulty": 1,
+    "estMinutes": 20,
+    "requires": [
+      "ssh"
+    ],
+    "learn": "strings and grep on binary data",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "kr-collision",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.kr",
+    "title": "pwnable.kr: collision",
+    "url": "https://pwnable.kr/play.php",
+    "rung": 6,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "account:pwnablekr",
+      "ssh"
+    ],
+    "learn": "Hash collision with integer packing",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw18-boi",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "CSAW 2018: boi",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/04-bof_variable/csaw18_boi",
+    "rung": 7,
+    "difficulty": 1,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Overwrite a stack variable to pass a check",
+    "writeupUrl": "https://guyinatuxedo.github.io/04-bof_variable/csaw18_boi/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-one",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack One",
+    "url": "https://exploit.education/phoenix/stack-one/",
+    "rung": 8,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Overwrite a variable with an exact value (endianness)",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "kr-bof",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.kr",
+    "title": "pwnable.kr: bof",
+    "url": "https://pwnable.kr/play.php",
+    "rung": 9,
+    "difficulty": 1,
+    "estMinutes": 45,
+    "requires": [
+      "account:pwnablekr",
+      "ssh"
+    ],
+    "learn": "Classic overflow of a local variable",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-bandit-12",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Bandit Level 12",
+    "url": "https://overthewire.org/wargames/bandit/bandit12.html",
+    "rung": 10,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "ssh"
+    ],
+    "learn": "Repeated decompression from a hexdump",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "kr-passcode",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.kr",
+    "title": "pwnable.kr: passcode",
+    "url": "https://pwnable.kr/play.php",
+    "rung": 11,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "account:pwnablekr",
+      "ssh"
+    ],
+    "learn": "scanf without & to overwrite the GOT",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tamu19-pwn1",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "TAMU 2019: pwn1",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/04-bof_variable/tamu19_pwn1",
+    "rung": 12,
+    "difficulty": 1,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Answer prompts, then overflow into a compared variable",
+    "writeupUrl": "https://guyinatuxedo.github.io/04-bof_variable/tamu19_pwn1/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-two",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack Two",
+    "url": "https://exploit.education/phoenix/stack-two/",
+    "rung": 13,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Overflow via an environment variable",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-narnia-0",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Narnia Level 0",
+    "url": "https://overthewire.org/wargames/narnia/narnia0.html",
+    "rung": 14,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "ssh",
+      "gdb"
+    ],
+    "learn": "Overwrite a variable on the stack to get a shell",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-sys-elf-bof-1",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "rootme",
+    "title": "ELF x86 - Stack buffer overflow basic 1",
+    "url": "https://www.root-me.org/en/Challenges/App-System/ELF-x86-Stack-buffer-overflow-basic-1",
+    "rung": 15,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [
+      "account:rootme",
+      "ssh"
+    ],
+    "learn": "Overflow a buffer to change a check",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tw17-justdoit",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "TokyoWesterns 2017: just do it",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/04-bof_variable/tw17_justdoit",
+    "rung": 16,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Overwrite a pointer to leak the flag",
+    "writeupUrl": "https://guyinatuxedo.github.io/04-bof_variable/tw17_justdoit/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-three",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack Three",
+    "url": "https://exploit.education/phoenix/stack-three/",
+    "rung": 17,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Overwrite a function pointer",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw16-warmup",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "CSAW 2016: warmup",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/05-bof_callfunction/csaw16_warmup",
+    "rung": 18,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Return into a win function",
+    "writeupUrl": "https://guyinatuxedo.github.io/05-bof_callfunction/csaw16_warmup/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rm-sys-elf-bof-2",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "rootme",
+    "title": "ELF x86 - Stack buffer overflow basic 2",
+    "url": "https://www.root-me.org/en/Challenges/App-System/ELF-x86-Stack-buffer-overflow-basic-2",
+    "rung": 19,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "account:rootme",
+      "ssh"
+    ],
+    "learn": "Overwrite a function pointer",
+    "verified": "manual",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-four",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack Four",
+    "url": "https://exploit.education/phoenix/stack-four/",
+    "rung": 20,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Overwrite the saved return address",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-ret2win",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: ret2win",
+    "url": "https://ropemporium.com/challenge/ret2win.html",
+    "rung": 21,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Your first controlled return",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw18-getit",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "CSAW 2018: get it",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/05-bof_callfunction/csaw18_getit",
+    "rung": 22,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "ret2win with stack alignment",
+    "writeupUrl": "https://guyinatuxedo.github.io/05-bof_callfunction/csaw18_getit/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-bandit-18",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Bandit Level 18",
+    "url": "https://overthewire.org/wargames/bandit/bandit18.html",
+    "rung": 23,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "ssh"
+    ],
+    "learn": "Run commands when .bashrc logs you out",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-narnia-1",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Narnia Level 1",
+    "url": "https://overthewire.org/wargames/narnia/narnia1.html",
+    "rung": 24,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "ssh",
+      "gdb"
+    ],
+    "learn": "Execute shellcode from an environment variable",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tu17-vulnchat",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "TUCTF 2017: vulnchat",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/05-bof_callfunction/tu17_vulnchat",
+    "rung": 25,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Chain two overflows to redirect execution",
+    "writeupUrl": "https://guyinatuxedo.github.io/05-bof_callfunction/tu17_vulnchat/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-five",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack Five",
+    "url": "https://exploit.education/phoenix/stack-five/",
+    "rung": 26,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Jump to your own shellcode",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw17-pilot",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "CSAW 2017: pilot",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/06-bof_shellcode/csaw17_pilot",
+    "rung": 27,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Shellcode on the stack with a leaked address",
+    "writeupUrl": "https://guyinatuxedo.github.io/06-bof_shellcode/csaw17_pilot/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-split",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: split",
+    "url": "https://ropemporium.com/challenge/split.html",
+    "rung": 28,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Call system() with a string already in the binary",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tamu19-pwn3",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "TAMU 2019: pwn3",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/06-bof_shellcode/tamu19_pwn3",
+    "rung": 29,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Shellcode with a stack address leak",
+    "writeupUrl": "https://guyinatuxedo.github.io/06-bof_shellcode/tamu19_pwn3/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-bandit-23",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Bandit Level 23",
+    "url": "https://overthewire.org/wargames/bandit/bandit23.html",
+    "rung": 30,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "ssh"
+    ],
+    "learn": "Abuse a cron job running your script",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-format-zero",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Format Zero",
+    "url": "https://exploit.education/phoenix/format-zero/",
+    "rung": 31,
+    "difficulty": 2,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Format string basics",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-narnia-2",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Narnia Level 2",
+    "url": "https://overthewire.org/wargames/narnia/narnia2.html",
+    "rung": 32,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "ssh",
+      "gdb"
+    ],
+    "learn": "Classic stack overflow to shellcode",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-callme",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: callme",
+    "url": "https://ropemporium.com/challenge/callme.html",
+    "rung": 33,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Call several functions with arguments in order",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-stack-six",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Stack Six",
+    "url": "https://exploit.education/phoenix/stack-six/",
+    "rung": 34,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Off-by-one overwrite of a saved frame pointer",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-pico18-echo",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "picoCTF 2018: echooo",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/10-fmt_strings/pico18_echo",
+    "rung": 35,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Leak the flag off the stack with %s",
+    "writeupUrl": "https://guyinatuxedo.github.io/10-fmt_strings/pico18_echo/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-format-one",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Format One",
+    "url": "https://exploit.education/phoenix/format-one/",
+    "rung": 36,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Write memory with a format string",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "tw-start",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.tw",
+    "title": "pwnable.tw: Start",
+    "url": "https://pwnable.tw/challenge/#1",
+    "rung": 37,
+    "difficulty": 3,
+    "estMinutes": 120,
+    "requires": [
+      "account:pwnabletw",
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Tiny binary: leak the stack, then shellcode",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-csaw19-babyboi",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "CSAW 2019: babyboi",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/08-bof_dynamic/csaw19_babyboi",
+    "rung": 38,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "ret2libc with a given libc leak",
+    "writeupUrl": "https://guyinatuxedo.github.io/08-bof_dynamic/csaw19_babyboi/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-write4",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: write4",
+    "url": "https://ropemporium.com/challenge/write4.html",
+    "rung": 39,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Write a string into memory with gadgets",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-h3-time",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "H3 2019: time",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/09-bad_seed/h3_time",
+    "rung": 40,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Predict rand() seeded with time",
+    "writeupUrl": "https://guyinatuxedo.github.io/09-bad_seed/h3_time/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "tw-orw",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.tw",
+    "title": "pwnable.tw: orw",
+    "url": "https://pwnable.tw/challenge/#2",
+    "rung": 41,
+    "difficulty": 3,
+    "estMinutes": 120,
+    "requires": [
+      "account:pwnabletw",
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Shellcode under a seccomp open/read/write filter",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-backdoor17-bbpwn",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "BackdoorCTF 2017: bbpwn",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/10-fmt_strings/backdoor17_bbpwn",
+    "rung": 42,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "GOT overwrite with a format string",
+    "writeupUrl": "https://guyinatuxedo.github.io/10-fmt_strings/backdoor17_bbpwn/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-format-two",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Format Two",
+    "url": "https://exploit.education/phoenix/format-two/",
+    "rung": 43,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Arbitrary write with %n",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "otw-narnia-3",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "overthewire",
+    "title": "Narnia Level 3",
+    "url": "https://overthewire.org/wargames/narnia/narnia3.html",
+    "rung": 44,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "ssh",
+      "gdb"
+    ],
+    "learn": "Overflow a filename buffer to redirect a file copy",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-dcquals19-speedrun1",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "DEF CON Quals 2019: speedrun-001",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/07-bof_static/dcquals19_speedrun1",
+    "rung": 45,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "ROP chain in a static binary to execve",
+    "writeupUrl": "https://guyinatuxedo.github.io/07-bof_static/dcquals19_speedrun1/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-badchars",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: badchars",
+    "url": "https://ropemporium.com/challenge/badchars.html",
+    "rung": 46,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "ROP when some bytes are forbidden",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-fb19-overfloat",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "Facebook CTF 2019: overfloat",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/08-bof_dynamic/fb19_overfloat",
+    "rung": 47,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "ret2libc through float input",
+    "writeupUrl": "https://guyinatuxedo.github.io/08-bof_dynamic/fb19_overfloat/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "px-heap-zero",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "exploit.education",
+    "title": "Phoenix: Heap Zero",
+    "url": "https://exploit.education/phoenix/heap-zero/",
+    "rung": 48,
+    "difficulty": 3,
+    "estMinutes": 45,
+    "requires": [
+      "vm",
+      "gdb"
+    ],
+    "learn": "Heap overflow into a function pointer",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-tamu19-pwn2",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "TAMU 2019: pwn2",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/15-partial_overwrite/tamu19_pwn2",
+    "rung": 49,
+    "difficulty": 3,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Partial overwrite against PIE",
+    "writeupUrl": "https://guyinatuxedo.github.io/15-partial_overwrite/tamu19_pwn2/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-fluff",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: fluff",
+    "url": "https://ropemporium.com/challenge/fluff.html",
+    "rung": 50,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "ROP with awkward gadgets",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "tw-dubblesort",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.tw",
+    "title": "pwnable.tw: dubblesort",
+    "url": "https://pwnable.tw/challenge/#4",
+    "rung": 51,
+    "difficulty": 4,
+    "estMinutes": 120,
+    "requires": [
+      "account:pwnabletw",
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Canary and libc leak via a sort routine",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-pivot",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: pivot",
+    "url": "https://ropemporium.com/challenge/pivot.html",
+    "rung": 52,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Stack pivot into a second chain",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "ng-dcquals19-speedrun4",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "nightmare",
+    "title": "DEF CON Quals 2019: speedrun-004",
+    "url": "https://github.com/guyinatuxedo/nightmare/tree/master/modules/17-stack_pivot/dcquals19_speedrun4",
+    "rung": 53,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Stack pivot with a one-byte overwrite",
+    "writeupUrl": "https://guyinatuxedo.github.io/17-stack_pivot/dcquals19_speedrun4/index.html",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "rop-ret2csu",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "ropemporium",
+    "title": "ROP Emporium: ret2csu",
+    "url": "https://ropemporium.com/challenge/ret2csu.html",
+    "rung": 54,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Universal gadgets from __libc_csu_init",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "tw-calc",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.tw",
+    "title": "pwnable.tw: calc",
+    "url": "https://pwnable.tw/challenge/#3",
+    "rung": 55,
+    "difficulty": 5,
+    "estMinutes": 120,
+    "requires": [
+      "account:pwnabletw",
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Logic bug in an expression parser to arbitrary write",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "tw-3x17",
+    "kind": "challenge",
+    "category": "pwn",
+    "platform": "pwnable.tw",
+    "title": "pwnable.tw: 3x17",
+    "url": "https://pwnable.tw/challenge/#32",
+    "rung": 56,
+    "difficulty": 5,
+    "estMinutes": 120,
+    "requires": [
+      "account:pwnabletw",
+      "linux",
+      "gdb",
+      "pwntools"
+    ],
+    "learn": "Static binary: hijack .fini_array",
+    "verified": "verified",
+    "checkedAt": "2026-12-19",
+    "source": "seed"
+  },
+  {
+    "id": "wu-phrack-smashing",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "phrack",
+    "title": "Aleph One: Smashing The Stack For Fun And Profit (Phrack 49)",
+    "url": "https://phrack.org/issues/49/smashing-the-stack-for-fun-and-profit.html",
+    "rung": 1,
+    "difficulty": 2,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "The classic stack buffer overflow and shellcode, from first principles",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-dirty-pipe",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "cm4all",
+    "title": "The Dirty Pipe Vulnerability",
+    "url": "https://dirtypipe.cm4all.com/",
+    "rung": 2,
+    "difficulty": 2,
+    "estMinutes": 40,
+    "requires": [],
+    "learn": "How a corrupted-file bug hunt became a Linux kernel page-cache overwrite",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-pwnkit",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "qualys",
+    "title": "Qualys: PwnKit, local privilege escalation in polkit's pkexec",
+    "url": "https://www.qualys.com/2022/01/25/cve-2021-4034/pwnkit.txt",
+    "rung": 3,
+    "difficulty": 2,
+    "estMinutes": 40,
+    "requires": [],
+    "learn": "argc=0 out-of-bounds write turned into environment injection and root",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-baron-samedit",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "qualys",
+    "title": "Qualys: Baron Samedit, heap overflow in sudo",
+    "url": "https://www.qualys.com/2021/01/26/cve-2021-3156/baron-samedit-heap-based-overflow-sudo.txt",
+    "rung": 4,
+    "difficulty": 3,
+    "estMinutes": 50,
+    "requires": [],
+    "learn": "A backslash parsing bug turned into heap overflow exploitation for root",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-poisoned-nul",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "projectzero",
+    "title": "The poisoned NUL byte, 2014 edition",
+    "url": "https://googleprojectzero.blogspot.com/2014/08/the-poisoned-nul-byte-2014-edition.html",
+    "rung": 5,
+    "difficulty": 4,
+    "estMinutes": 50,
+    "requires": [],
+    "learn": "Exploiting a single NUL byte off-by-one in glibc malloc",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-phrack-vudo",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "phrack",
+    "title": "Vudo malloc tricks (Phrack 57)",
+    "url": "https://phrack.org/issues/57/vudo-malloc-tricks.html",
+    "rung": 6,
+    "difficulty": 4,
+    "estMinutes": 75,
+    "requires": [],
+    "learn": "Classic dlmalloc unlink exploitation, the root of modern heap techniques",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-regresshion",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "qualys",
+    "title": "Qualys: regreSSHion, RCE in OpenSSH's server",
+    "url": "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt",
+    "rung": 7,
+    "difficulty": 4,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "Winning a signal-handler race condition for remote code execution",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-null-deref-kernel",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "projectzero",
+    "title": "Exploiting null-dereferences in the Linux kernel",
+    "url": "https://googleprojectzero.blogspot.com/2023/01/exploiting-null-dereferences-in-linux.html",
+    "rung": 8,
+    "difficulty": 4,
+    "estMinutes": 45,
+    "requires": [],
+    "learn": "Turning an 'unexploitable' kernel oops into a use-after-free",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-rowhammer",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "projectzero",
+    "title": "Exploiting the DRAM rowhammer bug to gain kernel privileges",
+    "url": "https://googleprojectzero.blogspot.com/2015/03/exploiting-dram-rowhammer-bug-to-gain.html",
+    "rung": 9,
+    "difficulty": 4,
+    "estMinutes": 50,
+    "requires": [],
+    "learn": "Flipping bits in physical memory to corrupt page tables",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-side-channel",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "projectzero",
+    "title": "Reading privileged memory with a side-channel",
+    "url": "https://googleprojectzero.blogspot.com/2018/01/reading-privileged-memory-with-side.html",
+    "rung": 10,
+    "difficulty": 5,
+    "estMinutes": 75,
+    "requires": [],
+    "learn": "Spectre and Meltdown: speculative execution leaking memory through cache timing",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-iphone-remote",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "projectzero",
+    "title": "Remote iPhone Exploitation Part 1: Poking Memory via iMessage and CVE-2019-8641",
+    "url": "https://googleprojectzero.blogspot.com/2020/01/remote-iphone-exploitation-part-1.html",
+    "rung": 11,
+    "difficulty": 5,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "Building memory read and write primitives with zero clicks",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "wu-nso-zero-click",
+    "kind": "writeup",
+    "category": "pwn",
+    "platform": "projectzero",
+    "title": "A deep dive into an NSO zero-click iMessage exploit: Remote Code Execution",
+    "url": "https://googleprojectzero.blogspot.com/2021/12/a-deep-dive-into-nso-zero-click.html",
+    "rung": 12,
+    "difficulty": 5,
+    "estMinutes": 60,
+    "requires": [],
+    "learn": "FORCEDENTRY: an integer overflow in a JBIG2 decoder turned into a virtual computer",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-linux",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "WSL2 Ubuntu",
+    "url": "https://learn.microsoft.com/en-us/windows/wsl/install",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 30,
+    "requires": [],
+    "learn": "A real Linux shell on Windows for tools, binaries and SSH wargames",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-python",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "Python 3",
+    "url": "https://www.python.org/downloads/",
+    "rung": 0,
+    "difficulty": 1,
+    "estMinutes": 15,
+    "requires": [],
+    "learn": "The scripting language most exploit and analysis tools use",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-gdb",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "gdb + pwndbg",
+    "url": "https://github.com/pwndbg/pwndbg",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 30,
+    "requires": [
+      "linux"
+    ],
+    "learn": "A debugger with heap, stack and register views built for exploitation",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  },
+  {
+    "id": "setup-pwntools",
+    "kind": "setup",
+    "category": "pwn",
+    "platform": "tool",
+    "title": "pwntools",
+    "url": "https://docs.pwntools.com/en/stable/install.html",
+    "rung": 0,
+    "difficulty": 2,
+    "estMinutes": 20,
+    "requires": [
+      "linux",
+      "python"
+    ],
+    "learn": "Scripting connections, payloads and ROP chains in Python",
+    "verified": "verified",
+    "checkedAt": "2026-12-20",
+    "source": "seed"
+  }
+]

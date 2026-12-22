@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { keys, useCourses, useCreateTask, useCreateTaskSeries, useDeleteTask, useDeleteTaskAndLater, useUpdateTask } from '../api/hooks'
+import { keys, useSemesterCourses, useCreateTask, useCreateTaskSeries, useDeleteTask, useDeleteTaskAndLater, useUpdateTask } from '../api/hooks'
 import { ApiError, api } from '../api/client'
 import type { Priority, TaskInput, TaskItem, TaskScope, TaskType } from '../api/types'
 import { Badge, Button, Checkbox, CourseDot, Input, SegmentedControl, Select, Sheet, Textarea, useToast } from './ui'
@@ -53,7 +53,7 @@ interface Overrides {
 }
 
 function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const create = useCreateTask()
   const createSeries = useCreateTaskSeries()
   const update = useUpdateTask()

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../../api/client'
-import { useCourses, useCreateSlot, useUpdateSlot } from '../../api/hooks'
+import { useSemesterCourses, useCreateSlot, useUpdateSlot } from '../../api/hooks'
 import type { ScheduleSlot } from '../../api/types'
 import { Button, Input, Select, Sheet } from '../../components/ui'
 import { DAY_NAMES, emptySlotForm, formToInput, mapApiErrors, slotToForm, validateSlot } from './scheduleForm'
@@ -11,7 +11,7 @@ const DATES_NOTE = 'slot-dates-note'
 const FIELD_ORDER = ['courseCode', 'dayOfWeek', 'startTime', 'endTime', 'room', 'kind', 'startDate', 'endDate'] as const
 
 function SlotForm({ slot, onDone }: { slot: ScheduleSlot | null; onDone: () => void }) {
-  const courses = useCourses()
+  const courses = useSemesterCourses()
   const create = useCreateSlot()
   const update = useUpdateSlot()
   const [values, setValues] = useState<SlotFormValues>(slot ? slotToForm(slot) : emptySlotForm)

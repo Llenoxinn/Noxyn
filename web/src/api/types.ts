@@ -4,7 +4,8 @@
 export interface Course {
   code: string
   title: string
-  type: 'GE' | 'Major' | 'PE'
+  /** Practice = the DOJO area (M7): it holds notes but is not a semester course. */
+  type: 'GE' | 'Major' | 'PE' | 'Practice'
   units: number
   credited: boolean
 }

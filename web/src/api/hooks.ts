@@ -48,6 +48,21 @@ export function useCourses() {
   return useQuery({ queryKey: keys.courses, queryFn: () => api<Course[]>('/courses'), staleTime: Infinity })
 }
 
+/** Semester courses only: the DOJO practice area is left out of the sidebar, tasks, schedule and per-course counts (P8). */
+export function isSemesterCourse(course: Course) {
+  return course.type !== 'Practice'
+}
+
+/** useCourses without practice areas. Notes, Review, Focus and course pages keep using useCourses so DOJO notes stay reachable. */
+export function useSemesterCourses() {
+  return useQuery({
+    queryKey: keys.courses,
+    queryFn: () => api<Course[]>('/courses'),
+    staleTime: Infinity,
+    select: (courses: Course[]) => (Array.isArray(courses) ? courses.filter(isSemesterCourse) : courses),
+  })
+}
+
 // ---- tasks ----
 export function useTasks(filters: TaskFilters = {}) {
   return useQuery({
