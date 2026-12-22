@@ -14,6 +14,8 @@ export function describeCounts(c: RestoreCounts): string {
     part(c.notes, 'note', 'notes'),
     part(c.reviewCards, 'review card', 'review cards'),
     part(c.focus, 'focus session', 'focus sessions'),
+    ...(c.dojoCheckIns === null ? [] : [part(c.dojoCheckIns, 'Dojo check-in', 'Dojo check-ins')]),
+    ...(c.careerProgress === null ? [] : [part(c.careerProgress, 'Career item with progress', 'Career items with progress')]),
   ].join(', ')
 }
 
@@ -103,8 +105,10 @@ export function RestorePanel() {
             <strong>{file.name}</strong> has {describeCounts(preview.data!)}.
           </p>
           <p className="set-muted">
-            Restoring replaces your current tasks, schedule, notes, review cards and focus sessions. Courses stay as they are. A backup of the
-            database is saved first.
+            {preview.data!.dojoCheckIns === null
+              ? 'Restoring replaces your current tasks, schedule, notes, review cards and focus sessions. This file is from before Dojo, so Dojo and Career stay as they are.'
+              : 'Restoring replaces your current tasks, schedule, notes, review cards, focus sessions, Dojo and Career.'}{' '}
+            Courses stay as they are. A backup of the database is saved first.
           </p>
           <div className="set-restore__actions">
             <Button ref={replaceButton} variant="danger" loading={restore.isPending} onClick={confirm}>

@@ -1,12 +1,18 @@
+using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Data;
+using Noxyn.Api.Dojo;
+using Noxyn.Api.Dojo.Endpoints;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Review;
 
 namespace Noxyn.Api.Endpoints;
 
-/// <summary>The JSON that GET /api/export writes. Courses are fixed data (P8), so a restore reads them but never changes them.</summary>
+/// <summary>
+/// The JSON that GET /api/export writes. Courses are fixed data (P8), so a restore reads them but never changes them.
+/// The Dojo and Career lists come all together or not at all: an export from before Dojo has none of them.
+/// </summary>
 public sealed record ExportFile(
     List<Course>? Courses,
     List<TaskItem>? Tasks,
@@ -14,25 +20,64 @@ public sealed record ExportFile(
     List<Note>? Notes,
     List<ReviewCard>? ReviewCards,
     List<FocusSession>? Focus,
-    SemesterDates? Semester = null);
+    SemesterDates? Semester = null,
+    List<DojoItem>? DojoItems = null,
+    List<DojoDay>? DojoDays = null,
+    List<DojoDayItem>? DojoDayItems = null,
+    List<DojoCheckIn>? DojoCheckIns = null,
+    List<DojoSettings>? DojoSettings = null,
+    List<DojoDeadLink>? DojoDeadLinks = null,
+    List<CareerItem>? CareerItems = null,
+    List<CareerProgress>? CareerProgress = null);
 
-public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus);
+/// <summary>DojoCheckIns and CareerProgress are null when the file has no Dojo part, because then Dojo stays as it is.</summary>
+public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress);
+
+/// <summary>The Dojo and Career rows a restore writes back.</summary>
+internal sealed record DojoPart(
+    List<DojoItem> Items,
+    List<DojoDay> Days,
+    List<DojoDayItem> DayItems,
+    List<DojoCheckIn> CheckIns,
+    List<DojoSettings> Settings,
+    List<DojoDeadLink> DeadLinks,
+    List<CareerItem> CareerItems,
+    List<CareerProgress> Progress)
+{
+    public static bool In(ExportFile f) =>
+        f.DojoItems is not null || f.DojoDays is not null || f.DojoDayItems is not null || f.DojoCheckIns is not null
+        || f.DojoSettings is not null || f.DojoDeadLinks is not null || f.CareerItems is not null || f.CareerProgress is not null;
+
+    public static DojoPart From(ExportFile f) =>
+        new(f.DojoItems!, f.DojoDays!, f.DojoDayItems!, f.DojoCheckIns!, f.DojoSettings!, f.DojoDeadLinks!, f.CareerItems!, f.CareerProgress!);
+
+    /// <summary>What is in the database now, for a file that has no Dojo part: Dojo is written back unchanged.</summary>
+    public static async Task<DojoPart> LoadAsync(NoxynDbContext db) => new(
+        await db.DojoItems.AsNoTracking().ToListAsync(),
+        await db.DojoDays.AsNoTracking().ToListAsync(),
+        await db.DojoDayItems.AsNoTracking().ToListAsync(),
+        await db.DojoCheckIns.AsNoTracking().ToListAsync(),
+        await db.DojoSettings.AsNoTracking().ToListAsync(),
+        await db.DojoDeadLinks.AsNoTracking().ToListAsync(),
+        await db.CareerItems.AsNoTracking().ToListAsync(),
+        await db.CareerProgress.AsNoTracking().ToListAsync());
+}
 
 public static class RestoreEndpoints
 {
     public static void MapRestoreEndpoints(this IEndpointRouteBuilder app)
     {
         // Checks the file and counts what it holds. Changes nothing.
-        app.MapPost("/api/restore/preview", (ExportFile file) =>
+        app.MapPost("/api/restore/preview", async (ExportFile file, NoxynDbContext db) =>
         {
-            var v = Validate(file);
+            var v = await ValidateAsync(file, db);
             return v.IsValid ? Results.Ok(Count(file)) : v.ToResult();
         });
 
-        // Backs up the database, then replaces tasks, schedule, notes, review cards, focus sessions and the semester in one transaction.
+        // Backs up the database, then replaces tasks, schedule, notes, review cards, focus sessions, the semester, Dojo and Career in one transaction.
         app.MapPost("/api/restore", async (ExportFile file, NoxynDbContext db, DatabaseBackup backup, TimeProvider clock) =>
         {
-            var v = Validate(file);
+            var v = await ValidateAsync(file, db);
             if (!v.IsValid)
             {
                 return v.ToResult();
@@ -41,6 +86,13 @@ public static class RestoreEndpoints
             var backupFile = backup.RunBeforeRestore((SqliteConnection)db.Database.GetDbConnection());
 
             await using var tx = await db.Database.BeginTransactionAsync();
+            var dojo = DojoPart.In(file) ? DojoPart.From(file) : await DojoPart.LoadAsync(db);
+            await db.DojoCheckIns.ExecuteDeleteAsync();
+            await db.DojoDeadLinks.ExecuteDeleteAsync();
+            await db.DojoDayItems.ExecuteDeleteAsync();
+            await db.DojoDays.ExecuteDeleteAsync();
+            await db.DojoSettings.ExecuteDeleteAsync();
+            await db.CareerProgress.ExecuteDeleteAsync();
             await db.ReviewCards.ExecuteDeleteAsync();
             await db.FocusSessions.ExecuteDeleteAsync();
             await db.Notes.ExecuteDeleteAsync();
@@ -60,6 +112,7 @@ public static class RestoreEndpoints
             db.ReviewCards.AddRange(file.ReviewCards!);
             db.FocusSessions.AddRange(file.Focus!);
             await SemesterEndpoints.SaveAsync(db, file.Semester ?? new SemesterDates(null, null));
+            await RestoreDojoAsync(db, dojo, file.Notes!.Select(n => n.Id).ToHashSet());
             await db.SaveChangesAsync();
 
             // Cards in the file keep their progress; this only fills in cards for notes whose Q:/A: pairs have none.
@@ -71,12 +124,199 @@ public static class RestoreEndpoints
     }
 
     private static RestoreCounts Count(ExportFile f)
-        => new(f.Tasks!.Count, f.Schedule!.Count, f.Notes!.Count, f.ReviewCards!.Count, f.Focus!.Count);
+        => new(f.Tasks!.Count, f.Schedule!.Count, f.Notes!.Count, f.ReviewCards!.Count, f.Focus!.Count, f.DojoCheckIns?.Count, f.CareerProgress?.Count);
+
+    /// <summary>
+    /// Writes the Dojo rows back. The caller has already cleared days, check-ins, dead links, settings and progress.
+    /// Catalog (seed) items belong to the catalog, which refreshes them on start; user items are replaced by the file's.
+    /// </summary>
+    private static async Task RestoreDojoAsync(NoxynDbContext db, DojoPart d, HashSet<int> noteIds)
+    {
+        var itemIds = d.Items.Select(i => i.Id).ToList();
+        await db.DojoItems.Where(i => i.Source != "seed" && !itemIds.Contains(i.Id)).ExecuteDeleteAsync();
+        var careerIds = d.CareerItems.Select(i => i.Id).ToList();
+        await db.CareerItems.Where(i => i.Source != "seed" && !careerIds.Contains(i.Id)).ExecuteDeleteAsync();
+        await Upsert(db, db.DojoItems, d.Items, i => i.Id, i => i.Source);
+        await Upsert(db, db.CareerItems, d.CareerItems, i => i.Id, i => i.Source);
+
+        // A check-in can point at a note the file does not have. Keep the check-in, drop the link (as focus does for tasks).
+        foreach (var c in d.CheckIns.Where(c => c.NoteId is { } id && !noteIds.Contains(id)))
+        {
+            c.NoteId = null;
+        }
+
+        foreach (var day in d.Days)
+        {
+            day.Items = [];
+        }
+
+        db.DojoDays.AddRange(d.Days);
+        db.DojoDayItems.AddRange(d.DayItems);
+        db.DojoCheckIns.AddRange(d.CheckIns);
+        db.DojoDeadLinks.AddRange(d.DeadLinks);
+        db.DojoSettings.AddRange(d.Settings.Count > 0 ? d.Settings : [new DojoSettings()]);
+        db.CareerProgress.AddRange(d.Progress);
+    }
+
+    private static async Task Upsert<T>(NoxynDbContext db, DbSet<T> set, List<T> rows, Func<T, string> id, Func<T, string> source) where T : class
+    {
+        var existing = (await set.ToListAsync()).ToDictionary(id);
+        foreach (var row in rows)
+        {
+            if (!existing.TryGetValue(id(row), out var current))
+            {
+                set.Add(row);
+            }
+            else if (source(current) != "seed" || source(row) != "seed")
+            {
+                db.Entry(current).CurrentValues.SetValues(row);
+            }
+        }
+    }
 
     /// <summary>
     /// Everything a restore needs to succeed in one go: every list present, ids unique and positive, course codes
     /// from the seed, and every reference pointing at a row in the same file. Errors are keyed "file".
     /// </summary>
+    private static async Task<Validator> ValidateAsync(ExportFile f, NoxynDbContext db)
+    {
+        var v = Validate(f);
+        if (v.IsValid && DojoPart.In(f))
+        {
+            var seedItems = await db.DojoItems.Where(i => i.Source == "seed").Select(i => i.Id).ToListAsync();
+            var seedCareer = await db.CareerItems.Where(i => i.Source == "seed").Select(i => i.Id).ToListAsync();
+            ValidateDojo(v, f, seedItems, seedCareer);
+        }
+
+        return v;
+    }
+
+    /// <summary>Every Dojo list present, ids unique, and every challenge or Career item known to the file or the catalog.</summary>
+    private static void ValidateDojo(Validator v, ExportFile f, List<string> seedItems, List<string> seedCareer)
+    {
+        if (f.DojoItems is null || f.DojoDays is null || f.DojoDayItems is null || f.DojoCheckIns is null
+            || f.DojoSettings is null || f.DojoDeadLinks is null || f.CareerItems is null || f.CareerProgress is null)
+        {
+            v.Add("file", "The Dojo part is incomplete: it needs dojoItems, dojoDays, dojoDayItems, dojoCheckIns, dojoSettings, dojoDeadLinks, careerItems and careerProgress, or none of them.");
+            return;
+        }
+
+        if (f.DojoItems.Contains(null!) || f.DojoDays.Contains(null!) || f.DojoDayItems.Contains(null!) || f.DojoCheckIns.Contains(null!)
+            || f.DojoSettings.Contains(null!) || f.DojoDeadLinks.Contains(null!) || f.CareerItems.Contains(null!) || f.CareerProgress.Contains(null!))
+        {
+            v.Add("file", "The lists must not contain empty (null) items.");
+            return;
+        }
+
+        void Unique(string what, IEnumerable<string> keys)
+        {
+            var list = keys.ToList();
+            if (list.Any(string.IsNullOrWhiteSpace) || list.Distinct(StringComparer.Ordinal).Count() != list.Count)
+            {
+                v.Add("file", $"{what} must be filled in and unique.");
+            }
+        }
+
+        void Ids(string what, IEnumerable<int> ids) => Unique($"{what} ids", ids.Select(id => id > 0 ? id.ToString() : ""));
+
+        Unique("Dojo item ids", f.DojoItems.Select(i => i.Id));
+        Unique("Career item ids", f.CareerItems.Select(i => i.Id));
+        Ids("Dojo day", f.DojoDays.Select(d => d.Id));
+        Unique("Dojo day dates", f.DojoDays.Select(d => d.Date));
+        Ids("Dojo day item", f.DojoDayItems.Select(i => i.Id));
+        Ids("Dojo check-in", f.DojoCheckIns.Select(c => c.Id));
+        Ids("Dojo dead link", f.DojoDeadLinks.Select(d => d.Id));
+        Unique("Career progress item ids", f.CareerProgress.Select(p => p.ItemId));
+        if (f.DojoSettings.Count > 1)
+        {
+            v.Add("file", "There can be only one set of Dojo settings.");
+        }
+
+        var items = f.DojoItems.Select(i => i.Id).Concat(seedItems).ToHashSet(StringComparer.Ordinal);
+        var career = f.CareerItems.Select(i => i.Id).Concat(seedCareer).ToHashSet(StringComparer.Ordinal);
+        var days = f.DojoDays.Select(d => d.Id).ToHashSet();
+        void Item(string what, string itemId)
+        {
+            if (!items.Contains(itemId))
+            {
+                v.Add("file", $"{what} points at challenge '{itemId}', which is not in the file or the catalog.");
+            }
+        }
+
+        foreach (var i in f.DojoDayItems)
+        {
+            Item($"Dojo day item {i.Id}", i.ItemId);
+            if (!days.Contains(i.DayId))
+            {
+                v.Add("file", $"Dojo day item {i.Id} points at day {i.DayId}, which is not in the file.");
+            }
+        }
+
+        foreach (var c in f.DojoCheckIns)
+        {
+            Item($"Dojo check-in {c.Id}", c.ItemId);
+        }
+
+        foreach (var d in f.DojoDeadLinks)
+        {
+            Item($"Dojo dead link {d.Id}", d.ItemId);
+        }
+
+        foreach (var p in f.CareerProgress.Where(p => !career.Contains(p.ItemId)))
+        {
+            v.Add("file", $"Career progress points at '{p.ItemId}', which is not in the file or the catalog.");
+        }
+
+        // The Dojo pages parse these dates and trust these values, so a bad one must stop the restore, not break a page after it.
+        void Date(string what, string? value, bool required)
+        {
+            if (value is null ? required : !DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            {
+                v.Add("file", value is null ? $"{what} has no date." : $"{what} has the date '{value}'; dates are written yyyy-MM-dd.");
+            }
+        }
+
+        void OneOf(string what, string value, string[] allowed)
+        {
+            if (!allowed.Contains(value))
+            {
+                v.Add("file", $"{what} has the status '{value}'; it must be one of: {string.Join(", ", allowed)}.");
+            }
+        }
+
+        foreach (var d in f.DojoDays)
+        {
+            Date($"Dojo day {d.Id}", d.Date, required: true);
+        }
+
+        foreach (var c in f.DojoCheckIns)
+        {
+            Date($"Dojo check-in {c.Id}", c.Date, required: true);
+            OneOf($"Dojo check-in {c.Id}", c.Status, DojoVocab.Statuses);
+        }
+
+        foreach (var p in f.CareerProgress)
+        {
+            OneOf($"Career progress for '{p.ItemId}'", p.Status, DojoVocab.CareerStatuses);
+            Date($"Career progress for '{p.ItemId}'", p.StartedOn, required: false);
+            Date($"Career progress for '{p.ItemId}'", p.EarnedOn, required: false);
+        }
+
+        // The same rules as PUT /api/dojo/settings.
+        foreach (var s in f.DojoSettings)
+        {
+            if (s.ChallengeCount is < 1 or > 5)
+            {
+                v.Add("file", "Dojo challenges per day must be between 1 and 5.");
+            }
+
+            if (s.WeekdayMap is not { Count: 7 } map || map.Any(e => !DojoVocab.Categories.Contains(e) && !DojoEndpoints.WeekdayRules.Contains(e)))
+            {
+                v.Add("file", $"The Dojo weekday map needs 7 entries, Monday first, each a category or one of: {string.Join(", ", DojoEndpoints.WeekdayRules)}.");
+            }
+        }
+    }
+
     private static Validator Validate(ExportFile f)
     {
         var v = new Validator();
