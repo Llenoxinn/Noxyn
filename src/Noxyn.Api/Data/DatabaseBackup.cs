@@ -46,6 +46,18 @@ public sealed partial class DatabaseBackup(NoxynPaths paths, TimeProvider clock)
         return file;
     }
 
+    /// <summary>
+    /// The newest write time (UTC) of a backup, daily or before-restore, or null when there is none. It is the file's
+    /// LastWriteTimeUtc, not the date in its name, so it has a time of day. Reads only.
+    /// </summary>
+    public DateTime? LatestAt()
+        => Directory.Exists(paths.BackupDir)
+            ? Directory.GetFiles(paths.BackupDir)
+                .Where(f => DailyName().IsMatch(Path.GetFileName(f)) || BeforeRestoreName().IsMatch(Path.GetFileName(f)))
+                .Select(f => (DateTime?)File.GetLastWriteTimeUtc(f))
+                .Max()
+            : null;
+
     /// <summary>Writes to a .tmp file and renames it only once the copy is complete, so a failed copy leaves nothing behind.</summary>
     private void Copy(SqliteConnection source, string file)
     {

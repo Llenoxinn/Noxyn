@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { api, API_BASE, queryString } from './client'
 import { withSemester } from '../lib/schedule'
 import type {
+  BackupInfo,
   ClassroomAnnouncement,
   ClassroomItem,
   ClassroomStatus,
@@ -41,6 +42,7 @@ export const keys = {
   notes: ['notes'] as const,
   review: ['review'] as const,
   classroom: ['classroom'] as const,
+  backup: ['backup'] as const,
 }
 
 // ---- courses ----
@@ -278,6 +280,12 @@ export function useRestore() {
     mutationFn: (file: unknown) => api<RestoreResult>('/restore', { method: 'POST', body: file }),
     onSuccess: () => qc.invalidateQueries(),
   })
+}
+
+// ---- backups ----
+/** Where the daily backups go and when the last one was written. */
+export function useBackupInfo() {
+  return useQuery({ queryKey: keys.backup, queryFn: () => api<BackupInfo>('/backups/latest') })
 }
 
 // ---- review (spaced repetition) ----

@@ -53,6 +53,7 @@ One page for Sunday planning: finished last week, slipped, study minutes per cou
 Built for the UI redesign; no screen edits them yet.
 
 - **Planned blocks:** a task has an optional `plannedStartAt` (sent with a UTC offset, stored in UTC) and `estimateMinutes` (5 to 600, in steps of 5) on `POST` and `PUT /api/tasks`. `PUT` replaces the whole task, so leaving them out or sending null clears them. "This and later" copies the estimate; each occurrence keeps its own planned start. A repeating series is made without either.
+- **Backup info:** `GET /api/backups/latest` returns `{ folder, lastBackupAt }`: the backup folder and the newest backup's file write time (`LastWriteTimeUtc`, daily or before-restore copies), or null. It writes nothing.
 
 The task fields are in the export and restored with it. An export from before them still restores: tasks come back without a planned block.
 

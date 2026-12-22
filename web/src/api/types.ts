@@ -10,6 +10,13 @@ export interface Course {
   credited: boolean
 }
 
+/** GET /api/backups/latest. */
+export interface BackupInfo {
+  folder: string
+  /** UTC ISO write time of the newest backup file; null when there is none. */
+  lastBackupAt: string | null
+}
+
 export type TaskType = 'assignment' | 'exam' | 'quiz' | 'reading' | 'project' | 'other'
 export type Priority = 'low' | 'normal' | 'high'
 
