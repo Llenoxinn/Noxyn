@@ -264,6 +264,18 @@ describe('search', () => {
     await user.click(screen.getByRole('button', { name: 'Search' }))
     expect(await screen.findByRole('combobox', { name: 'Search' })).toHaveFocus()
   })
+
+  it('opens with its field when the page has been up for a while, and empties after it fades out', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    await act(() => new Promise((done) => setTimeout(done, 400)))
+    await open(user)
+    await act(() => new Promise((done) => setTimeout(done, 100)))
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(document.getElementById('dlg')).toBeEmptyDOMElement())
+  })
 })
 
 describe('keyboard shortcuts', () => {

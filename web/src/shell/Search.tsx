@@ -31,15 +31,14 @@ const FADE_MS = 250
 /** The prototype's search(): a dialog with one field over places, courses, tasks, notes and commands. */
 export function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  const [mounted, setMounted] = useState(open)
+  /** Closed, but still fading out: the contents stay until it ends. */
+  const [fading, setFading] = useState(false)
   const [session, setSession] = useState(0)
   const [was, setWas] = useState(open)
   if (was !== open) {
     setWas(open)
-    if (open) {
-      setMounted(true)
-      setSession(session + 1)
-    }
+    setFading(!open)
+    if (open) setSession(session + 1)
   }
 
   useEffect(() => {
@@ -58,9 +57,14 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
       if (dialog.close) dialog.close()
       else dialog.removeAttribute('open')
     }
-    const timer = window.setTimeout(() => setMounted(false), FADE_MS)
-    return () => window.clearTimeout(timer)
   }, [open, session])
+
+  // Only after a close: a timer on the first render left an update behind that emptied the first search.
+  useEffect(() => {
+    if (!fading) return
+    const timer = window.setTimeout(() => setFading(false), FADE_MS)
+    return () => window.clearTimeout(timer)
+  }, [fading])
 
   return (
     <dialog
@@ -76,7 +80,7 @@ export function Search({ open, onClose }: { open: boolean; onClose: () => void }
         }
       }}
     >
-      {mounted && <Find key={session} onClose={onClose} />}
+      {(open || fading) && <Find key={session} onClose={onClose} />}
     </dialog>
   )
 }
