@@ -26,7 +26,7 @@ html.theme-switching *::after {
 
 /* Stops iOS Safari from zooming into a focused field. */
 @media (max-width: 767px) {
-  input:not([type='checkbox']):not([type='radio']):not(.bigin),
+  input:not([type='checkbox']):not([type='radio']):not(.bigin):not(.fi input),
   select,
   textarea {
     font-size: 1rem;

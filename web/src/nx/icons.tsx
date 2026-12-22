@@ -1,4 +1,5 @@
 /** The shell's small drawings, copied from the prototype (viz.js, ui.js, places.js, app.js). All decorative. */
+import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { MARKS, runs } from '../design/marks'
 
@@ -25,24 +26,24 @@ export type TabId = 'today' | 'tasks' | 'calendar' | 'study' | 'dojo'
 // Phone tabs only. Outline when resting, solid with a cut-out when you are there. The calendar shows the real date.
 const TABI: Record<TabId, (day: number) => [ReactNode, ReactNode]> = {
   today: () => [
-    <g key="a-1">
+    <Fragment key="a-1">
       <path d="M6.2 16.2a5.8 5.8 0 0 1 11.6 0z" />
       <path d="M2.5 20.2h19M12 3.6v2.9M4.3 7.2l2 2M19.7 7.2l-2 2" />
-    </g>,
+    </Fragment>,
     <path key="2" d="M10 13.4v.9M14 13.4v.9" />,
   ],
   tasks: () => [
     <path key="3" d="M19.6 12.4v5a3 3 0 0 1-3 3H6.4a3 3 0 0 1-3-3V7.2a3 3 0 0 1 3-3h7.4" />,
-    <g key="z-4">
+    <Fragment key="z-4">
       <path className="h" d="m8 11 3.600 3.800L21.200 4.200" />
       <path className="t" d="m8 11 3.600 3.800L21.200 4.200" />
-    </g>,
+    </Fragment>,
   ],
   calendar: (day) => [
-    <g key="a-5">
+    <Fragment key="a-5">
       <path d="M3.4 8a3 3 0 0 1 3-3h11.2a3 3 0 0 1 3 3v9.4a3 3 0 0 1-3 3H6.4a3 3 0 0 1-3-3z" />
       <path d="M8 2.8v4M16 2.8v4" />
-    </g>,
+    </Fragment>,
     <text key="6" x="12" y="17.4" textAnchor="middle">
       {day}
     </text>,
@@ -52,10 +53,10 @@ const TABI: Record<TabId, (day: number) => [ReactNode, ReactNode]> = {
     <path key="8" d="M12 6.8v12.600M16 8.700v5l1.600-1.300 1.600 1.200V8.400" />,
   ],
   dojo: () => [
-    <g key="a-9">
+    <Fragment key="a-9">
       <path d="M2.400 4.200c3 1.300 6.200 1.800 9.600 1.800s6.600-.5 9.600-1.800l-.6 4.300H3z" />
       <path d="M6.600 8.500v12M17.400 8.500v12M4.600 13h14.800" />
-    </g>,
+    </Fragment>,
     null,
   ],
 }
@@ -116,6 +117,41 @@ export function BackIcon() {
   return (
     <svg className="bk" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M6 2.500 2.500 6 6 9.500M3 6h6.500a4 4 0 0 1 0 8H6" />
+    </svg>
+  )
+}
+
+/** The hourglass before a time that is close. */
+export function GlassIcon() {
+  return (
+    <svg className="glass" viewBox="0 0 7 10">
+      <path d="M0 0h7L3.5 5 7 10H0l3.5-5z" />
+    </svg>
+  )
+}
+
+/** The swallowtail end of the late flag. */
+export function NotchIcon() {
+  return (
+    <svg viewBox="0 0 9 21" preserveAspectRatio="none">
+      <path d="M0 0h9L2 10.5 9 21H0z" />
+    </svg>
+  )
+}
+
+/** The zigzag under a field with a wrong answer. */
+export function ZigLine() {
+  return (
+    <svg viewBox="0 0 320 7" preserveAspectRatio="none" aria-hidden="true">
+      <path d={`M0 6${'l5-5 5 5'.repeat(32)}`} />
+    </svg>
+  )
+}
+
+export function DotsIcon() {
+  return (
+    <svg viewBox="0 0 4 18" width="4" height="18" aria-hidden="true">
+      <path fill="currentColor" d="M0 0h4v4H0zM0 7h4v4H0zM0 14h4v4H0z" />
     </svg>
   )
 }
