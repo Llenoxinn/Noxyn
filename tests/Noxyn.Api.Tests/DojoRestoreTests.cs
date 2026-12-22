@@ -115,7 +115,8 @@ public class DojoRestoreTests
 
         Assert.Equal(before, await client.GetStringAsync("/api/export"));
     }
-    /// <summary>Restores <paramref name="change"/>d copy of the target's own export and expects it refused with a message containing <paramref name="says"/>.</summary>
+
+    /// <summary>Restores a changed copy of the target's own export and expects it refused with a message containing <paramref name="says"/>.</summary>
     private static async Task RefusedAsync(Action<JsonObject> change, string says)
     {
         using var target = new DojoFactory();
@@ -137,19 +138,19 @@ public class DojoRestoreTests
     public Task An_incomplete_dojo_part_is_refused() => RefusedAsync(f => f.Remove("careerProgress"), "Dojo part is incomplete");
 
     [Fact]
-    public Task A_bad_check_in_date_is_refused() => RefusedAsync(f => f["dojoCheckIns"]![0]!["date"] = "14/12/2026", "yyyy-MM-dd");
+    public Task A_bad_check_in_date_is_refused() => RefusedAsync(f => f["dojoCheckIns"]![0]!["date"] = "14/12/2026", "has the date '14/12/2026'");
 
     [Fact]
-    public Task A_bad_day_date_is_refused() => RefusedAsync(f => f["dojoDays"]![0]!["date"] = "someday", "yyyy-MM-dd");
+    public Task A_bad_day_date_is_refused() => RefusedAsync(f => f["dojoDays"]![0]!["date"] = "someday", "has the date 'someday'");
 
     [Fact]
-    public Task A_bad_check_in_status_is_refused() => RefusedAsync(f => f["dojoCheckIns"]![0]!["status"] = "maybe", "status");
+    public Task A_bad_check_in_status_is_refused() => RefusedAsync(f => f["dojoCheckIns"]![0]!["status"] = "maybe", "the status 'maybe'");
 
     [Fact]
-    public Task A_bad_career_status_is_refused() => RefusedAsync(f => f["careerProgress"]![0]!["status"] = "done", "status");
+    public Task A_bad_career_status_is_refused() => RefusedAsync(f => f["careerProgress"]![0]!["status"] = "done", "the status 'done'");
 
     [Fact]
-    public Task A_bad_career_date_is_refused() => RefusedAsync(f => f["careerProgress"]![0]!["startedOn"] = "soon", "yyyy-MM-dd");
+    public Task A_bad_career_date_is_refused() => RefusedAsync(f => f["careerProgress"]![0]!["startedOn"] = "soon", "has the date 'soon'");
 
     [Fact]
     public Task A_challenge_count_outside_1_to_5_is_refused() => RefusedAsync(f => f["dojoSettings"]![0]!["challengeCount"] = 9, "between 1 and 5");
@@ -161,10 +162,10 @@ public class DojoRestoreTests
     public Task Two_sets_of_settings_are_refused() => RefusedAsync(f => f["dojoSettings"]!.AsArray().Add(f["dojoSettings"]![0]!.DeepClone()), "only one set");
 
     [Fact]
-    public Task Two_days_on_one_date_are_refused() => RefusedAsync(f => f["dojoDays"]!.AsArray().Add(new JsonObject { ["id"] = 99, ["date"] = f["dojoDays"]![0]!["date"]!.GetValue<string>(), ["mode"] = "solve", ["category"] = "web", ["rerollUsed"] = false, ["createdAt"] = "2026-12-14T00:00:00Z", ["items"] = new JsonArray() }), "dates");
+    public Task Two_days_on_one_date_are_refused() => RefusedAsync(f => f["dojoDays"]!.AsArray().Add(new JsonObject { ["id"] = 99, ["date"] = f["dojoDays"]![0]!["date"]!.GetValue<string>(), ["mode"] = "solve", ["category"] = "web", ["rerollUsed"] = false, ["createdAt"] = "2026-12-14T00:00:00Z", ["items"] = new JsonArray() }), "Dojo day dates must be filled in and unique");
 
     [Fact]
-    public Task A_null_entry_is_refused() => RefusedAsync(f => f["dojoCheckIns"]!.AsArray().Add(null), "null");
+    public Task A_null_entry_is_refused() => RefusedAsync(f => f["dojoCheckIns"]!.AsArray().Add(null), "must not contain empty (null) items");
 
     [Fact]
     public async Task Restore_removes_an_own_item_the_file_lacks_and_leaves_catalog_items_as_the_catalog_has_them()

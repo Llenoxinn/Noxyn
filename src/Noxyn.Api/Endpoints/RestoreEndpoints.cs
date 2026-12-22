@@ -270,7 +270,7 @@ public static class RestoreEndpoints
         {
             if (value is null ? required : !DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
             {
-                v.Add("file", $"{what} has the date '{value}'; dates are written yyyy-MM-dd.");
+                v.Add("file", value is null ? $"{what} has no date." : $"{what} has the date '{value}'; dates are written yyyy-MM-dd.");
             }
         }
 
