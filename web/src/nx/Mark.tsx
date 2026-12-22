@@ -10,13 +10,12 @@ interface MarkProps {
   color?: string
 }
 
-/** A pixel mark: a course, a Dojo category or the logo. Decorative, so screen readers skip it. */
+/** A pixel mark: a course, a Dojo category or the logo, on the prototype's 7 by 7 grid (the 5 by 5 logo sits at its top left). Decorative, so screen readers skip it. */
 export function Mark({ id, size = 21, color }: MarkProps) {
   const rows = MARKS[id]
-  const n = rows[0].length
   const fill = color ?? (courseToken(id) ? `var(--${id})` : 'currentColor')
   return (
-    <svg className="mark" width={size} height={size} viewBox={`0 0 ${n} ${rows.length}`} shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="mark" width={size} height={size} viewBox="0 0 7 7" shapeRendering="crispEdges" aria-hidden="true">
       {runs(rows).map((r) => (
         <rect key={`${r.x}-${r.y}`} x={r.x} y={r.y} width={r.w} height={1} fill={fill} />
       ))}

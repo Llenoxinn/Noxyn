@@ -12,6 +12,7 @@ describe('Mark', () => {
     )
     const [course, logo] = container.querySelectorAll('svg')
     expect(course.getAttribute('width')).toBe('14')
+    expect(logo.getAttribute('viewBox')).toBe('0 0 7 7')
     expect(course.querySelector('rect')?.getAttribute('fill')).toBe('var(--cmsc141)')
     expect(logo.querySelector('rect')?.getAttribute('fill')).toBe('currentColor')
   })
