@@ -1,0 +1,2 @@
+# Route F# source files (.fs) through semantic extraction until upstream graphify adds an F# AST parser
+language.fs=.txt

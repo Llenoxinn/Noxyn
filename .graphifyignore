@@ -1,0 +1,6 @@
+# Throwaway HTML/JS redesign prototype (duplicate UI mirror + OFL font license texts)
+prototype/
+
+# Auto-generated EF Core migration snapshots (keep hand-reviewed migration .cs files)
+src/Noxyn.Api/Data/Migrations/*.Designer.cs
+src/Noxyn.Api/Data/Migrations/*ModelSnapshot.cs
