@@ -111,6 +111,9 @@ export interface RestoreCounts {
   notes: number
   reviewCards: number
   focus: number
+  /** Null when the file is from before Dojo: then Dojo and Career stay as they are. */
+  dojoCheckIns: number | null
+  careerProgress: number | null
 }
 
 /** POST /api/restore: what was restored and the backup file made just before. */

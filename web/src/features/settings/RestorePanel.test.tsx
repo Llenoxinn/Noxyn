@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../../api/hooks'
 import { describeCounts, RestorePanel } from './RestorePanel'
 
-const counts = { tasks: 12, schedule: 1, notes: 30, reviewCards: 45, focus: 0 }
+const counts = { tasks: 12, schedule: 1, notes: 30, reviewCards: 45, focus: 0, dojoCheckIns: 4, careerProgress: 1 }
+const beforeDojo = { ...counts, dojoCheckIns: null, careerProgress: null }
 
 function stubFetch(handlers: Record<string, () => Response>) {
   const fn = vi.fn((url: string) => {
@@ -34,7 +35,11 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('describeCounts', () => {
   it('uses singular and plural', () => {
-    expect(describeCounts(counts)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions')
+    expect(describeCounts(counts)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions, 4 Dojo check-ins, 1 Career item')
+  })
+
+  it('leaves Dojo out for a file from before Dojo', () => {
+    expect(describeCounts(beforeDojo)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions')
   })
 })
 
@@ -57,6 +62,21 @@ describe('RestorePanel', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('backed up as noxyn-2026-12-20-before-restore-101500.db')
     expect(posted(fetchMock, '/api/restore')).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'Restore from export' })).toHaveFocus()
+  })
+
+  it('says Dojo and Career are replaced too, or kept when the file has none', async () => {
+    let preview: object = counts
+    stubFetch({ '/api/restore/preview': () => Response.json(preview) })
+    const user = userEvent.setup()
+    renderPanel()
+
+    await user.upload(screen.getByLabelText('Export file'), exportFile())
+    expect(await screen.findByText(/replaces your current tasks, schedule, notes, review cards, focus sessions, Dojo and Career/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    preview = beforeDojo
+    await user.upload(screen.getByLabelText('Export file'), exportFile())
+    expect(await screen.findByText(/This file is from before Dojo, so Dojo and Career stay as they are/)).toBeInTheDocument()
   })
 
   it('cancel restores nothing', async () => {
