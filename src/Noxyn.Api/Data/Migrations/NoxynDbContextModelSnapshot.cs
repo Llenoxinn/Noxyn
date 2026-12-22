@@ -535,6 +535,9 @@ namespace Noxyn.Api.Data.Migrations
                     b.Property<int>("DayOfWeek")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("EndTime")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -546,6 +549,9 @@ namespace Noxyn.Api.Data.Migrations
                     b.Property<string>("Room")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("StartTime")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -555,6 +561,22 @@ namespace Noxyn.Api.Data.Migrations
                     b.HasIndex("CourseCode");
 
                     b.ToTable("ScheduleSlots");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.Semester", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Semesters");
                 });
 
             modelBuilder.Entity("Noxyn.Api.Domain.TaskItem", b =>
@@ -585,6 +607,9 @@ namespace Noxyn.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("SeriesId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -601,6 +626,8 @@ namespace Noxyn.Api.Data.Migrations
                     b.HasIndex("CourseCode");
 
                     b.HasIndex("DueAt");
+
+                    b.HasIndex("SeriesId");
 
                     b.ToTable("Tasks");
                 });

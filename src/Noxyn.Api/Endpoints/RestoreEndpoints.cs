@@ -20,6 +20,7 @@ public sealed record ExportFile(
     List<Note>? Notes,
     List<ReviewCard>? ReviewCards,
     List<FocusSession>? Focus,
+    SemesterDates? Semester = null,
     List<DojoItem>? DojoItems = null,
     List<DojoDay>? DojoDays = null,
     List<DojoDayItem>? DojoDayItems = null,
@@ -73,7 +74,7 @@ public static class RestoreEndpoints
             return v.IsValid ? Results.Ok(Count(file)) : v.ToResult();
         });
 
-        // Backs up the database, then replaces tasks, schedule, notes, review cards, focus sessions, Dojo and Career in one transaction.
+        // Backs up the database, then replaces tasks, schedule, notes, review cards, focus sessions, the semester, Dojo and Career in one transaction.
         app.MapPost("/api/restore", async (ExportFile file, NoxynDbContext db, DatabaseBackup backup, TimeProvider clock) =>
         {
             var v = await ValidateAsync(file, db);
@@ -110,6 +111,7 @@ public static class RestoreEndpoints
             db.Notes.AddRange(file.Notes!);
             db.ReviewCards.AddRange(file.ReviewCards!);
             db.FocusSessions.AddRange(file.Focus!);
+            await SemesterEndpoints.SaveAsync(db, file.Semester ?? new SemesterDates(null, null));
             await RestoreDojoAsync(db, dojo, file.Notes!.Select(n => n.Id).ToHashSet());
             await db.SaveChangesAsync();
 
@@ -369,6 +371,11 @@ public static class RestoreEndpoints
             {
                 v.Add("file", $"Schedule slot {s.Id} has day {s.DayOfWeek}; days run from 0 (Sunday) to 6 (Saturday).");
             }
+
+            if (s.StartDate is { } first && s.EndDate is { } last && last < first)
+            {
+                v.Add("file", $"Schedule slot {s.Id} ends before it starts.");
+            }
         }
 
         foreach (var n in f.Notes)
@@ -390,6 +397,11 @@ public static class RestoreEndpoints
         foreach (var s in f.Focus)
         {
             Course($"Focus session {s.Id}", s.CourseCode, required: false);
+        }
+
+        if (f.Semester is { StartDate: { } start, EndDate: { } end } && end < start)
+        {
+            v.Add("file", "The semester ends before it starts.");
         }
 
         return v;

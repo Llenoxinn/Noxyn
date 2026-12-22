@@ -23,6 +23,10 @@ Built: backups are `%LOCALAPPDATA%\Noxyn\backups\noxyn-<Manila date>.db`, made o
 
 Weekly repeats on chosen days until an end date, such as a lab report every Friday. Completing one occurrence leaves the others alone. Edits ask "this one" or "this and later".
 
+Built: `POST /api/tasks/series` writes one ordinary task per date (at most 200, within a year), all sharing a `SeriesId`, so every screen, focus link, export and restore works unchanged. Due times are worked out in Manila time. `PUT` and `DELETE /api/tasks/{id}?scope=later` also change or delete the open occurrences due after this one; done ones are left alone. "This and later" copies the fields and the time of day but keeps each occurrence's own date. To change the weekdays or end date, delete this and later and make a new series (decided 2026-12-20). The new-task form has "Repeat weekly" with "Every day" and "Weekdays" shortcuts (daily repeats use these; monthly repeats were dropped, 2026-12-20); the due date's weekday is always included; editing a repeating task shows "This task / This and later" and a delete button; rows show "Weekly".
+
+Class end dates (added 2026-12-20, the owner's request): Settings → Class schedule has a semester range (first and last day, `GET`/`PUT /api/semester`), and each class can have its own optional first and last class date. The calendar and the next-class card show a class only between its own dates, falling back to the semester's. Both are in the export and restored with it.
+
 ### D4: Calendar file import
 
 - Upload an `.ics` file that the owner exported by hand, for example from UVEC if it offers one. Noxyn never fetches a URL or logs in (P1).
@@ -67,7 +71,7 @@ Grades and honors planning (BELaude does this), OS notifications, sync between d
 
 - [x] D1 One-command start
 - [x] D2 Backup and restore
-- [ ] D3 Recurring tasks
+- [x] D3 Recurring tasks
 - [ ] D4 Calendar file import
 - [ ] D5 Absence tracker
 - [ ] D6 Course resources

@@ -24,6 +24,8 @@ export interface TaskItem {
   completedAt: string | null
   createdAt: string
   updatedAt: string
+  /** Shared by the occurrences of a weekly series; null for a one-off task. */
+  seriesId?: string | null
 }
 
 /** title 1-200 chars */
@@ -36,6 +38,17 @@ export interface TaskInput {
   dueAt?: string | null
 }
 
+/** A weekly series. `time` is Manila "HH:mm"; dates are Manila "yyyy-MM-dd"; days are 0 (Sunday) to 6. */
+export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt'> {
+  days: number[]
+  time: string
+  startDate: string
+  endDate: string
+}
+
+/** Which occurrences of a series an edit or delete applies to. */
+export type TaskScope = 'one' | 'later'
+
 export interface ScheduleSlot {
   id: number
   courseCode: string
@@ -44,8 +57,17 @@ export interface ScheduleSlot {
   endTime: string // "HH:mm", after startTime
   room: string | null
   kind: 'lecture' | 'lab' | 'other'
+  /** First and last Manila date "yyyy-MM-dd" the class meets; null means the semester's date (or no limit). */
+  startDate?: string | null
+  endDate?: string | null
 }
 export type ScheduleSlotInput = Omit<ScheduleSlot, 'id'>
+
+/** The semester's first and last day, Manila "yyyy-MM-dd". Either may be null. */
+export interface Semester {
+  startDate: string | null
+  endDate: string | null
+}
 
 export interface NoteSummary {
   id: number

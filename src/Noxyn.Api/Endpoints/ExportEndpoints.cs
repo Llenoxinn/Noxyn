@@ -18,6 +18,7 @@ public static class ExportEndpoints
 
             var reviewCards = await db.ReviewCards.AsNoTracking().OrderBy(c => c.NoteId).ThenBy(c => c.CardKey).ToListAsync();
             var focus = await db.FocusSessions.AsNoTracking().OrderBy(f => f.Id).ToListAsync();
+            var semester = await SemesterEndpoints.GetAsync(db);
             var dojoItems = await db.DojoItems.AsNoTracking().OrderBy(i => i.Id).ToListAsync();
             var dojoDays = await db.DojoDays.AsNoTracking().OrderBy(d => d.Date).ToListAsync();
             var dojoDayItems = await db.DojoDayItems.AsNoTracking().OrderBy(i => i.Id).ToListAsync();
@@ -31,7 +32,7 @@ public static class ExportEndpoints
             var date = clock.GetUtcNow().AddHours(8).ToString("yyyy-MM-dd");
             http.Response.Headers.ContentDisposition = $"attachment; filename=\"noxyn-export-{date}.json\"";
 
-            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus, dojoItems, dojoDays, dojoDayItems, dojoCheckIns, dojoSettings, dojoDeadLinks, careerItems, careerProgress });
+            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus, semester, dojoItems, dojoDays, dojoDayItems, dojoCheckIns, dojoSettings, dojoDeadLinks, careerItems, careerProgress });
         });
     }
 }

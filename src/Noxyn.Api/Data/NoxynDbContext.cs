@@ -12,6 +12,7 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
     public DbSet<Note> Notes => Set<Note>();
     public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
     public DbSet<FocusSession> FocusSessions => Set<FocusSession>();
+    public DbSet<Semester> Semesters => Set<Semester>();
     public DbSet<DojoItem> DojoItems => Set<DojoItem>();
     public DbSet<DojoDay> DojoDays => Set<DojoDay>();
     public DbSet<DojoDayItem> DojoDayItems => Set<DojoDayItem>();
@@ -43,6 +44,7 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
             e.Property(t => t.Priority).HasConversion<string>();
             e.HasOne<Course>().WithMany().HasForeignKey(t => t.CourseCode).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(t => t.DueAt);
+            e.HasIndex(t => t.SeriesId);
             e.HasQueryFilter(t => t.DeletedAt == null); // hides deleted tasks from every query
         });
 
@@ -65,6 +67,8 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
             e.HasIndex(c => c.DueAt);
             e.HasIndex(c => c.NoteId);
         });
+
+        modelBuilder.Entity<Semester>(e => e.Property(s => s.Id).ValueGeneratedNever());
 
         modelBuilder.Entity<FocusSession>(e =>
         {

@@ -1,5 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { api, API_BASE, queryString } from './client'
+import { withSemester } from '../lib/schedule'
 import type {
   ClassroomAnnouncement,
   ClassroomItem,
@@ -15,10 +17,13 @@ import type {
   RestoreResult,
   ReviewStats,
   ScheduleSlot,
+  Semester,
   ScheduleSlotInput,
   TaskFilters,
   TaskInput,
   TaskItem,
+  TaskScope,
+  TaskSeriesInput,
 } from './types'
 
 export function createQueryClient(retry: number | false = 1) {
@@ -32,6 +37,7 @@ export const keys = {
   courses: ['courses'] as const,
   tasks: ['tasks'] as const,
   schedule: ['schedule'] as const,
+  semester: ['semester'] as const,
   notes: ['notes'] as const,
   review: ['review'] as const,
   classroom: ['classroom'] as const,
@@ -73,11 +79,20 @@ export function useCreateTask() {
   })
 }
 
+/** Creates every occurrence of a weekly series at once. */
+export function useCreateTaskSeries() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: TaskSeriesInput) => api<TaskItem[]>('/tasks/series', { method: 'POST', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
 export function useUpdateTask() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, input }: { id: number; input: TaskInput }) =>
-      api<TaskItem>(`/tasks/${id}`, { method: 'PUT', body: input }),
+    mutationFn: ({ id, input, scope = 'one' }: { id: number; input: TaskInput; scope?: TaskScope }) =>
+      api<TaskItem>(`/tasks/${id}${scope === 'later' ? '?scope=later' : ''}`, { method: 'PUT', body: input }),
     onSuccess: (saved) => {
       // Put the saved copy in the cache first, so an Undo pressed before the refetch lands is built from it.
       qc.setQueriesData<TaskItem[]>({ queryKey: keys.tasks }, (list) => list?.map((t) => (t.id === saved.id ? saved : t)))
@@ -103,6 +118,15 @@ export function useDeleteTask() {
   })
 }
 
+/** Deletes a task and the open occurrences of its series after it. Returns every deleted id, for Undo. */
+export function useDeleteTaskAndLater() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<{ ids: number[] }>(`/tasks/${id}?scope=later`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.tasks }),
+  })
+}
+
 /** Undoes a delete: the task comes back with its original id. */
 export function useRestoreTask() {
   const qc = useQueryClient()
@@ -115,6 +139,30 @@ export function useRestoreTask() {
 // ---- schedule ----
 export function useSchedule() {
   return useQuery({ queryKey: keys.schedule, queryFn: () => api<ScheduleSlot[]>('/schedule') })
+}
+
+/** The schedule with each class's first and last date filled in from the semester. For showing classes on dates. */
+export function useClassSchedule() {
+  const schedule = useSchedule()
+  const semester = useSemester()
+  // Without the semester, classes would show past its end, so wait for it and treat its failure as a failure.
+  const data = useMemo(
+    () => (schedule.data && semester.data ? withSemester(schedule.data, semester.data) : undefined),
+    [schedule.data, semester.data],
+  )
+  return { data, isPending: schedule.isPending || semester.isPending, isError: schedule.isError || semester.isError }
+}
+
+export function useSemester() {
+  return useQuery({ queryKey: keys.semester, queryFn: () => api<Semester>('/semester') })
+}
+
+export function useSaveSemester() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: Semester) => api<Semester>('/semester', { method: 'PUT', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.semester }),
+  })
 }
 
 export function useCreateSlot() {

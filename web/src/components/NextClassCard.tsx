@@ -1,13 +1,13 @@
 import { CalendarClock } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useSchedule } from '../api/hooks'
+import { useClassSchedule } from '../api/hooks'
 import { formatCountdown, nextClass } from '../lib/schedule'
 import { Card, CourseDot, Skeleton } from './ui'
 import './next-class.css'
 
 /** The next class in two lines (course and countdown, then time and room), or "No more classes today". */
 export function NextClassCard({ now: nowProp, courseCode }: { now?: Date; courseCode?: string }) {
-  const schedule = useSchedule()
+  const schedule = useClassSchedule()
   const [tick, setTick] = useState(() => new Date())
   useEffect(() => {
     if (nowProp) return

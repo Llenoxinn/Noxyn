@@ -14,6 +14,7 @@ public static class TaskEndpoints
     public static void MapTaskEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/tasks");
+        group.MapTaskSeriesEndpoints();
 
         group.MapGet("/", async (NoxynDbContext db, string? courseCode, string? status, string? from, string? to) =>
         {
@@ -77,7 +78,8 @@ public static class TaskEndpoints
             return Results.Created($"/api/tasks/{task.Id}", task);
         });
 
-        group.MapPut("/{id:int}", async (int id, TaskInput input, NoxynDbContext db, TimeProvider clock) =>
+        // scope=later also copies the fields and the Manila time of day to the open occurrences after this one.
+        group.MapPut("/{id:int}", async (int id, string? scope, TaskInput input, NoxynDbContext db, TimeProvider clock) =>
         {
             var task = await db.Tasks.FindAsync(id);
             if (task is null)
@@ -86,13 +88,33 @@ public static class TaskEndpoints
             }
 
             var v = await ValidateAsync(db, input);
+            var later = ParseScope(v, scope, task);
+            if (later && input.DueAt is null)
+            {
+                v.Add("dueAt", "A repeating task needs a due date to change this and later ones.");
+            }
+
             if (!v.IsValid)
             {
                 return v.ToResult();
             }
 
+            var now = clock.GetUtcNow().UtcDateTime;
+            var followers = later ? await LaterAsync(db, task) : [];
             Apply(task, input);
-            task.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+            task.UpdatedAt = now;
+            if (followers.Count > 0)
+            {
+                var time = TaskSeriesEndpoints.ManilaTime(task.DueAt!.Value);
+                foreach (var next in followers)
+                {
+                    var due = TaskSeriesEndpoints.ToUtc(TaskSeriesEndpoints.ManilaDate(next.DueAt!.Value), time);
+                    Apply(next, input);
+                    next.DueAt = due;
+                    next.UpdatedAt = now;
+                }
+            }
+
             await db.SaveChangesAsync();
             return Results.Ok(task);
         });
@@ -112,7 +134,8 @@ public static class TaskEndpoints
             return Results.Ok(task);
         });
 
-        group.MapDelete("/{id:int}", async (int id, NoxynDbContext db, TimeProvider clock) =>
+        // scope=later also deletes the open occurrences after this one and returns every deleted id, for Undo.
+        group.MapDelete("/{id:int}", async (int id, string? scope, NoxynDbContext db, TimeProvider clock) =>
         {
             var task = await db.Tasks.FindAsync(id);
             if (task is null)
@@ -120,9 +143,18 @@ public static class TaskEndpoints
                 return Results.NotFound();
             }
 
-            task.DeletedAt = clock.GetUtcNow().UtcDateTime;
+            var v = new Validator();
+            var later = ParseScope(v, scope, task);
+            if (!v.IsValid)
+            {
+                return v.ToResult();
+            }
+
+            var now = clock.GetUtcNow().UtcDateTime;
+            List<TaskItem> deleted = [task, .. later ? await LaterAsync(db, task) : []];
+            deleted.ForEach(t => t.DeletedAt = now);
             await db.SaveChangesAsync();
-            return Results.NoContent();
+            return later ? Results.Ok(new { ids = deleted.Select(t => t.Id) }) : Results.NoContent();
         });
 
         // Restoring a task that is not deleted changes nothing, so pressing Undo twice is safe.
@@ -145,6 +177,41 @@ public static class TaskEndpoints
     {
         var cutoff = now.AddDays(-30);
         return db.Tasks.IgnoreQueryFilters().Where(t => t.DeletedAt != null && t.DeletedAt < cutoff).ExecuteDeleteAsync();
+    }
+
+    /// <summary>Reads ?scope=one|later (default one). "later" needs a task that belongs to a series and has a due date.</summary>
+    private static bool ParseScope(Validator v, string? scope, TaskItem task)
+    {
+        switch (scope)
+        {
+            case null or "" or "one":
+                return false;
+            case "later" when task.SeriesId is null:
+                v.Add("scope", "This task does not repeat, so there are no later ones.");
+                return false;
+            case "later" when task.DueAt is null:
+                v.Add("scope", "This task has no due date, so later ones cannot be found. Give it a date first.");
+                return false;
+            case "later":
+                return true;
+            default:
+                v.Add("scope", "Scope must be one or later.");
+                return false;
+        }
+    }
+
+    /// <summary>The open occurrences of the task's series due after it (none when the task has no due date).</summary>
+    private static async Task<List<TaskItem>> LaterAsync(NoxynDbContext db, TaskItem task)
+    {
+        if (task.DueAt is not { } due)
+        {
+            return [];
+        }
+
+        return await db.Tasks
+            .Where(t => t.SeriesId == task.SeriesId && t.Id != task.Id && t.CompletedAt == null && t.DueAt > due)
+            .OrderBy(t => t.DueAt)
+            .ToListAsync();
     }
 
     private static async Task<Validator> ValidateAsync(NoxynDbContext db, TaskInput input)
