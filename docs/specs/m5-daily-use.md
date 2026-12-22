@@ -48,6 +48,14 @@ Pick an exam task and its notes to get a countdown, the due review cards from th
 
 One page for Sunday planning: finished last week, slipped, study minutes per course, cards due, and the coming week's load.
 
+### Redesign fields (added 2026-12-22, API only)
+
+Built for the UI redesign; no screen edits them yet.
+
+- **Planned blocks:** a task has an optional `plannedStartAt` (sent with a UTC offset, stored in UTC) and `estimateMinutes` (5 to 600, in steps of 5) on `POST` and `PUT /api/tasks`. `PUT` replaces the whole task, so leaving them out or sending null clears them. "This and later" copies the estimate; each occurrence keeps its own planned start. A repeating series is made without either.
+
+The task fields are in the export and restored with it. An export from before them still restores: tasks come back without a planned block.
+
 ## Expected behaviors (checkable)
 
 1. One command serves the app and API from one port, and reloading a deep link such as `/notes/3` works.

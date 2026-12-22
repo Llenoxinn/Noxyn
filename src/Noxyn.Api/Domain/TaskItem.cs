@@ -29,6 +29,12 @@ public class TaskItem
     public TaskType Type { get; set; }
     public Priority Priority { get; set; }
     public DateTime? DueAt { get; set; }
+
+    /// <summary>When the owner plans to start working on it (UTC); null when not planned.</summary>
+    public DateTime? PlannedStartAt { get; set; }
+
+    /// <summary>How long the work should take: 5 to 600 minutes in steps of 5.</summary>
+    public int? EstimateMinutes { get; set; }
     public DateTime? CompletedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

@@ -12,6 +12,8 @@ export function taskToInput(task: TaskItem, dueAt: string | null = task.dueAt): 
     type: task.type,
     priority: task.priority,
     dueAt,
+    plannedStartAt: task.plannedStartAt,
+    estimateMinutes: task.estimateMinutes,
   }
 }
 

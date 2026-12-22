@@ -146,6 +146,9 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
       type,
       priority,
       dueAt: dueLocal ? fromManilaInputValue(dueLocal) : null,
+      // The form has no fields for these yet; a PUT without them would clear them.
+      plannedStartAt: task?.plannedStartAt,
+      estimateMinutes: task?.estimateMinutes,
     }
     try {
       if (task) await update.mutateAsync({ id: task.id, input, scope: inSeries ? scope : 'one' })

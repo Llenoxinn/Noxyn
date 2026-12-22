@@ -21,6 +21,10 @@ export interface TaskItem {
   type: TaskType
   priority: Priority
   dueAt: string | null
+  /** When the owner plans to start (UTC); null or absent when not planned. */
+  plannedStartAt?: string | null
+  /** 5-600 minutes in steps of 5. */
+  estimateMinutes?: number | null
   completedAt: string | null
   createdAt: string
   updatedAt: string
@@ -36,10 +40,13 @@ export interface TaskInput {
   type: TaskType
   priority: Priority
   dueAt?: string | null
+  /** PUT replaces the whole task, so leaving these out clears them. Ignored when creating a series. */
+  plannedStartAt?: string | null
+  estimateMinutes?: number | null
 }
 
 /** A weekly series. `time` is Manila "HH:mm"; dates are Manila "yyyy-MM-dd"; days are 0 (Sunday) to 6. */
-export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt'> {
+export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt' | 'plannedStartAt' | 'estimateMinutes'> {
   days: number[]
   time: string
   startDate: string

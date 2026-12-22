@@ -362,6 +362,8 @@ public static class RestoreEndpoints
             {
                 v.Add("file", $"Task {t.Id} has no title.");
             }
+
+            TaskEndpoints.Estimate(v, "file", $"Task {t.Id}'s estimate", t.EstimateMinutes);
         }
 
         foreach (var s in f.Schedule)

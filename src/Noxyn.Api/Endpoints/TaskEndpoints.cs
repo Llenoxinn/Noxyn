@@ -5,7 +5,8 @@ using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Endpoints;
 
-public record TaskInput(string? Title, string? Details, string? CourseCode, TaskType? Type, Priority? Priority, DateTime? DueAt);
+public record TaskInput(string? Title, string? Details, string? CourseCode, TaskType? Type, Priority? Priority, DateTime? DueAt,
+    DateTime? PlannedStartAt = null, int? EstimateMinutes = null);
 
 public record CompleteInput(bool Completed);
 
@@ -109,7 +110,9 @@ public static class TaskEndpoints
                 foreach (var next in followers)
                 {
                     var due = TaskSeriesEndpoints.ToUtc(TaskSeriesEndpoints.ManilaDate(next.DueAt!.Value), time);
+                    var planned = next.PlannedStartAt; // each occurrence keeps its own planned start
                     Apply(next, input);
+                    next.PlannedStartAt = planned;
                     next.DueAt = due;
                     next.UpdatedAt = now;
                 }
@@ -235,7 +238,23 @@ public static class TaskEndpoints
             v.Add("dueAt", "Due date must include a UTC offset, e.g. 2026-03-10T23:59:00+08:00.");
         }
 
+        if (input.PlannedStartAt is { Kind: DateTimeKind.Unspecified })
+        {
+            v.Add("plannedStartAt", "Planned start must include a UTC offset, e.g. 2026-03-10T19:00:00+08:00.");
+        }
+
+        Estimate(v, "estimateMinutes", "Estimate", input.EstimateMinutes);
+
         return v;
+    }
+
+    /// <summary>Adds an error unless the estimate is null or 5 to 600 minutes in steps of 5.</summary>
+    public static void Estimate(Validator v, string field, string label, int? minutes)
+    {
+        if (minutes is { } m && (m is < 5 or > 600 || m % 5 != 0))
+        {
+            v.Add(field, $"{label} must be 5 to 600 minutes, in steps of 5.");
+        }
     }
 
     private static void Apply(TaskItem task, TaskInput input)
@@ -246,6 +265,8 @@ public static class TaskEndpoints
         task.Type = input.Type!.Value;
         task.Priority = input.Priority!.Value;
         task.DueAt = input.DueAt is { } due ? Utc.Normalize(due) : null;
+        task.PlannedStartAt = input.PlannedStartAt is { } start ? Utc.Normalize(start) : null;
+        task.EstimateMinutes = input.EstimateMinutes;
     }
 
     private static DateTime? ParseDate(Validator v, string field, string? value)
