@@ -54,6 +54,7 @@ describe('RestorePanel', () => {
 
     await user.upload(screen.getByLabelText('Export file'), exportFile())
     expect(await screen.findByText(/has 12 tasks, 1 class, 30 notes/)).toBeInTheDocument()
+    expect(screen.getByText(/Course codes and titles stay as they are; their marks and colours come from the file, if it has them\./)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Replace my data' })).toHaveFocus()
     expect(posted(fetchMock, '/api/restore/preview')).toHaveLength(1)
     expect(posted(fetchMock, '/api/restore')).toHaveLength(0)

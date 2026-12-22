@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -63,7 +63,7 @@ describe('FocusPage', () => {
     const user = userEvent.setup()
     renderAt('/focus')
     await user.click(await screen.findByRole('button', { name: 'Start' }))
-    expect(screen.getByRole('timer')).toHaveTextContent(/^2[45]:\d\d$/)
+    expect(within(screen.getByRole('main')).getByRole('timer')).toHaveTextContent(/^2[45]:\d\d$/)
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
     expect(localStorage.getItem('noxyn.focus.timer')).toContain('"running"')
 
@@ -81,7 +81,7 @@ describe('FocusPage', () => {
   it('g then f opens the page and Focus is in the nav', async () => {
     const user = userEvent.setup()
     renderAt('/')
-    await screen.findByRole('link', { name: 'Focus' })
+    await screen.findByRole('link', { name: 'Today' })
     await user.keyboard('gf')
     expect(await screen.findByRole('heading', { name: 'Focus' })).toBeInTheDocument()
   })

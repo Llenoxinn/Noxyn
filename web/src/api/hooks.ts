@@ -3,10 +3,12 @@ import { useMemo } from 'react'
 import { api, API_BASE, queryString } from './client'
 import { withSemester } from '../lib/schedule'
 import type {
+  BackupInfo,
   ClassroomAnnouncement,
   ClassroomItem,
   ClassroomStatus,
   Course,
+  CourseLook,
   Note,
   NoteFilters,
   NoteInput,
@@ -41,6 +43,7 @@ export const keys = {
   notes: ['notes'] as const,
   review: ['review'] as const,
   classroom: ['classroom'] as const,
+  backup: ['backup'] as const,
 }
 
 // ---- courses ----
@@ -60,6 +63,16 @@ export function useSemesterCourses() {
     queryFn: () => api<Course[]>('/courses'),
     staleTime: Infinity,
     select: (courses: Course[]) => (Array.isArray(courses) ? courses.filter(isSemesterCourse) : courses),
+  })
+}
+
+/** Changes a course's mark and colour, the only editable parts (P8). */
+export function useUpdateCourse() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ code, look }: { code: string; look: CourseLook }) =>
+      api<Course>(`/courses/${encodeURIComponent(code)}`, { method: 'PATCH', body: look }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.courses }),
   })
 }
 
@@ -278,6 +291,12 @@ export function useRestore() {
     mutationFn: (file: unknown) => api<RestoreResult>('/restore', { method: 'POST', body: file }),
     onSuccess: () => qc.invalidateQueries(),
   })
+}
+
+// ---- backups ----
+/** Where the daily backups go and when the last one was written. */
+export function useBackupInfo() {
+  return useQuery({ queryKey: keys.backup, queryFn: () => api<BackupInfo>('/backups/latest') })
 }
 
 // ---- review (spaced repetition) ----

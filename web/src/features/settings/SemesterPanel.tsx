@@ -25,7 +25,8 @@ function SemesterForm({ saved }: { saved: Semester }) {
     event.preventDefault()
     if (start && end && end < start) return setError('The last day must be on or after the first.')
     try {
-      await save.mutateAsync({ startDate: start || null, endDate: end || null })
+      // No name field yet: send the saved name back, or the PUT would clear it.
+      await save.mutateAsync({ startDate: start || null, endDate: end || null, name: saved.name })
       toast({ message: 'Semester saved' })
     } catch (e) {
       setError(e instanceof ApiError ? Object.values(e.fieldErrors)[0] ?? e.message : 'Could not save. Is the API running?')

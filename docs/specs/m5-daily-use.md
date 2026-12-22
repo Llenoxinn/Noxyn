@@ -17,7 +17,7 @@ Built as `start.ps1`: it runs `npm run build`, then the API in Release on `http:
 - On startup, at most once a day, copy the database with SQLite's online backup and keep the latest 14 copies outside the repo.
 - Settings gains "Restore from export", which reads the `/api/export` JSON, previews the counts, backs up first, then replaces the data in one transaction.
 
-Built: backups are `%LOCALAPPDATA%\Noxyn\backups\noxyn-<Manila date>.db`, made on startup and pruned to the newest 14. `POST /api/restore/preview` checks a file and returns counts without changing anything; `POST /api/restore` makes a `-before-restore-` backup, then replaces tasks, schedule, notes, review cards, focus sessions and the Dojo and Career data (days, check-ins, dead links, settings, progress and user-added items) in one transaction. Courses are never touched (P8), and catalog (seed) Dojo and Career items stay as the catalog has them. A file with an unknown course code, duplicate ids, a card whose note is missing, a Dojo row pointing at a challenge or Career item that is neither in the file nor in the catalog, a date not written yyyy-MM-dd, an unknown check-in or Career status, or Dojo settings the Settings page would refuse is rejected whole. An export from before Dojo has no Dojo lists; restoring it keeps the current Dojo and Career data. A focus session whose task is not in the file (the export leaves out deleted tasks) keeps the session and drops the link; a Dojo check-in whose note is not in the file does the same.
+Built: backups are `%LOCALAPPDATA%\Noxyn\backups\noxyn-<Manila date>.db`, made on startup and pruned to the newest 14. `POST /api/restore/preview` checks a file and returns counts without changing anything; `POST /api/restore` makes a `-before-restore-` backup, then replaces tasks, schedule, notes, review cards, focus sessions and the Dojo and Career data (days, check-ins, dead links, settings, progress and user-added items) in one transaction. Courses are never touched (P8) apart from their mark and colour, and catalog (seed) Dojo and Career items stay as the catalog has them. A file with an unknown course code, duplicate ids, a card whose note is missing, a Dojo row pointing at a challenge or Career item that is neither in the file nor in the catalog, a date not written yyyy-MM-dd, an unknown check-in or Career status, or Dojo settings the Settings page would refuse is rejected whole. An export from before Dojo has no Dojo lists; restoring it keeps the current Dojo and Career data. A focus session whose task is not in the file (the export leaves out deleted tasks) keeps the session and drops the link; a Dojo check-in whose note is not in the file does the same.
 
 ### D3: Recurring tasks
 
@@ -47,6 +47,17 @@ Pick an exam task and its notes to get a countdown, the due review cards from th
 ### D8: Weekly review
 
 One page for Sunday planning: finished last week, slipped, study minutes per course, cards due, and the coming week's load.
+
+### Redesign fields (added 2026-12-22, API only)
+
+Built for the UI redesign; no screen edits them yet.
+
+- **Planned blocks:** a task has an optional `plannedStartAt` (sent with a UTC offset, stored in UTC) and `estimateMinutes` (5 to 600, in steps of 5) on `POST` and `PUT /api/tasks`. `PUT` replaces the whole task, so leaving them out or sending null clears them. "This and later" copies the estimate; each occurrence keeps its own planned start. A repeating series is made without either.
+- **Semester name:** `name` on `GET`/`PUT /api/semester`, trimmed, at most 80 characters, empty becomes null. `PUT` replaces all three fields.
+- **Course mark and colour:** `PATCH /api/courses/{code}` with `{ mark, color }` changes only those two (P8); null or left out goes back to the default. `mark` is one of the course marks or course-editor marks in `web/src/design/marks.ts` (listed in `CourseEndpoints.Marks`), `color` is `#rrggbb`, stored in lowercase. An unknown code is 404 and DOJO is refused (400). Both come with `GET /api/courses`.
+- **Backup info:** `GET /api/backups/latest` returns `{ folder, lastBackupAt }`: the backup folder and the newest backup's file write time (`LastWriteTimeUtc`, daily or before-restore copies), or null. It writes nothing.
+
+All fields are in the export and restored with it. An export from before them still restores: tasks come back without a planned block, and the current course marks, colours and semester name stay. An export with no semester at all keeps the current semester, dates included. In a file that has those keys, null goes back to the default and a value is set.
 
 ## Expected behaviors (checkable)
 

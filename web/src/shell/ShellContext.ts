@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 export interface ShellActions {
   /** Opens the task sheet from anywhere (header buttons, empty states). */
   openTaskSheet: () => void
-  openCommandPalette: () => void
+  openSearch: () => void
   openShortcuts: () => void
 }
 

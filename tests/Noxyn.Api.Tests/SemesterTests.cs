@@ -89,7 +89,7 @@ public class SemesterTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task A_restore_file_without_a_semester_clears_it()
+    public async Task A_restore_file_without_a_semester_keeps_the_current_one()
     {
         await _client.PutAsJsonAsync("/api/semester", new { startDate = "2026-01-26", endDate = "2026-05-29" });
         var export = await _client.GetFromJsonAsync<JsonElement>("/api/export");
@@ -99,6 +99,13 @@ public class SemesterTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var restore = await _client.PostAsJsonAsync("/api/restore", withoutSemester);
         Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
         var semester = await _client.GetFromJsonAsync<JsonElement>("/api/semester");
+        Assert.Equal("2026-01-26", semester.GetProperty("startDate").GetString());
+        Assert.Equal("2026-05-29", semester.GetProperty("endDate").GetString());
+
+        // A semester that is in the file but empty still clears the dates.
+        withoutSemester["semester"] = JsonSerializer.SerializeToNode(new { startDate = (string?)null, endDate = (string?)null });
+        Assert.Equal(HttpStatusCode.OK, (await _client.PostAsJsonAsync("/api/restore", withoutSemester)).StatusCode);
+        semester = await _client.GetFromJsonAsync<JsonElement>("/api/semester");
         Assert.Equal(JsonValueKind.Null, semester.GetProperty("startDate").ValueKind);
     }
 

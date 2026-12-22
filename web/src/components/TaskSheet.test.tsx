@@ -79,6 +79,17 @@ describe('TaskSheet', () => {
     expect(posts[0]).toMatchObject({ method: 'PUT', url: '/api/tasks/7', body: { title: 'Essay', type: 'project', priority: 'low', dueAt: '2026-03-13T09:00:00.000Z' } })
   })
 
+  it('saving keeps the planned block the form has no fields for', async () => {
+    const user = userEvent.setup()
+    setup({
+      id: 7, title: 'Essay', details: null, courseCode: null, type: 'project', priority: 'low', dueAt: null,
+      plannedStartAt: '2026-03-12T11:00:00Z', estimateMinutes: 90, completedAt: null, createdAt: '', updatedAt: '',
+    })
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ method: 'PUT', body: { plannedStartAt: '2026-03-12T11:00:00Z', estimateMinutes: 90 } })
+  })
+
   const seriesTask = {
     id: 7, title: 'Lab report', details: null, courseCode: 'CMSC 141', type: 'assignment' as const, priority: 'normal' as const,
     dueAt: '2026-03-13T15:59:00Z', completedAt: null, createdAt: '', updatedAt: '', seriesId: 'abc',

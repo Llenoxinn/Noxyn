@@ -262,5 +262,7 @@ export function taskInputWithDue(task: TaskItem, dueAt: string | null): TaskInpu
     type: task.type,
     priority: task.priority,
     dueAt,
+    plannedStartAt: task.plannedStartAt,
+    estimateMinutes: task.estimateMinutes,
   }
 }

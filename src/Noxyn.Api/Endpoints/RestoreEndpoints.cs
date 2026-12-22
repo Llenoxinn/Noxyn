@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Noxyn.Api.Data;
@@ -10,17 +11,17 @@ using Noxyn.Api.Review;
 namespace Noxyn.Api.Endpoints;
 
 /// <summary>
-/// The JSON that GET /api/export writes. Courses are fixed data (P8), so a restore reads them but never changes them.
+/// The JSON that GET /api/export writes. Courses are fixed data (P8), so a restore takes only their mark and colour from the file.
 /// The Dojo and Career lists come all together or not at all: an export from before Dojo has none of them.
 /// </summary>
 public sealed record ExportFile(
-    List<Course>? Courses,
+    List<RestoreCourse>? Courses,
     List<TaskItem>? Tasks,
     List<ScheduleSlot>? Schedule,
     List<Note>? Notes,
     List<ReviewCard>? ReviewCards,
     List<FocusSession>? Focus,
-    SemesterDates? Semester = null,
+    RestoreSemester? Semester = null,
     List<DojoItem>? DojoItems = null,
     List<DojoDay>? DojoDays = null,
     List<DojoDayItem>? DojoDayItems = null,
@@ -29,6 +30,54 @@ public sealed record ExportFile(
     List<DojoDeadLink>? DojoDeadLinks = null,
     List<CareerItem>? CareerItems = null,
     List<CareerProgress>? CareerProgress = null);
+
+// System.Text.Json calls a setter only when the key is in the file, so these two shapes can tell "absent" (a file from
+// before the field: keep the current value) from null (back to the default).
+
+/// <summary>What a restore reads from a course: the code, and the mark and colour if the file has them.</summary>
+public sealed class RestoreCourse
+{
+    private readonly string? _mark;
+    private readonly string? _color;
+
+    public string? Code { get; init; }
+
+    public string? Mark
+    {
+        get => _mark;
+        init => (_mark, HasMark) = (value, true);
+    }
+
+    public string? Color
+    {
+        get => _color;
+        init => (_color, HasColor) = (value, true);
+    }
+
+    [JsonIgnore]
+    public bool HasMark { get; private init; }
+
+    [JsonIgnore]
+    public bool HasColor { get; private init; }
+}
+
+/// <summary>The semester in a file: the dates, and the name if the file has one.</summary>
+public sealed class RestoreSemester
+{
+    private readonly string? _name;
+
+    public DateOnly? StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
+
+    public string? Name
+    {
+        get => _name;
+        init => (_name, HasName) = (value, true);
+    }
+
+    [JsonIgnore]
+    public bool HasName { get; private init; }
+}
 
 /// <summary>DojoCheckIns and CareerProgress are null when the file has no Dojo part, because then Dojo stays as it is.</summary>
 public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress);
@@ -106,12 +155,27 @@ public static class RestoreEndpoints
                 s.TaskId = null;
             }
 
+            var courses = await db.Courses.Where(c => c.Type != CourseType.Practice).ToDictionaryAsync(c => c.Code);
+            foreach (var c in file.Courses!)
+            {
+                if (c.Code is { } code && courses.TryGetValue(code, out var course))
+                {
+                    CourseEndpoints.Apply(course, c.HasMark ? c.Mark : course.Mark, c.HasColor ? c.Color : course.Color);
+                }
+            }
+
             db.Tasks.AddRange(file.Tasks!);
             db.ScheduleSlots.AddRange(file.Schedule!);
             db.Notes.AddRange(file.Notes!);
             db.ReviewCards.AddRange(file.ReviewCards!);
             db.FocusSessions.AddRange(file.Focus!);
-            await SemesterEndpoints.SaveAsync(db, file.Semester ?? new SemesterDates(null, null));
+            // A file from before semesters has none: the current one stays.
+            if (file.Semester is { } semester)
+            {
+                var name = semester.HasName ? semester.Name : (await SemesterEndpoints.GetAsync(db)).Name;
+                await SemesterEndpoints.SaveAsync(db, new SemesterDates(semester.StartDate, semester.EndDate, name));
+            }
+
             await RestoreDojoAsync(db, dojo, file.Notes!.Select(n => n.Id).ToHashSet());
             await db.SaveChangesAsync();
 
@@ -326,7 +390,7 @@ public static class RestoreEndpoints
             return v;
         }
 
-        if (f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!))
+        if (f.Courses.Contains(null!) || f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!))
         {
             v.Add("file", "The lists must not contain empty (null) items.");
             return v;
@@ -350,6 +414,11 @@ public static class RestoreEndpoints
             }
         }
 
+        foreach (var c in f.Courses)
+        {
+            CourseEndpoints.ValidateLook(v, "file", "file", c.Mark, c.Color);
+        }
+
         Ids("Task", f.Tasks.Select(t => t.Id));
         Ids("Schedule", f.Schedule.Select(s => s.Id));
         Ids("Note", f.Notes.Select(n => n.Id));
@@ -362,6 +431,8 @@ public static class RestoreEndpoints
             {
                 v.Add("file", $"Task {t.Id} has no title.");
             }
+
+            TaskEndpoints.Estimate(v, "file", $"Task {t.Id}'s estimate", t.EstimateMinutes);
         }
 
         foreach (var s in f.Schedule)
@@ -403,6 +474,8 @@ public static class RestoreEndpoints
         {
             v.Add("file", "The semester ends before it starts.");
         }
+
+        v.MaxLength("file", "The semester name", f.Semester?.Name?.Trim(), SemesterEndpoints.MaxName);
 
         return v;
     }

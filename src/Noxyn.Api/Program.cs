@@ -70,6 +70,7 @@ app.MapFocusEndpoints();
 app.MapClassroomEndpoints();
 app.MapExportEndpoints();
 app.MapRestoreEndpoints();
+app.MapBackupEndpoints();
 app.MapSemesterEndpoints();
 app.MapTheoryEndpoints();
 app.MapDojoEndpoints();

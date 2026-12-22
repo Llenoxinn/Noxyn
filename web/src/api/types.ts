@@ -8,6 +8,22 @@ export interface Course {
   type: 'GE' | 'Major' | 'PE' | 'Practice'
   units: number
   credited: boolean
+  /** The chosen pixel mark (a key of MARKS in design/marks.ts) and "#rrggbb" colour; null means the default. */
+  mark?: string | null
+  color?: string | null
+}
+
+/** PATCH /api/courses/{code}: send both; null goes back to the default. */
+export interface CourseLook {
+  mark: string | null
+  color: string | null
+}
+
+/** GET /api/backups/latest. */
+export interface BackupInfo {
+  folder: string
+  /** UTC ISO write time of the newest backup file; null when there is none. */
+  lastBackupAt: string | null
 }
 
 export type TaskType = 'assignment' | 'exam' | 'quiz' | 'reading' | 'project' | 'other'
@@ -21,6 +37,10 @@ export interface TaskItem {
   type: TaskType
   priority: Priority
   dueAt: string | null
+  /** When the owner plans to start (UTC); null or absent when not planned. */
+  plannedStartAt?: string | null
+  /** 5-600 minutes in steps of 5. */
+  estimateMinutes?: number | null
   completedAt: string | null
   createdAt: string
   updatedAt: string
@@ -36,10 +56,13 @@ export interface TaskInput {
   type: TaskType
   priority: Priority
   dueAt?: string | null
+  /** PUT replaces the whole task, so leaving these out clears them. Ignored when creating a series. */
+  plannedStartAt?: string | null
+  estimateMinutes?: number | null
 }
 
 /** A weekly series. `time` is Manila "HH:mm"; dates are Manila "yyyy-MM-dd"; days are 0 (Sunday) to 6. */
-export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt'> {
+export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt' | 'plannedStartAt' | 'estimateMinutes'> {
   days: number[]
   time: string
   startDate: string
@@ -63,10 +86,12 @@ export interface ScheduleSlot {
 }
 export type ScheduleSlotInput = Omit<ScheduleSlot, 'id'>
 
-/** The semester's first and last day, Manila "yyyy-MM-dd". Either may be null. */
+/** The semester's first and last day, Manila "yyyy-MM-dd", and its name. Any may be null. */
 export interface Semester {
   startDate: string | null
   endDate: string | null
+  /** At most 80 characters. PUT replaces the whole semester, so leaving it out clears it. */
+  name?: string | null
 }
 
 export interface NoteSummary {

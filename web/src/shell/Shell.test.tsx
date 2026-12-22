@@ -1,31 +1,32 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { createQueryClient } from '../api/hooks'
 import type { Course } from '../api/types'
 import { ToastProvider } from '../components/ui'
+import { Sound } from '../lib/sound'
 
-const courses: Course[] = [
-  { code: 'ARTS 1', title: 'Critical Perspectives in the Arts', type: 'GE', units: 3, credited: true },
-  { code: 'MATH 10', title: 'Mathematics, Culture and Society', type: 'GE', units: 3, credited: true },
-  { code: 'CMSC 106', title: 'Research Methods for Computer Science', type: 'Major', units: 3, credited: true },
-  { code: 'CMSC 127', title: 'File Processing and Database Systems', type: 'Major', units: 3, credited: true },
-  { code: 'CMSC 133', title: 'Introduction to Computer Organization, Architecture, and Machine-level Programming', type: 'Major', units: 3, credited: true },
-  { code: 'CMSC 141', title: 'Introduction to the Theory of Computation', type: 'Major', units: 3, credited: true },
-  { code: 'PE 2', title: '', type: 'PE', units: 2, credited: false },
-]
+const course = (code: string, title: string, type: Course['type'] = 'Major'): Course => ({ code, title, type, units: 3, credited: true })
+const courses = [course('CMSC 127', 'File Processing and Database Systems'), course('CMSC 141', 'Automata and Language Theory'), course('DOJO', 'Dojo practice', 'Practice')]
 
-function mockFetch(response: Response | Error) {
-  // Only /api/courses gets the canned response; every other endpoint (notes, tasks...) is an empty list.
-  const fn = vi.fn((url: string) => {
-    if (response instanceof Error) return Promise.reject(response)
-    return Promise.resolve(String(url).startsWith('/api/courses') ? response.clone() : Response.json([]))
-  })
-  vi.stubGlobal('fetch', fn)
-  return fn
+const data: Record<string, unknown> = {
+  '/api/courses': courses,
+  '/api/tasks': [{ id: 1, title: 'Reading: Sipser ch. 2', courseCode: 'CMSC 141', type: 'reading', priority: 'normal', dueAt: null, completedAt: null }],
+  '/api/notes': [{ id: 7, courseCode: 'CMSC 127', title: 'Normal forms', tags: ['bcnf'], updatedAt: '2027-03-01T00:00:00Z', excerpt: '' }],
+  '/api/review/stats': { total: 20, byCourse: [{ courseCode: 'CMSC 127', due: 9 }, { courseCode: 'CMSC 141', due: 5 }], nextDueAt: null },
+  '/api/semester': { startDate: '2027-01-19', endDate: '2027-06-01' },
+  '/api/schedule': [{ id: 1, courseCode: 'CMSC 141', dayOfWeek: 1, startTime: '14:30', endTime: '16:00', room: 'ICS Lec 2', kind: 'lecture' }],
+}
+
+function mockApi(overrides: Record<string, unknown> = {}) {
+  const answers = { ...data, ...overrides }
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => Promise.resolve(Response.json(answers[String(url).split('?')[0]] ?? []))),
+  )
 }
 
 function renderApp(path = '/') {
@@ -40,152 +41,301 @@ function renderApp(path = '/') {
   )
 }
 
+const main = () => screen.getByRole('navigation', { name: 'Main' })
+const menu = () => document.getElementById('menu') as HTMLElement
+const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+
+beforeEach(() => {
+  localStorage.clear()
+  Sound.on = false
+})
+
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-describe('Shell navigation', () => {
-  it('renders the nav items and the 7 courses from the API', async () => {
-    const fetchMock = mockFetch(Response.json(courses))
+describe('bar and section tabs', () => {
+  it('shows the five words, with the cards due on Study', async () => {
+    mockApi()
     renderApp()
-
-    const main = screen.getByRole('navigation', { name: 'Main' })
-    for (const label of ['Today', 'Tasks', 'Calendar', 'Notes', 'Review', 'Classroom', 'Apps']) {
-      expect(within(main).getByRole('link', { name: label })).toBeInTheDocument()
-    }
-    expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument()
-
-    const nav = screen.getByRole('navigation', { name: 'Courses' })
-    const links = await within(nav).findAllByRole('link')
-    expect(links).toHaveLength(7)
-    expect(links[0]).toHaveTextContent('ARTS 1')
-    expect(links[0]).toHaveTextContent('Critical Perspectives in the Arts')
-    expect(links[6]).toHaveTextContent('PE 2')
-    expect(links[6]).toHaveTextContent('(2)')
-    expect(links[0]).not.toHaveTextContent('(3)')
-    expect(fetchMock).toHaveBeenCalledWith('/api/courses', expect.anything())
+    expect(within(main()).getAllByRole('link').map((a) => a.querySelector('span')?.textContent)).toEqual(['Today', 'Tasks', 'Calendar', 'Study', 'Dojo'])
+    expect(within(main()).getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
+    expect(await within(main()).findByRole('link', { name: 'Study14' })).toHaveAttribute('href', '/notes')
+    expect(document.getElementById('sub')).toHaveAttribute('hidden')
+    expect(document.getElementById('app')).toHaveAttribute('data-r', 'today')
   })
 
-  it('shows a loading state, then an error when the fetch fails', async () => {
-    mockFetch(new Error('network down'))
-    renderApp()
-    expect(screen.getByText(/loading courses/i)).toBeInTheDocument()
-    expect(await screen.findByRole('alert')).toHaveTextContent(/could not load courses/i)
+  it('hides the count when nothing is due', async () => {
+    mockApi({ '/api/review/stats': { total: 3, byCourse: [], nextDueAt: null } })
+    renderApp('/review')
+    await heading('Review')
+    expect(within(main()).getByRole('link', { name: 'Study' }).querySelector('em')).toBeNull()
   })
 
-  it('shows an error when the API answers non-OK', async () => {
-    mockFetch(new Response('boom', { status: 500 }))
-    renderApp()
-    expect(await screen.findByRole('alert')).toHaveTextContent(/could not load courses/i)
+  it('shows the section tabs of the place', async () => {
+    mockApi()
+    renderApp('/review')
+    const sub = screen.getByRole('navigation', { name: 'Section' })
+    expect(within(sub).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/notes', '/files', '/review', '/focus'])
+    expect(await within(sub).findByRole('link', { name: 'Review14' })).toHaveAttribute('aria-current', 'page')
+    expect(within(main()).getByRole('link', { name: /Study/ })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('renders a stub page per route and a 404', async () => {
-    mockFetch(Response.json(courses))
+  it('keeps a course page under Today', async () => {
+    mockApi()
     renderApp('/courses/CMSC%20141')
-    expect(await screen.findByRole('heading', { level: 1, name: 'CMSC 141' })).toBeInTheDocument()
+    expect(await heading('CMSC 141')).toBeInTheDocument()
+    expect(within(main()).getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('renders the not-found page', async () => {
-    mockFetch(Response.json(courses))
-    renderApp('/nope')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+  it('still draws with the API down', () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('down'))))
+    renderApp()
+    expect(within(main()).getAllByRole('link')).toHaveLength(5)
+    expect(document.getElementById('walk')).toBeEmptyDOMElement()
+  })
+
+  it('turns sound on, remembers it, and says so', async () => {
+    mockApi()
+    const play = vi.spyOn(Sound, 'play')
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Turn sounds on' }))
+    expect(screen.getByRole('button', { name: 'Turn sounds off' })).toHaveAttribute('title', 'Sounds on')
+    expect(localStorage.getItem('nx-snd')).toBe('true')
+    expect(play).toHaveBeenCalledWith('done')
+    await user.click(within(main()).getByRole('link', { name: 'Tasks' }))
+    await waitFor(() => expect(play).toHaveBeenCalledWith('tap'))
+  })
+
+  it('cross-fades to the new page where the browser can', async () => {
+    mockApi()
+    const start = vi.fn((paint: () => void) => {
+      queueMicrotask(paint)
+      return { ready: Promise.resolve() }
+    })
+    Object.assign(document, { startViewTransition: start })
+    try {
+      const user = userEvent.setup()
+      renderApp()
+      await user.click(within(main()).getByRole('link', { name: 'Tasks' }))
+      expect(await heading('Tasks')).toBeInTheDocument()
+      expect(start).toHaveBeenCalled()
+    } finally {
+      delete (document as { startViewTransition?: unknown }).startViewTransition
+    }
   })
 })
 
-describe('Keyboard shortcuts', () => {
+describe('walk', () => {
+  it('walks to the next class', async () => {
+    // Monday 8 March 2027, 13:10 in Manila.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-08T05:10:00Z') })
+    mockApi()
+    renderApp()
+    const walk = await screen.findByRole('timer', { name: '1 h 20 m until CMSC 141, ICS Lec 2, 14:30' })
+    expect(walk).toHaveClass('walk', 'far')
+    expect(walk.querySelectorAll('.walk-path i')).toHaveLength(24)
+    expect(walk.querySelector('.walk-path i.here .walker svg.mark')).not.toBeNull()
+  })
+})
+
+describe('menu', () => {
+  it('opens with four links, and picking one goes there and closes it', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-08T05:10:00Z') })
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const logo = screen.getByRole('button', { name: 'Noxyn menu' })
+    expect(menu()).not.toBeVisible()
+    await user.click(logo)
+    expect(logo).toHaveAttribute('aria-expanded', 'true')
+    expect([...menu().querySelectorAll('.mgrid a')].map((a) => a.getAttribute('href'))).toEqual(['/poster', '/files', '/settings', '/apps'])
+    expect(await within(menu()).findByText('2nd Semester, week 8 of 20')).toBeInTheDocument()
+    expect(within(menu()).getByRole('link', { name: 'Design system' })).toHaveAttribute('href', '/dev/system')
+
+    await user.click(within(menu()).getByRole('link', { name: /Apps/ }))
+    expect(await heading('Apps')).toBeInTheDocument()
+    expect(menu()).not.toBeVisible()
+    expect(logo).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('closes on Escape and on a click outside', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const logo = screen.getByRole('button', { name: 'Noxyn menu' })
+    await user.click(logo)
+    await user.keyboard('{Escape}')
+    expect(menu()).not.toBeVisible()
+    expect(logo).toHaveFocus()
+    await user.click(logo)
+    await user.click(menu().querySelector('.mfoot') as HTMLElement)
+    expect(menu()).toBeVisible()
+    await user.click(document.getElementById('main') as HTMLElement)
+    expect(menu()).not.toBeVisible()
+  })
+})
+
+describe('search', () => {
+  const open = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.keyboard('{Control>}k{/Control}')
+    return screen.findByRole('combobox', { name: 'Search' })
+  }
+  const results = () => [...document.querySelectorAll('#qr a')]
+  const labels = () => results().map((a) => a.querySelector('b')?.textContent)
+
+  it('starts with eight places, the first marked', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const input = await open(user)
+    expect(input).toHaveFocus()
+    expect(labels()).toEqual(['Today', 'Tasks', 'Calendar', 'Study', 'Dojo', 'Review', 'Focus', 'Files'])
+    expect(results()[0]).toHaveClass('on')
+    await user.keyboard('{ArrowDown}')
+    expect(results()[1]).toHaveClass('on')
+    await user.keyboard('{ArrowUp}{ArrowUp}')
+    expect(results()[7]).toHaveClass('on')
+  })
+
+  it('finds a place and goes there with Enter', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const input = await open(user)
+    await user.type(input, 'calen')
+    expect(labels()).toEqual(['Calendar'])
+    await user.keyboard('{Enter}')
+    expect(await heading('Calendar')).toBeInTheDocument()
+    expect(document.getElementById('dlg')).not.toHaveAttribute('open')
+  })
+
+  it('finds courses, tasks, notes and commands, but not the practice area', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const input = await open(user)
+    await user.type(input, 'cmsc 141')
+    await waitFor(() => expect(labels()).toContain('CMSC 141 Automata and Language Theory'))
+    expect(labels()).toContain('Reading: Sipser ch. 2')
+
+    await user.clear(input)
+    await user.type(input, 'bcnf')
+    await waitFor(() => expect(labels()).toEqual(['Normal forms']))
+
+    await user.clear(input)
+    await user.type(input, 'dojo practice')
+    expect(labels()).toEqual([])
+
+    await user.clear(input)
+    await user.type(input, 'new ')
+    expect(labels()).toEqual(['New task', 'New note'])
+  })
+
+  it('runs a command', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const input = await open(user)
+    await user.type(input, 'theme: dark')
+    await user.keyboard('{Enter}')
+    expect(localStorage.getItem('nx-theme')).toBe('"dark"')
+  })
+
+  it('says so when nothing matches, and closes on the backdrop', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    const input = await open(user)
+    await user.type(input, 'Pumpng')
+    expect(screen.getByText('No sign of “pumpng”.')).toBeInTheDocument()
+    expect(screen.getByText('Three letters are enough. Search looks through tasks, notes, files and cards.')).toBeInTheDocument()
+    fireEvent.click(document.getElementById('dlg') as HTMLElement)
+    expect(document.getElementById('dlg')).not.toHaveAttribute('open')
+  })
+
+  it('opens from the bar button', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(await screen.findByRole('combobox', { name: 'Search' })).toHaveFocus()
+  })
+
+  it('opens with its field when the page has been up for a while, and empties after it fades out', async () => {
+    mockApi()
+    const user = userEvent.setup()
+    renderApp()
+    await act(() => new Promise((done) => setTimeout(done, 400)))
+    await open(user)
+    await act(() => new Promise((done) => setTimeout(done, 100)))
+    expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(document.getElementById('dlg')).toBeEmptyDOMElement())
+  })
+})
+
+describe('keyboard shortcuts', () => {
   it('N opens the task sheet', async () => {
-    mockFetch(Response.json(courses))
+    mockApi()
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('n')
     expect(await screen.findByRole('dialog', { name: 'New task' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'New task' })).not.toBeInTheDocument()
   })
 
-  it('does not fire while typing in an input', async () => {
-    mockFetch(Response.json(courses))
+  it('does not fire while typing', async () => {
+    mockApi()
     const user = userEvent.setup()
     renderApp()
     const input = document.createElement('input')
     document.body.appendChild(input)
     input.focus()
     await user.keyboard('n?gk')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'New task' })).not.toBeInTheDocument()
+    expect(await heading('Today')).toBeInTheDocument()
     input.remove()
   })
 
-  it('g then k goes to Tasks; g then n goes to Notes', async () => {
-    // Real pages fetch their own resources: only /courses returns courses, the rest are empty lists.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((url: string) => Promise.resolve(Response.json(url.startsWith('/api/courses') ? courses : []))),
-    )
-    // Freeze Date so the 1 s "g then key" window cannot expire on a slow machine.
+  it('g then a letter goes there', async () => {
+    mockApi()
+    // Freeze Date so the 900 ms window cannot run out on a slow machine.
     vi.useFakeTimers({ toFake: ['Date'] })
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('gk')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tasks' })).toBeInTheDocument()
+    expect(await heading('Tasks')).toBeInTheDocument()
     await user.keyboard('gn')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Notes' })).toBeInTheDocument()
+    expect(await heading('Notes')).toBeInTheDocument()
     await user.keyboard('gr')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Review' })).toBeInTheDocument()
+    expect(await heading('Review')).toBeInTheDocument()
+    await user.keyboard('gl')
+    expect(await heading('Page not found')).toBeInTheDocument() // Files is not built yet
+    expect(document.getElementById('app')).toHaveAttribute('data-r', 'files')
   })
 
-  it('ignores the second key once the sequence window has passed', async () => {
-    mockFetch(Response.json(courses))
+  it('forgets g after 900 ms', async () => {
+    mockApi()
     vi.useFakeTimers({ toFake: ['Date'] })
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('g')
-    vi.setSystemTime(Date.now() + 2000)
+    act(() => void vi.setSystemTime(Date.now() + 1000))
     await user.keyboard('k')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
+    expect(within(main()).getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('? opens the shortcuts sheet', async () => {
-    mockFetch(Response.json(courses))
+    mockApi()
     const user = userEvent.setup()
     renderApp()
     await user.keyboard('?')
     const dialog = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
-    expect(within(dialog).getByText('New task')).toBeInTheDocument()
-  })
-})
-
-describe('Command palette', () => {
-  it('opens with Ctrl+K, filters, navigates with arrows and Enter', async () => {
-    mockFetch(Response.json(courses))
-    const user = userEvent.setup()
-    renderApp()
-    await screen.findAllByRole('link', { name: /CMSC 141/ })
-
-    await user.keyboard('{Control>}k{/Control}')
-    const input = await screen.findByRole('combobox', { name: 'Search commands' })
-    expect(input).toHaveFocus()
-    expect(screen.getByRole('option', { name: 'New task' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Go to CMSC 141' })).toBeInTheDocument()
-
-    await user.type(input, 'calendar')
-    expect(screen.getAllByRole('option')).toHaveLength(1)
-    await user.keyboard('{Enter}')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 1, name: 'Calendar' })).toBeInTheDocument()
-  })
-
-  it('moves the active option with ArrowDown', async () => {
-    mockFetch(Response.json(courses))
-    const user = userEvent.setup()
-    renderApp()
-    await user.keyboard('{Control>}k{/Control}')
-    const input = await screen.findByRole('combobox', { name: 'Search commands' })
-    const options = await screen.findAllByRole('option')
-    expect(options[0]).toHaveAttribute('aria-selected', 'true')
-    await user.keyboard('{ArrowDown}')
-    expect(options[1]).toHaveAttribute('aria-selected', 'true')
-    expect(input).toHaveAttribute('aria-activedescendant', options[1].id)
+    expect(within(dialog).getByText('Go to Files')).toBeInTheDocument()
   })
 })

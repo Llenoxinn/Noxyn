@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // The default CSS minifier folds font-stretch: 75% into the font shorthand, which only takes keywords, so the
+  // browser drops the whole declaration and the condensed headings are lost. The app is served locally.
+  build: { cssMinify: false },
   server: {
     port: 5173,
     proxy: {

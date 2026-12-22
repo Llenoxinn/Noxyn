@@ -9,10 +9,10 @@ Every screen of Noxyn works for real on the owner's laptop. Tasks, the class sch
 Apple-like minimal: system-feeling, soft surfaces, generous spacing, quiet color, one accent, crisp type, light and dark. UI agents load and apply these skills before writing UI: `apple-design`, `minimalist-ui`, `frontend-design:frontend-design`, `impeccable`, `no-ai-design-slop`, `craft`, `better-ui`, `better-typography`, `better-colors`, `better-accessibility`, `emil-design-eng`, `responsive-design`. Where they conflict, the Apple-like minimal direction wins, then accessibility.
 
 - **Type:** the system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif`) and a mono for codes, times and code blocks. No web-font download.
-- **Tokens:** every color, radius, space, shadow and duration is a CSS custom property in `web/src/styles/tokens.css`, with light and dark values. Theme follows the system and can be overridden in Settings.
+- **Tokens:** every color, radius, space, shadow and duration is a CSS custom property. Colours come from the five palettes in `web/src/design/themes.ts` and are written onto `<html>`; `web/src/styles/tokens.css` keeps spacing, radii, motion and the older token names as aliases. Theme follows the system and can be overridden in Settings.
 - **Course colors:** each of the 7 courses has one muted color token, used as a small dot or bar and never as a large fill.
 - **Motion:** short (120–240 ms) and purposeful, and respects `prefers-reduced-motion`.
-- **Layout:** sidebar navigation on wide screens, and a bottom tab bar under 768 px. No horizontal scroll at 360 px.
+- **Layout:** a top bar with the words Today, Tasks, Calendar, Study and Dojo and section tabs under it on wide screens, and a bottom tab bar with icons at 760 px and under. A walk above the bar counts down to the next class. No horizontal scroll at 360 px.
 - **Accessibility:** every interactive element is keyboard reachable with a visible focus ring, dialogs trap focus and close on Esc, and contrast meets WCAG AA.
 
 ## API contract (local only, `http://localhost:5180`, proxied at `/api`)
@@ -61,7 +61,7 @@ The sample Classroom data comes from a `SampleClassroomSource` class behind an `
 
 ## Screens (routes)
 
-1. **Shell:** sidebar with Today, Tasks, Calendar, Notes, Classroom, then the 7 courses with color dots, then Settings. Quick-add task button plus the `N` shortcut, which opens the task sheet anywhere.
+1. **Shell:** the top bar (logo that opens the menu drawer with Make a poster, Files, Settings and Apps; the five words; sound; search; New task), section tabs (Tasks: Mine, Classroom. Study: Notes, Files, Review, Focus. Dojo: Practice, Career), and messages printed as a slip from under the bar. The New task button and the `N` shortcut open the task sheet anywhere; `g` then a letter goes to a page.
 2. **Today `/`:** the date, then Overdue, Due today and Next 7 days, today's classes from the schedule, recent notes, and open tasks per course. Every section has an empty state.
 3. **Tasks `/tasks`:** grouped as Overdue, Today, This week, Later and No date, with filters for course, status and type. Create and edit in a sheet. Complete with a checkbox and an undo toast. Delete with confirm.
 4. **Calendar `/calendar`:** month view and week view. The week view shows schedule slots as blocks and tasks at their due time. Clicking a day lists its tasks.
@@ -76,7 +76,7 @@ The sample Classroom data comes from a `SampleClassroomSource` class behind an `
 9. **Apps `/apps`:** a launcher for the owner's other projects, each a card with name, one-line description, an "Open" button (live URL, new tab, `rel="noopener"`) and a GitHub link. The data lives in one typed file, `web/src/data/apps.ts`, so adding an app is one edit. Sidebar item "Apps". Initial entries:
    - **BELaude**: "Plan your path to Latin honors at UP: the semester GWA you need." Live at https://belaude.vercel.app, repo https://github.com/Llenoxinn/BELaude.
    - **Sylvi** (local folder `ricus`): "Lay out and print true-size ID photo packages." No live URL yet, so the card shows "Not deployed" and offers only the repo link, https://github.com/Llenoxinn/sylvi.
-10. **Settings `/settings`:** weekly class schedule editor, theme (System, Light, Dark; stored in `localStorage` as a per-device preference), and Export data (downloads `/api/export`).
+10. **Settings `/settings`:** weekly class schedule editor, theme (System, Green, Dark, Midnight, Rose, Paper, plus a custom accent; stored in `localStorage` as a per-device preference. System is Green when Windows is light and Dark when it is dark, and is the default), and Export data (downloads `/api/export`).
 
 ## Libraries (P9)
 
@@ -122,7 +122,7 @@ Real Google Classroom or Calendar access (M0, deferred by the owner), UVEC, noti
 Numbers refer to the research file's "Patterns to adopt now" table.
 
 - **#1 Natural-language quick-add** (E). One input, e.g. `DFA set fri 5pm #cmsc141 !high`. `chrono-node` parses the date and the hint is read as Manila time. `#code` matches a course code with spaces and case ignored, and `!low|!high` sets priority. Parsed chips show live, and an "More options" toggle opens the full fields. Library: `chrono-node`, the de-facto natural-language date parser.
-- **#2 Command palette** (D owns the component, E wires the commands). `Ctrl+K` / `Cmd+K` jumps to any screen, course, note or tool, or creates a task. `N` still opens quick-add.
+- **#2 Search** (D owns the component, E wires the commands). `Ctrl+K` / `Cmd+K` finds any page, course, task or note, and runs any registered command, such as creating a task. `N` still opens quick-add.
 - **#3 Today sections** (E): Overdue, Due today, This evening (due at 18:00 or later Manila time), Next 7 days, Unscheduled (no due date). Each is capped at 5 rows with "Show N more".
 - **#4 Overdue triage** (E): one quiet bar, "N overdue · Reschedule all to [Today|Tomorrow|Pick date]", with per-row Done, Tomorrow and Drop (delete with Undo). No red walls.
 - **#5 Next class card** (E on Today, H on the course page): "CMSC 141 in 42 min · Room" from the schedule, or "No more classes today".
