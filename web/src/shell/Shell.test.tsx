@@ -298,7 +298,7 @@ describe('keyboard shortcuts', () => {
     input.focus()
     await user.keyboard('n?gk')
     expect(screen.queryByRole('dialog', { name: 'New task' })).not.toBeInTheDocument()
-    expect(await heading('Today')).toBeInTheDocument()
+    expect(document.getElementById('app')).toHaveAttribute('data-r', 'today')
     input.remove()
   })
 
@@ -315,7 +315,7 @@ describe('keyboard shortcuts', () => {
     await user.keyboard('gr')
     expect(await heading('Review')).toBeInTheDocument()
     await user.keyboard('gl')
-    expect(await heading('Page not found')).toBeInTheDocument() // Files is not built yet
+    expect(await heading('This page cut class.')).toBeInTheDocument() // Files is not built yet
     expect(document.getElementById('app')).toHaveAttribute('data-r', 'files')
   })
 

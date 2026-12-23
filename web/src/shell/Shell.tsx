@@ -10,12 +10,14 @@ import { useNoteCommands } from '../features/notes/useNoteCommands'
 import { Sound } from '../lib/sound'
 import { THEMES, saveTheme } from '../lib/theme'
 import { Loading } from '../nx/icons'
+import { Asleep } from './Asleep'
 import { Bar, SectionTabs } from './Bar'
 import { CommandsProvider } from './commands'
 import { useRegisterCommands } from './commandsRegistry'
 import type { Command } from './commandsRegistry'
 import { Menu } from './Menu'
 import { routeOf } from './nav'
+import { PageGuard } from './PageGuard'
 import { Search } from './Search'
 import { ShellContext } from './ShellContext'
 import type { ShellActions } from './ShellContext'
@@ -129,9 +131,13 @@ function ShellInner() {
       <FocusPill />
       <main id="main" tabIndex={-1}>
         <div id="app" data-r={route}>
-          <Suspense fallback={<Loading />}>
-            <div key={pathname}>{page}</div>
-          </Suspense>
+          <Asleep>
+            <Suspense fallback={<Loading />}>
+              <div key={pathname}>
+                <PageGuard>{page}</PageGuard>
+              </div>
+            </Suspense>
+          </Asleep>
         </div>
       </main>
 
