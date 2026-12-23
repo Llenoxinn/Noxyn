@@ -43,6 +43,15 @@ describe('State', () => {
     expect(first).not.toHaveBeenCalled()
   })
 
+  it('says only what is true when nothing was reviewed', () => {
+    const { container, unmount } = show(<State kind="review" cards={0} minutes={0} missed={0} tomorrow={9} />)
+    expect(container.querySelector('p')).toHaveTextContent(/^The next 9 come tomorrow\.$/)
+    unmount()
+    const none = show(<State kind="review" cards={0} minutes={0} missed={0} tomorrow={0} />)
+    expect(screen.getByRole('heading', { name: 'Brain full. Go eat.' })).toBeInTheDocument()
+    expect(none.container.querySelector('p')).toBeNull()
+  })
+
   it('draws ten rows of art and, when small, names the state', () => {
     const { container } = show(<State kind={404} small />)
     expect(container.querySelector('section')).toHaveClass('state', 'small')

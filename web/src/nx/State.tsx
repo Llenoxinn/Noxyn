@@ -59,8 +59,12 @@ const STATES = {
   first: (v: Values['first']) => def('sun', `${numberWord(v.courses)} course${v.courses === 1 ? '' : 's'}. Zero excuses.`, 'Add the first thing you are worried about. Noxyn keeps count from there.', [['Add a task'], ['Bring in Classroom', '/classroom']], 'first run'),
   search: (v: Values['search']) => def('glass', `No sign of “${v.query}”.`, 'Three letters are enough. Search looks through tasks, notes, files and cards.', [['Try again']], 'no match'),
   notes: () => def('page', 'A blank page. Dangerous.', 'Write down the one thing you would forget first. Q: and A: lines turn into cards.', [['New note']], 'no notes'),
-  review: (v: Values['review']) =>
-    def('rest', 'Brain full. Go eat.', `${s(v.cards, 'card')} in ${s(v.minutes, 'minute')}, ${v.missed === 0 ? 'none' : numberWord(v.missed).toLowerCase()} missed. The next ${v.tomorrow} ${v.tomorrow === 1 ? 'comes' : 'come'} tomorrow.`, [['Make a poster'], ['Back to Today', '/']], 'review finished'),
+  review: (v: Values['review']) => {
+    const next = `The next ${v.tomorrow} ${v.tomorrow === 1 ? 'comes' : 'come'} tomorrow.`
+    // With nothing reviewed there is nothing to count: only tomorrow is left to say.
+    const done = `${s(v.cards, 'card')} in ${s(v.minutes, 'minute')}, ${v.missed === 0 ? 'none' : numberWord(v.missed).toLowerCase()} missed. ${next}`
+    return def('rest', 'Brain full. Go eat.', v.cards ? done : v.tomorrow ? next : '', [['Make a poster'], ['Back to Today', '/']], 'review finished')
+  },
   classroom: () => def('plug', 'Your deadlines live in another tab.', 'Connect Google Classroom to see them here. Read-only: Noxyn can look, but it can never turn anything in.', [['Connect Classroom']], 'not connected'),
   dojo: (v: Values['dojo']) => def('gate', 'Hands off the keyboard.', `All ${numberWord(v.count).toLowerCase()} done. The next set opens at midnight.`, [['Make a poster'], ['See your map', '/dojo/career']], 'set finished'),
   backup: () => def('file', 'That file is not a Noxyn backup.', 'Nothing was changed. Choose a .json file made with Export.', [['Choose another file']], 'restore failed'),
@@ -102,7 +106,7 @@ export function State(props: StateProps) {
       </div>
       {small && <small className="lab">{label}</small>}
       <h1>{title}</h1>
-      <p>{text}</p>
+      {text && <p>{text}</p>}
       <div className="acts">
         {acts.map(([words, to], i) => {
           const className = i ? 'btn sec' : 'btn pri'
