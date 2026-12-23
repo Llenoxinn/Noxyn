@@ -181,7 +181,20 @@ export function useReportDeadLink() {
     api<void>(`/dojo/items/${encodeURIComponent(itemId)}/dead-link`, { method: dead ? 'POST' : 'DELETE' }))
 }
 
-export function useSaveDojoSettings() {
-  return useDojoMutationFor((input: { challengeCount: number; weekdayMap: string[]; setup: string[] }) =>
-    api<DojoSettings>('/dojo/settings', { method: 'PUT', body: input }))
+/**
+ * Saves run one after another, so the last tap wins. Only the last one to settle refetches, or an earlier answer
+ * would draw over a later tap. `onError` sits on the mutation: mutate() callbacks only fire for the last call.
+ */
+export function useSaveDojoSettings(onError: () => void) {
+  const qc = useQueryClient()
+  const mutationKey = [...dojoKey, 'save-settings']
+  return useMutation({
+    mutationKey,
+    scope: { id: 'dojo-settings' },
+    mutationFn: (input: { challengeCount: number; weekdayMap: string[]; setup?: string[] }) =>
+      api<DojoSettings>('/dojo/settings', { method: 'PUT', body: input }),
+    onError,
+    // This save still counts as running here.
+    onSettled: () => (qc.isMutating({ mutationKey }) === 1 ? qc.invalidateQueries({ queryKey: dojoKey }) : undefined),
+  })
 }

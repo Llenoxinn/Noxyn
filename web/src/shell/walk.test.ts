@@ -55,6 +55,12 @@ describe('walkState', () => {
     })
   })
 
+  it('uses the saved name of the semester, and the fallback only without one', () => {
+    const before = new Date('2026-12-21T12:00:00+08:00')
+    expect(walkState([], { ...semester, name: 'Second Sem 2026' }, before)).toMatchObject({ name: 'Second Sem 2026' })
+    expect(walkState([], { ...semester, name: null }, before)).toMatchObject({ name: '2nd Semester' })
+  })
+
   it('uses the Manila day for the break', () => {
     expect(walkState([], semester, new Date('2027-01-18T15:30:00Z'))).toMatchObject({ big: '1 day', n: 1 })
     expect(walkState([], semester, new Date('2027-01-18T16:30:00Z'))).toBeNull()

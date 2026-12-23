@@ -1,28 +1,73 @@
-import { Download } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { exportUrl, useClassroomStatus } from '../api/hooks'
-import { PageHeader } from '../components/PageHeader'
-import { Badge, Card } from '../components/ui'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import type { ReactNode } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
+import { exportUrl, useSemester, useSemesterCourses } from '../api/hooks'
 import { DojoSettingsSection } from '../features/dojo/DojoSettingsSection'
-import { RestorePanel } from '../features/settings/RestorePanel'
+import { AboutSection } from '../features/settings/AboutSection'
+import { AppearanceSection } from '../features/settings/AppearanceSection'
+import { CoursesSection } from '../features/settings/CoursesSection'
+import { DataSection } from '../features/settings/DataSection'
+import { semesterSpan } from '../features/settings/format'
+import { HabitsSection } from '../features/settings/HabitsSection'
 import { ScheduleEditor } from '../features/settings/ScheduleEditor'
+import { SemesterPanel } from '../features/settings/SemesterPanel'
+import { SoundSection } from '../features/settings/SoundSection'
 import '../features/settings/settings.css'
-import { ACCENT_PRESETS, THEMES, useAccent, useTheme } from '../lib/theme'
+import { calm } from '../lib/calm'
+import { Sound, soundVersion, subscribeSound } from '../lib/sound'
+import { SecHead } from '../nx/SecHead'
 import { useRegisterCommands } from '../shell/commandsRegistry'
-import pkg from '../../package.json'
+import { useNow } from '../shell/useNow'
+
+const PLACES = ['appearance', 'sound', 'semester', 'courses', 'schedule', 'habits', 'dojo', 'about', 'data'] as const
+type Place = (typeof PLACES)[number]
+
+/** Where a section has to sit under the bar. */
+const under = () => (window.innerWidth < 761 ? 116 : 76)
+
+function goTo(place: string, behavior: ScrollBehavior) {
+  const section = document.getElementById(`set-${place}`)
+  if (section) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - under(), behavior })
+}
 
 export function SettingsPage() {
-  const { theme, setTheme } = useTheme()
-  const { accent, setAccent } = useAccent()
-  const classroom = useClassroomStatus()
+  const semester = useSemester()
+  const courses = useSemesterCourses()
+  const now = useNow()
+  useSyncExternalStore(subscribeSound, soundVersion)
   const [params, setParams] = useSearchParams()
+  const { hash } = useLocation()
   const [addOpen, setAddOpen] = useState(() => params.get('addClass') !== null)
+  const [at, setAt] = useState<Place>('appearance')
+  const nav = useRef<HTMLElement>(null)
 
   // The palette command on other pages links here with ?addClass=1.
   useEffect(() => {
     if (params.get('addClass')) setParams({}, { replace: true })
   }, [params, setParams])
+
+  // "/settings#dojo" (the Dojo card links to it) opens on that section.
+  const loaded = !semester.isPending && !courses.isPending
+  useEffect(() => {
+    if (hash && loaded) goTo(hash.slice(1), 'auto')
+  }, [hash, loaded])
+
+  // The menu follows the scroll.
+  useEffect(() => {
+    const onScroll = () => {
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      const passed = PLACES.filter((k) => (document.getElementById(`set-${k}`)?.getBoundingClientRect().top ?? Infinity) < 190)
+      setAt(end ? 'data' : (passed.at(-1) ?? 'appearance'))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // On the phone the menu is one row: keep the current word in view.
+  useEffect(() => {
+    const current = nav.current?.querySelector<HTMLElement>('[aria-current]')
+    if (current && window.innerWidth < 761) nav.current!.scrollLeft = current.offsetLeft - 16
+  }, [at])
 
   const commands = useMemo(
     () => [
@@ -33,114 +78,57 @@ export function SettingsPage() {
   )
   useRegisterCommands(commands)
 
+  const span = semesterSpan(semester.data, now)
+  const count = Array.isArray(courses.data) ? courses.data.length : 0
+  const notes: Record<Place, string> = {
+    appearance: 'saves as you click',
+    sound: Sound.on ? 'on' : 'off',
+    semester: !span ? '' : span.week >= 1 && span.week <= span.total ? `week ${span.week} of ${span.total}` : `${span.total} weeks`,
+    courses: count ? `${count} this semester` : '',
+    schedule: 'repeats weekly inside the semester',
+    habits: '',
+    dojo: 'daily practice',
+    about: '',
+    data: 'stays on this computer',
+  }
+  const bodies: Record<Place, ReactNode> = {
+    appearance: <AppearanceSection />,
+    sound: <SoundSection />,
+    semester: <SemesterPanel />,
+    courses: <CoursesSection />,
+    schedule: <ScheduleEditor addOpen={addOpen} onAddOpenChange={setAddOpen} />,
+    habits: <HabitsSection />,
+    dojo: <DojoSettingsSection />,
+    about: <AboutSection />,
+    data: <DataSection />,
+  }
+
   return (
-    <>
-      <PageHeader title="Settings" />
-      <div className="set-page">
-        <Card role="region" aria-labelledby="set-schedule">
-          <h2 id="set-schedule" className="set-section__title">Class schedule</h2>
-          <ScheduleEditor addOpen={addOpen} onAddOpenChange={setAddOpen} />
-        </Card>
-
-        <Card role="region" aria-labelledby="set-appearance">
-          <h2 id="set-appearance" className="set-section__title">Appearance</h2>
-          <fieldset className="theme-fieldset">
-            <legend className="sr-only">Theme</legend>
-            <div className="theme-grid">
-              {THEMES.map((option) => {
-                const selected = theme === option.id
-                return (
-                  <label key={option.id} className={selected ? 'theme-card is-selected' : 'theme-card'}>
-                    <input
-                      type="radio"
-                      name="noxyn-theme"
-                      value={option.id}
-                      checked={selected}
-                      onChange={() => setTheme(option.id)}
-                      className="theme-card__input"
-                    />
-                    <span className="theme-card__swatches" aria-hidden="true">
-                      {option.swatches.map((color, idx) => (
-                        <span key={idx} className="theme-card__swatch" style={{ background: color }} />
-                      ))}
-                    </span>
-                    <span className="theme-card__label">{option.label}</span>
-                    <span className="theme-card__hint">{option.hint}</span>
-                  </label>
-                )
-              })}
-            </div>
-          </fieldset>
-
-          <div className="accent-picker">
-            <div className="accent-picker__head">
-              <span className="accent-picker__label">Accent color</span>
-              {accent && (
-                <button type="button" className="accent-picker__reset" onClick={() => setAccent('')}>
-                  Reset to theme default
-                </button>
-              )}
-            </div>
-            <div className="accent-swatches" role="group" aria-label="Accent color presets">
-              {ACCENT_PRESETS.map((preset) => {
-                const active = accent.toLowerCase() === preset.value.toLowerCase()
-                return (
-                  <button
-                    key={preset.value}
-                    type="button"
-                    className={active ? 'accent-swatch is-selected' : 'accent-swatch'}
-                    style={{ background: preset.value }}
-                    aria-label={preset.label}
-                    aria-pressed={active}
-                    title={preset.label}
-                    onClick={() => setAccent(preset.value)}
-                  />
-                )
-              })}
-              <label className="accent-custom" title="Custom accent color">
-                <input
-                  type="color"
-                  value={accent || '#1f6a47'}
-                  onChange={(e) => setAccent(e.target.value)}
-                  aria-label="Custom accent color"
-                />
-                <span>Custom</span>
-              </label>
-            </div>
-          </div>
-        </Card>
-
-        <DojoSettingsSection />
-
-        <Card role="region" aria-labelledby="set-data">
-          <h2 id="set-data" className="set-section__title">Data</h2>
-          <p className="set-muted" style={{ marginBottom: 'var(--space-3)' }}>
-            Download everything as one JSON file, or restore from one. Noxyn also backs up the database once a day to %LOCALAPPDATA%\Noxyn\backups and keeps the
-            latest 14.
-          </p>
-          <div className="set-data-actions">
-            <a className="ui-btn ui-btn--secondary ui-btn--md set-link" href={exportUrl} download>
-              <span className="ui-btn__icon" aria-hidden="true"><Download size={16} /></span>
-              Export data
-            </a>
-            <RestorePanel />
-          </div>
-        </Card>
-
-        <Card role="region" aria-labelledby="set-about">
-          <h2 id="set-about" className="set-section__title">About</h2>
-          <dl className="set-about">
-            <dt>Version</dt>
-            <dd>{pkg.version}</dd>
-            <dt>Privacy</dt>
-            <dd>Runs locally; nothing leaves this computer.</dd>
-            <dt>Google Classroom</dt>
-            <dd>
-              <Badge tone={classroom.data?.connected ? 'success' : 'neutral'}>{classroom.data?.connected ? 'Connected' : 'Not connected'}</Badge>
-            </dd>
-          </dl>
-        </Card>
+    <div className="setx">
+      <h1 className="sr-only">Settings</h1>
+      <nav className="setnav" aria-label="Settings" ref={nav}>
+        {PLACES.map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-current={at === k ? 'true' : undefined}
+            onClick={() => {
+              goTo(k, calm() ? 'auto' : 'smooth')
+              Sound.play('tap')
+            }}
+          >
+            {k}/
+          </button>
+        ))}
+      </nav>
+      <div className="settings">
+        {PLACES.map((k) => (
+          <section key={k} id={`set-${k}`} aria-label={`${k}/`}>
+            <SecHead name={`${k}/`} note={notes[k]} />
+            {bodies[k]}
+          </section>
+        ))}
       </div>
-    </>
+    </div>
   )
 }

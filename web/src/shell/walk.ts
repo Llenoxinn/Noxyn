@@ -19,7 +19,7 @@ export interface WalkState {
   door: 'shut' | 'open'
 }
 
-/** The API has no semester name yet. */
+/** Used until the owner names the semester. */
 export const SEMESTER_NAME = '2nd Semester'
 
 const DAY = 86_400_000
@@ -61,7 +61,7 @@ export function walkState(slots: ScheduleSlot[], semester: Semester | undefined,
   if (start && today < start) {
     const days = Math.round((at(start) - at(today)) / DAY)
     return {
-      state: 'away', id: 'logo', big: `${days} day${days === 1 ? '' : 's'}`, name: SEMESTER_NAME,
+      state: 'away', id: 'logo', big: `${days} day${days === 1 ? '' : 's'}`, name: semester?.name || SEMESTER_NAME,
       sub: `starts ${format(new Date(`${start}T00:00:00`), 'EEE d MMM')}`, n: days, at: 0, door: 'shut',
     }
   }

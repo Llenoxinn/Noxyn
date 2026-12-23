@@ -50,7 +50,7 @@ One page for Sunday planning: finished last week, slipped, study minutes per cou
 
 ### Redesign fields (added 2026-12-22, API only)
 
-Built for the UI redesign; no screen edits them yet.
+Built for the UI redesign. Settings edits the semester name and the course mark and colour, and shows the backup info; no screen edits planned blocks yet.
 
 - **Planned blocks:** a task has an optional `plannedStartAt` (sent with a UTC offset, stored in UTC) and `estimateMinutes` (5 to 600, in steps of 5) on `POST` and `PUT /api/tasks`. `PUT` replaces the whole task, so leaving them out or sending null clears them. "This and later" copies the estimate; each occurrence keeps its own planned start. A repeating series is made without either.
 - **Semester name:** `name` on `GET`/`PUT /api/semester`, trimmed, at most 80 characters, empty becomes null. `PUT` replaces all three fields.

@@ -78,6 +78,8 @@ The sample Classroom data comes from a `SampleClassroomSource` class behind an `
    - **Sylvi** (local folder `ricus`): "Lay out and print true-size ID photo packages." No live URL yet, so the card shows "Not deployed" and offers only the repo link, https://github.com/Llenoxinn/sylvi.
 10. **Settings `/settings`:** weekly class schedule editor, theme (System, Green, Dark, Midnight, Rose, Paper, plus a custom accent; stored in `localStorage` as a per-device preference. System is Green when Windows is light and Dark when it is dark, and is the default), and Export data (downloads `/api/export`).
 
+    Redesign: the sections are appearance, sound, semester, courses, schedule, habits, dojo, about and data. Courses offers only a mark and a colour (codes and titles are fixed); a colour too weak for a theme is darkened or lightened until it reads. The semester has an optional name. Sounds are off until switched on, with switches for actions, keyboard click (never records which key) and focus bell, and a volume. Habits: open with Today, Calendar or Tasks, and whether a change to a repeating task asks, changes only that one, or that one and later. Sound and habit choices are per device (`localStorage`). Data shows the daily backup and its folder, export and restore.
+
 ## Libraries (P9)
 
 - `react-router` handles multiple screens with real URLs.

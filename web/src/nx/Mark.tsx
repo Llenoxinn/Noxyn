@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react'
+import { looksVersion, subscribeLooks } from '../design/courseLooks'
 import { MARKS, runs } from '../design/marks'
 import type { MarkId, MarkSize } from '../design/marks'
 import { courseToken } from '../design/themes'
@@ -12,6 +14,7 @@ interface MarkProps {
 
 /** A pixel mark: a course, a Dojo category or the logo, on the prototype's 7 by 7 grid (the 5 by 5 logo sits at its top left). Decorative, so screen readers skip it. */
 export function Mark({ id, size = 21, color }: MarkProps) {
+  useSyncExternalStore(subscribeLooks, looksVersion) // redraws when the owner changes a course's mark
   const rows = MARKS[id]
   const fill = color ?? (courseToken(id) ? `var(--${id})` : 'currentColor')
   return (

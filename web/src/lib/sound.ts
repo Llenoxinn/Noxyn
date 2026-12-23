@@ -20,6 +20,18 @@ function set(key: string, value: unknown) {
   }
 }
 
+const listeners = new Set<() => void>()
+let version = 0
+
+/** So the bar's button and the Settings switches stay in step. */
+export function subscribeSound(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+export const soundVersion = () => version
+
 export const Sound = {
   on: get<boolean>('snd', false),
   kinds: get<Record<SoundKind, boolean>>('sndk', { actions: true, keys: true, timer: true }),
@@ -30,6 +42,8 @@ export const Sound = {
     set('snd', this.on)
     set('sndk', this.kinds)
     set('sndv', this.vol)
+    version++
+    listeners.forEach((listener) => listener())
   },
 
   play(name: SoundName, kind: SoundKind = 'actions', force = false) {

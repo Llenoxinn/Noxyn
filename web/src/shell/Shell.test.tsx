@@ -7,6 +7,8 @@ import App from '../App'
 import { createQueryClient } from '../api/hooks'
 import type { Course } from '../api/types'
 import { ToastProvider } from '../components/ui'
+import { DEFAULT_MARKS, setCourseLooks } from '../design/courseLooks'
+import { MARKS } from '../design/marks'
 import { Sound } from '../lib/sound'
 
 const course = (code: string, title: string, type: Course['type'] = 'Major'): Course => ({ code, title, type, units: 3, credited: true })
@@ -143,6 +145,23 @@ describe('walk', () => {
 })
 
 describe('menu', () => {
+  it('uses the saved name of the semester in the menu', async () => {
+    mockApi({ '/api/semester': { startDate: '2027-01-19', endDate: '2027-06-01', name: 'Second Sem 2026' } })
+    vi.useFakeTimers({ now: new Date('2027-03-08T13:10:00+08:00'), shouldAdvanceTime: true })
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Noxyn menu' }))
+    expect(await within(menu()).findByText('Second Sem 2026, week 8 of 20')).toBeInTheDocument()
+  })
+
+  it('draws a course in its saved mark and colour everywhere, and back to the default for none', async () => {
+    mockApi({ '/api/courses': [{ ...courses[1], mark: 'book', color: '#5a7d00' }] })
+    renderApp()
+    await waitFor(() => expect(document.documentElement.style.getPropertyValue('--cmsc141')).toBe('#5a7d00'))
+    expect(MARKS.cmsc141).toEqual(DEFAULT_MARKS.book)
+    setCourseLooks([courses[1]])
+    expect(MARKS.cmsc141).toEqual(DEFAULT_MARKS.cmsc141)
+  })
+
   it('opens with four links, and picking one goes there and closes it', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-08T05:10:00Z') })
     mockApi()

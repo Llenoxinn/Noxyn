@@ -7,6 +7,7 @@ import { FocusPill } from '../features/focus/FocusPill'
 import { FocusTimerProvider } from '../features/focus/FocusTimerProvider'
 import { useFocusCommands } from '../features/focus/useFocusCommands'
 import { useNoteCommands } from '../features/notes/useNoteCommands'
+import { useCourseLooks } from '../features/settings/useCourseLooks'
 import { Sound } from '../lib/sound'
 import { THEMES, saveTheme } from '../lib/theme'
 import { Loading } from '../nx/icons'
@@ -40,6 +41,7 @@ function ShellInner() {
   const navigate = useNavigate()
   const { pathname, page } = usePageTransition()
   const { route, place } = routeOf(pathname)
+  useCourseLooks()
   const [taskSheetOpen, setTaskSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)

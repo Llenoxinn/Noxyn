@@ -5,6 +5,7 @@ import { createQueryClient } from '../../api/hooks'
 import { ToastProvider } from '../../components/ui'
 import { FocusTimerProvider } from './FocusTimerProvider'
 import { formatClock } from './focusLib'
+import { Sound } from '../../lib/sound'
 import { TIMER_KEY } from './focusStorage'
 import { useFocusTimer } from './FocusTimerContext'
 import { start } from './timerMachine'
@@ -102,6 +103,15 @@ describe('FocusTimerProvider', () => {
     await act(() => vi.advanceTimersByTimeAsync(5 * MIN))
     expect(text('phase')).toBe('idle')
     expect(posts).toHaveLength(1)
+  })
+
+  it('rings the Settings bell when a block ends, unless its own beep is on', async () => {
+    const bell = vi.spyOn(Sound, 'play').mockImplementation(() => {})
+    mount()
+    act(() => screen.getByText('start').click())
+    await act(() => vi.advanceTimersByTimeAsync(25 * MIN + 1000))
+    expect(bell.mock.calls).toEqual([['bell', 'timer']])
+    bell.mockRestore()
   })
 
   it('a block that ended while the page was closed is posted on load', async () => {
