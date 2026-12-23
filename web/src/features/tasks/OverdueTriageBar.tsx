@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { TaskItem } from '../../api/types'
-import { Button } from '../../components/ui'
 import { endOfManilaDate, endOfManilaDay } from './due'
 
-/** "N overdue · Reschedule all to Today / Tomorrow / Pick date". Quiet, one bar. */
+/** Moves every late task at once, to tomorrow or a picked date. Today's own button is "Move to today". */
 export function OverdueTriageBar({
   tasks,
   now,
@@ -16,35 +15,29 @@ export function OverdueTriageBar({
   const [picking, setPicking] = useState(false)
   if (tasks.length === 0) return null
   return (
-    <div className="triage" role="group" aria-label="Overdue triage">
-      <span className="triage__label">{tasks.length} overdue</span>
-      <div className="triage__actions">
-        <span id="triage-lead">Reschedule all to</span>
-        <Button size="sm" aria-describedby="triage-lead" onClick={() => onReschedule(tasks, endOfManilaDay(now, 0), 'today')}>
-          Today
-        </Button>
-        <Button size="sm" aria-describedby="triage-lead" onClick={() => onReschedule(tasks, endOfManilaDay(now, 1), 'tomorrow')}>
-          Tomorrow
-        </Button>
-        {picking ? (
-          <input
-            type="date"
-            className="ui-control triage__date"
-            aria-label="Pick a new due date for all overdue tasks"
-            data-autofocus
-            onChange={(e) => {
-              if (!e.target.value) return
-              onReschedule(tasks, endOfManilaDate(e.target.value), e.target.value)
-              setPicking(false)
-            }}
-            onBlur={() => setPicking(false)}
-          />
-        ) : (
-          <Button size="sm" aria-describedby="triage-lead" onClick={() => setPicking(true)}>
-            Pick date
-          </Button>
-        )}
-      </div>
+    <div className="acts" role="group" aria-label="Overdue triage">
+      <small id="triage-lead">Reschedule all to</small>
+      <button type="button" className="btn sec sm" aria-describedby="triage-lead" onClick={() => onReschedule(tasks, endOfManilaDay(now, 1), 'tomorrow')}>
+        Tomorrow
+      </button>
+      {picking ? (
+        <input
+          type="date"
+          className="inp"
+          aria-label="Pick a new due date for all overdue tasks"
+          autoFocus
+          onChange={(e) => {
+            if (!e.target.value) return
+            onReschedule(tasks, endOfManilaDate(e.target.value), e.target.value)
+            setPicking(false)
+          }}
+          onBlur={() => setPicking(false)}
+        />
+      ) : (
+        <button type="button" className="btn sec sm" aria-describedby="triage-lead" onClick={() => setPicking(true)}>
+          Pick date
+        </button>
+      )}
     </div>
   )
 }

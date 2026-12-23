@@ -35,7 +35,7 @@ The week-view pill overlap is fixed by U, not R.
 - **API:**
   - `GET /api/review/due?courseCode=` returns `ReviewCard[]` (`cardKey, noteId, noteTitle, courseCode, question, answer, box, dueAt`).
   - `POST /api/review/{cardKey}` with `{ "result": "again" | "good" }` returns the updated card.
-  - `GET /api/review/stats` returns due counts per course plus the total.
+  - `GET /api/review/stats` returns due counts per course plus the total, and `boxes`: how many cards (due or not) are in each of the five Leitner boxes.
   - Cards whose Q/A pair is removed from the note are deleted on save.
 - **UI:**
   - Route `/review` (nav item "Review", shortcut `g r`) with a course filter and a session of due cards (question, then reveal, then Again / Got it, with progress, end summary and the next due date).

@@ -11,7 +11,8 @@ public record ReviewCardDto(string CardKey, int NoteId, string NoteTitle, string
 
 public record CourseDue(string CourseCode, int Due);
 
-public record ReviewStats(int Total, List<CourseDue> ByCourse, DateTime? NextDueAt);
+/// <summary>Boxes counts every card, due or not, in Leitner boxes 1 to 5.</summary>
+public record ReviewStats(int Total, List<CourseDue> ByCourse, DateTime? NextDueAt, int[] Boxes);
 
 public static class ReviewEndpoints
 {
@@ -42,7 +43,8 @@ public static class ReviewEndpoints
                 .OrderBy(c => Array.FindIndex(CourseSeed.All, s => s.Code == c.CourseCode))
                 .ToList();
             DateTime? next = rows.Where(r => r.Card.DueAt > now).Select(r => (DateTime?)r.Card.DueAt).Min();
-            return new ReviewStats(due.Count, byCourse, next);
+            var boxes = Enumerable.Range(1, 5).Select(box => rows.Count(r => r.Card.Box == box)).ToArray();
+            return new ReviewStats(due.Count, byCourse, next, boxes);
         });
 
         group.MapPost("/{cardKey}", async (string cardKey, ReviewInput input, NoxynDbContext db, TimeProvider clock) =>

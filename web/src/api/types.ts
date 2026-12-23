@@ -193,6 +193,8 @@ export interface ReviewCard {
 export interface ReviewStats {
   total: number
   byCourse: { courseCode: string; due: number }[]
+  /** All cards in each Leitner box, 1 to 5. */
+  boxes?: number[]
   nextDueAt: string | null
 }
 

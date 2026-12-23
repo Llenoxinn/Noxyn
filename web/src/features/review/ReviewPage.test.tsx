@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +7,6 @@ import { createQueryClient } from '../../api/hooks'
 import type { ReviewCard } from '../../api/types'
 import { ToastProvider } from '../../components/ui'
 import { ReviewPage } from '../../pages/ReviewPage'
-import { ReviewDueCard } from './ReviewDueCard'
 
 const card = (n: number, courseCode = 'CMSC 141'): ReviewCard => ({
   cardKey: `key${n}`,
@@ -95,21 +94,5 @@ describe('ReviewPage', () => {
     stub([], { total: 0, byCourse: [], nextDueAt: '2026-12-12T00:00:00Z' })
     renderAt('/review')
     expect(await screen.findByText('Nothing due')).toBeInTheDocument()
-  })
-})
-
-describe('ReviewDueCard', () => {
-  it('shows the due count with a Start link', async () => {
-    stub([], { total: 5, byCourse: [], nextDueAt: null })
-    renderAt('/', <ReviewDueCard />)
-    expect(await screen.findByText('5 cards due')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start' })).toHaveAttribute('href', '/review')
-  })
-
-  it('renders nothing when no cards are due', async () => {
-    const fn = stub([], { total: 0, byCourse: [], nextDueAt: null })
-    renderAt('/', <ReviewDueCard />)
-    await waitFor(() => expect(fn).toHaveBeenCalled())
-    expect(screen.queryByText(/cards? due/)).not.toBeInTheDocument()
   })
 })

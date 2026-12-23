@@ -31,8 +31,5 @@
 .review-done__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 
 a.ui-btn { text-decoration: none; }
-.review-due { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
-.review-due__text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.review-due__text span { color: var(--text-muted); font-size: var(--text-sm); }
 
 @media (prefers-reduced-motion: reduce) { .review-progress span { transition: none; } }

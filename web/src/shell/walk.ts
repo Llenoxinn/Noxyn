@@ -41,7 +41,7 @@ function step(p: number, n: number) {
 }
 
 /** The first class on a later day, within the next 200 days. */
-function laterClass(slots: ScheduleSlot[], todayKey: string) {
+export function laterClass(slots: ScheduleSlot[], todayKey: string) {
   for (let d = 1; d <= 200; d++) {
     const ms = at(todayKey) + d * DAY
     const day = new Date(ms)
