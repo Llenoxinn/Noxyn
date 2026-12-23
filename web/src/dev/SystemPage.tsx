@@ -3,6 +3,7 @@ import { COURSE_IDS, palette, ratio } from '../design/themes'
 import { THEMES, resolveTheme, useAccent, useTheme } from '../lib/theme'
 import { Mark } from '../nx/Mark'
 import { Box } from './Box'
+import { SystemDrawings } from './SystemDrawings'
 import { SystemControls } from './SystemControls'
 
 /**
@@ -182,6 +183,7 @@ export function SystemPage() {
           </div>
         </Box>
         <SystemControls />
+        <SystemDrawings />
       </div>
     </>
   )
