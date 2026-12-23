@@ -103,10 +103,18 @@ export interface NoteSummary {
   excerpt: string // at most 160 chars of plain text
 }
 
+/** Why a ```review block in a note is not a card. `line` counts from 1. */
+export interface CardProblem {
+  line: number
+  problem: string
+}
+
 /** body is Markdown */
 export interface Note extends Omit<NoteSummary, 'excerpt'> {
   body: string
   createdAt: string
+  /** Sent with a single note (GET, POST and PUT), not with lists. */
+  cardProblems?: CardProblem[]
 }
 
 /** title 1-200 chars */
@@ -180,6 +188,10 @@ export interface ValidationProblemDetails {
 
 /** A flashcard parsed from a note's Q:/A: pair. Box is the Leitner box 1-5. */
 export interface ReviewCard {
+  /** "code" and "trace" come from ```review blocks in a note; their question is in `payload`. */
+  kind?: 'card' | 'trace' | 'code'
+  /** JSON; null for a plain card. */
+  payload?: string | null
   cardKey: string
   noteId: number
   noteTitle: string
@@ -196,6 +208,10 @@ export interface ReviewStats {
   /** All cards in each Leitner box, 1 to 5. */
   boxes?: number[]
   nextDueAt: string | null
+  /** Cards due on each of the next 14 Manila days, index 0 = tomorrow. */
+  coming?: number[]
+  /** How many code and trace questions there are, due or not. */
+  questions?: number
 }
 
 export type ReviewResult = 'again' | 'good'

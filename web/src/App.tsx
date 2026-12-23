@@ -19,6 +19,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ de
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 // Development only: the design system page to compare with the prototype. Left out of production builds.
 const SystemPage = import.meta.env.DEV ? lazy(() => import('./dev/SystemPage').then((m) => ({ default: m.SystemPage }))) : null
+const CodePage = import.meta.env.DEV ? lazy(() => import('./dev/CodePage').then((m) => ({ default: m.CodePage }))) : null
 
 const StatesPage = import.meta.env.DEV ? lazy(() => import('./dev/StatesPage').then((m) => ({ default: m.StatesPage }))) : null
 
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="settings" element={<SettingsPage />} />
         {SystemPage && <Route path="dev/system" element={<SystemPage />} />}
         {StatesPage && <Route path="dev/states" element={<StatesPage />} />}
+        {CodePage && <Route path="dev/code" element={<CodePage />} />}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

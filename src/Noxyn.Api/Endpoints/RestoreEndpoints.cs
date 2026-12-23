@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -381,6 +382,19 @@ public static class RestoreEndpoints
         }
     }
 
+    private static bool IsJsonObject(string? text)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(text ?? "");
+            return document.RootElement.ValueKind == JsonValueKind.Object;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     private static Validator Validate(ExportFile f)
     {
         var v = new Validator();
@@ -458,6 +472,11 @@ public static class RestoreEndpoints
         if (f.ReviewCards.Select(c => c.CardKey).Distinct(StringComparer.Ordinal).Count() != f.ReviewCards.Count)
         {
             v.Add("file", "Review card keys must be unique.");
+        }
+
+        foreach (var c in f.ReviewCards.Where(c => !(c.Kind == "card" || (c.Kind is "code" or "trace" && IsJsonObject(c.Payload)))))
+        {
+            v.Add("file", $"Review card {c.CardKey} is not a card, a code question or a trace question.");
         }
 
         foreach (var c in f.ReviewCards.Where(c => !noteIds.Contains(c.NoteId)))

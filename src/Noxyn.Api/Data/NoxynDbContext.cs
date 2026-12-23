@@ -63,6 +63,7 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
         modelBuilder.Entity<ReviewCard>(e =>
         {
             e.HasKey(c => c.CardKey);
+            e.Property(c => c.Kind).HasDefaultValue("card");
             e.HasOne<Note>().WithMany().HasForeignKey(c => c.NoteId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(c => c.DueAt);
             e.HasIndex(c => c.NoteId);
