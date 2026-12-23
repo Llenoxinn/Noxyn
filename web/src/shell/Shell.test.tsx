@@ -228,7 +228,8 @@ describe('search', () => {
     await user.type(input, 'calen')
     expect(labels()).toEqual(['Calendar'])
     await user.keyboard('{Enter}')
-    expect(await heading('Calendar')).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'View' })).toBeInTheDocument()
+    expect(document.getElementById('app')).toHaveAttribute('data-r', 'calendar')
     expect(document.getElementById('dlg')).not.toHaveAttribute('open')
   })
 

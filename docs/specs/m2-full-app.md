@@ -64,7 +64,7 @@ The sample Classroom data comes from a `SampleClassroomSource` class behind an `
 1. **Shell:** the top bar (logo that opens the menu drawer with Make a poster, Files, Settings and Apps; the five words; sound; search; New task), section tabs (Tasks: Mine, Classroom. Study: Notes, Files, Review, Focus. Dojo: Practice, Career), and messages printed as a slip from under the bar. The New task button and the `N` shortcut open the task sheet anywhere; `g` then a letter goes to a page.
 2. **Today `/`:** the date, then Overdue, Due today and Next 7 days, today's classes from the schedule, recent notes, and open tasks per course. Every section has an empty state.
 3. **Tasks `/tasks`:** grouped as Overdue, Today, This week, Later and No date, with filters for course, status and type. Create and edit in a sheet. Complete with a checkbox and an undo toast. Delete with confirm.
-4. **Calendar `/calendar`:** month view and week view. The week view shows schedule slots as blocks and tasks at their due time. Clicking a day lists its tasks.
+4. **Calendar `/calendar`:** day, week and month views, weeks starting Monday. Day and week show classes as blocks, planned blocks, and due tasks above the grid; finished tasks stay on their day, struck through. Tasks without a time wait in an inbox. Plan one by dragging it onto the grid (on touch, by its grip) or with "Fit it in", which takes the next free gap ending by its due time (a late or undated task takes the next gap). A planned block moves and resizes by drag or with the arrow keys, never over a class or another block, and never changes the due time. Below the calendar, a day list shows the chosen day's classes, tasks and workload meter.
 5. **Notes `/notes`, `/notes/:id`:** filter by course and search. The editor has Edit and Preview views (side by side on wide screens) and saves with Ctrl+S plus a visible saved state. Markdown supports GFM, KaTeX math (`$…$`, `$$…$$`), Mermaid code blocks (lazy-loaded) and highlighted code. **Review mode** blurs `||spoiler||` text until clicked, for self-testing.
 6. **Course `/courses/:code`:** header (code, title, type, units), open tasks, schedule slots, notes, and the course's tools.
 7. **Tools** (on their course page, also at `/tools/:tool`):
@@ -128,10 +128,12 @@ Numbers refer to the research file's "Patterns to adopt now" table.
 - **#3 Today sections** (E): Overdue, Due today, This evening (due at 18:00 or later Manila time), Next 7 days, Unscheduled (no due date). Each is capped at 5 rows with "Show N more".
 - **#4 Overdue triage** (E): one quiet bar, "N overdue · Reschedule all to [Today|Tomorrow|Pick date]", with per-row Done, Tomorrow and Drop (delete with Undo). No red walls.
 - **#5 Next class card** (E on Today, H on the course page): "CMSC 141 in 42 min · Room" from the schedule, or "No more classes today".
-- **#6 Workload strip** (F): a 7-day (week view) and per-day (month view) load indicator from open tasks due plus class hours, always with a text label and never color alone.
+- **#6 Workload meter** (F): in the day list below the calendar, the chosen day's load from open tasks due plus class hours, always with a text label and never color alone.
 - **#8 Flashcards** (G): `Q:` / `A:` line pairs in a note become cards, with a "Practice" button on the note and the course page. Session-only (shuffle, Again/Got it, a score at the end); nothing is persisted in M2.
 - **#10 Course hub** (H): the course page as specified, plus the next-class card and tool shortcuts.
 - **#11 Shortcuts** (D): `g t` Today, `g k` Tasks, `g c` Calendar, `g n` Notes, `?` opens a shortcuts sheet. Shortcuts never fire while typing in a field.
 - **#12 Pin as task** (H): each sample Classroom item has "Add as task", which creates a normal manual task through `POST /api/tasks`.
 
-Deferred, needing API changes or being large: #7 timeline with drag-from-inbox, #9 note backlinks, persisted spaced repetition, and the recent-first ordering on Apps.
+#7 timeline with drag-from-inbox was deferred in M2 and is now the calendar's day and week views (screen 4).
+
+Deferred, needing API changes or being large: #9 note backlinks, persisted spaced repetition, and the recent-first ordering on Apps.

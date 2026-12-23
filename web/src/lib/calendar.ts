@@ -1,16 +1,13 @@
 import { format } from 'date-fns'
 import { runsOn } from './schedule'
-import type { ScheduleSlot, TaskInput, TaskItem } from '../api/types'
-import { fromManilaInputValue, manilaDateKey } from './dates'
+import type { ScheduleSlot, TaskItem } from '../api/types'
+import { manilaDateKey } from './dates'
 
 /**
  * Calendar maths on Manila calendar days. A day is a "yyyy-MM-dd" key, so none of this
- * depends on the browser's time zone. Weeks start on Sunday (dayOfWeek 0 = Sunday).
+ * depends on the browser's time zone. dayOfWeek 0 = Sunday.
  */
 export type DayKey = string
-
-export const WEEK_START_HOUR = 7
-export const WEEK_END_HOUR = 21
 
 function toUtcDate(key: DayKey): Date {
   const [y, m, d] = key.split('-').map(Number)
@@ -43,22 +40,6 @@ export function dayOfWeekOf(key: DayKey): number {
   return toUtcDate(key).getUTCDay()
 }
 
-export function monthOf(key: DayKey): string {
-  return key.slice(0, 7)
-}
-
-/** Sunday-first weeks covering the month of `anchor`, each 7 keys (4 to 6 rows). */
-export function monthMatrix(anchor: DayKey): DayKey[][] {
-  const first = `${monthOf(anchor)}-01`
-  const last = fromUtcDate(new Date(Date.UTC(Number(anchor.slice(0, 4)), Number(anchor.slice(5, 7)), 0)))
-  const start = addDays(first, -dayOfWeekOf(first))
-  const weeks: DayKey[][] = []
-  for (let cursor = start; cursor <= last; cursor = addDays(cursor, 7)) {
-    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(cursor, i)))
-  }
-  return weeks
-}
-
 /** The Sunday-to-Saturday week containing `key`. */
 export function weekRange(key: DayKey): DayKey[] {
   const start = addDays(key, -dayOfWeekOf(key))
@@ -77,7 +58,7 @@ export function timeToMinutes(time: string): number {
   return h * 60 + m
 }
 
-export function slotMinutes(slot: Pick<ScheduleSlot, 'startTime' | 'endTime'>): number {
+function slotMinutes(slot: Pick<ScheduleSlot, 'startTime' | 'endTime'>): number {
   return Math.max(0, timeToMinutes(slot.endTime) - timeToMinutes(slot.startTime))
 }
 
@@ -101,9 +82,9 @@ export function tasksByDay(tasks: TaskItem[]): Map<DayKey, TaskItem[]> {
   return map
 }
 
-export type WorkloadLevel = 'free' | 'light' | 'moderate' | 'heavy'
+type WorkloadLevel = 'free' | 'light' | 'moderate' | 'heavy'
 
-export interface Workload {
+interface Workload {
   level: WorkloadLevel
   /** 0 to 3: how many bar segments to fill, so level is never colour alone. */
   bars: 0 | 1 | 2 | 3
@@ -123,7 +104,7 @@ const LEVELS: Record<WorkloadLevel, { label: string; bars: 0 | 1 | 2 | 3 }> = {
 }
 
 /** Score = 2 per open task + 1 per class hour. Under 4 light, under 7 moderate, else heavy. */
-export function workloadFor(openTasks: number, classMinutes: number): Workload {
+function workloadFor(openTasks: number, classMinutes: number): Workload {
   const classHours = Math.round((classMinutes / 60) * 10) / 10
   const score = openTasks * 2 + classMinutes / 60
   const level: WorkloadLevel = score === 0 ? 'free' : score < 4 ? 'light' : score < 7 ? 'moderate' : 'heavy'
@@ -140,12 +121,6 @@ export function workloadForDay(key: DayKey, tasksMap: Map<DayKey, TaskItem[]>, s
   return workloadFor(open, minutes)
 }
 
-/** "10:00–11:30 · Lecture · Rm 204" */
-export function slotLabel(slot: Pick<ScheduleSlot, 'startTime' | 'endTime' | 'kind' | 'room'>): string {
-  const kind = slot.kind === 'other' ? '' : ` · ${slot.kind === 'lab' ? 'Lab' : 'Lecture'}`
-  return `${slot.startTime}–${slot.endTime}${kind}${slot.room ? ` · ${slot.room}` : ''}`
-}
-
 /** The next focused day for a key press, or null if the key is not a navigation key. */
 export function nextFocusKey(key: DayKey, pressed: string): DayKey | null {
   switch (pressed) {
@@ -159,13 +134,9 @@ export function nextFocusKey(key: DayKey, pressed: string): DayKey | null {
   }
 }
 
-// ---- time grid: overlap packing, pointer maths, Manila to UTC ----
+// ---- time grid ----
 
-export const SNAP_MINUTES = 15
-const GRID_START = WEEK_START_HOUR * 60
-const GRID_END = WEEK_END_HOUR * 60
-
-export interface Packed {
+interface Packed {
   /** Zero-based column inside the cluster of overlapping blocks. */
   col: number
   /** How many columns that cluster needs; width is 1 / cols. */
@@ -204,65 +175,8 @@ export function packColumns(items: { start: number; end: number }[]): Packed[] {
   return result
 }
 
-/**
- * Vertical positions (in minutes) for task markers in a single lane. Markers keep their own
- * time unless the one above would be covered, then they move down by `gap`. Input order is kept.
- */
-export function stackMarkers(starts: number[], gap: number): number[] {
-  const out = [...starts]
-  const order = starts.map((_, i) => i).sort((a, b) => starts[a] - starts[b])
-  let previous = -Infinity
-  for (const i of order) {
-    out[i] = Math.max(starts[i], previous + gap)
-    previous = out[i]
-  }
-  return out
-}
-
-export function snapMinutes(minutes: number, step = SNAP_MINUTES): number {
-  return Math.round(minutes / step) * step
-}
-
-/** Pointer y inside a grid of `height` px to snapped minutes after midnight, kept inside the last full slot. */
-export function yToMinutes(y: number, height: number): number {
-  if (!(height > 0)) return GRID_START
-  const raw = GRID_START + (y / height) * (GRID_END - GRID_START)
-  return Math.min(Math.max(snapMinutes(raw), GRID_START), GRID_END - SNAP_MINUTES)
-}
-
-/** Minutes after midnight to a 0 to 100 position on the 7:00 to 21:00 grid. */
-export function minutesToPercent(minutes: number): number {
-  return (Math.min(Math.max(minutes - GRID_START, 0), GRID_END - GRID_START) / (GRID_END - GRID_START)) * 100
-}
-
 export function minutesToTime(minutes: number): string {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-}
-
-/** Every 15-minute start the grid offers: 07:00 to 20:45. */
-export function slotOptions(): number[] {
-  const out: number[] = []
-  for (let m = GRID_START; m < GRID_END; m += SNAP_MINUTES) out.push(m)
-  return out
-}
-
-/** A Manila day plus minutes after midnight, as the UTC ISO instant to store in dueAt. */
-export function minutesToDueAt(key: DayKey, minutes: number): string {
-  return fromManilaInputValue(`${key}T${minutesToTime(minutes)}`)
-}
-
-/** The full PUT body for a task with a new dueAt; every other editable field is copied. */
-export function taskInputWithDue(task: TaskItem, dueAt: string | null): TaskInput {
-  return {
-    title: task.title,
-    details: task.details,
-    courseCode: task.courseCode,
-    type: task.type,
-    priority: task.priority,
-    dueAt,
-    plannedStartAt: task.plannedStartAt,
-    estimateMinutes: task.estimateMinutes,
-  }
 }
