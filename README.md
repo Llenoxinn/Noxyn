@@ -1,22 +1,54 @@
 # Noxyn
 
-A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu). It puts courses, tasks, assignments, a calendar, reviewer notes and course tools in one local web app.
+A local semester hub for 2nd Year, 2nd Semester BS Computer Science at UP Cebu. Courses, tasks, class schedule, Markdown notes, spaced-repetition cards, a focus timer, an F# theory lab, and a daily CTF check-in—all in one local app backed by SQLite.
 
-## What it does
+## Screenshots
 
-- **Dashboard:** what is due today and this week, across all courses.
-- **Tasks & assignments:** manual tasks, plus coursework pulled read-only from Google Classroom.
-- **Calendar:** deadlines and class schedule in one view.
-- **Notes / reviewer:** Markdown notes per course and topic, with math, diagrams and code.
-- **Review and focus:** spaced-repetition cards from notes, a day timeline for time-blocking, and a Pomodoro focus timer with study stats.
-- **Your data stays safe:** the database is backed up once a day (latest 14 kept), and Settings can export everything as JSON or restore from an export.
-- **Dojo:** a daily CTF check-in (`/dojo`) that recommends external challenges, lessons and writeups across web, forensics, pwn, reversing, stego and OSINT. Noxyn only links out; you solve on the platform and check in with what you learned. It also has a streak, progress, a technique index and a Career tab of certifications, courses and competitions with résumé lines.
-- **Course tools:** small study tools per course, e.g. an automata simulator for CMSC 141, plus an F# theory lab: regex to minimal DFA and equivalence, grammar to CNF with CYK, a Turing machine, database normalization, an IEEE 754 float inspector and seeded practice exercises.
+Captured from the redesign prototype (`prototype/`), which is being wired into the React app on `main` (foundations, shell, controls, and API fields are merged; page rebuilds are in progress). Older M2 browser-pass screenshots live in [docs/screenshots/](docs/screenshots/).
+
+![Noxyn Today view (green theme)](docs/screenshots/redesign/today-green.png)
+
+| Today (dark) | Tasks (dark) |
+| --- | --- |
+| ![Today dark](docs/screenshots/redesign/today-dark.png) | ![Tasks dark](docs/screenshots/redesign/tasks-dark.png) |
+| Calendar (paper) | Study notes (green) |
+| ![Calendar paper](docs/screenshots/redesign/calendar-paper.png) | ![Study notes green](docs/screenshots/redesign/study-green.png) |
+| Review code question (midnight) | Focus timer (dark) |
+| ![Review code midnight](docs/screenshots/redesign/review-code-midnight.png) | ![Focus dark](docs/screenshots/redesign/focus-dark.png) |
+| Dojo (rose) | Career roadmap (paper) |
+| ![Dojo rose](docs/screenshots/redesign/dojo-rose.png) | ![Career paper](docs/screenshots/redesign/career-paper.png) |
+
+<details>
+<summary>Mobile (Today, dark, 390 px)</summary>
+
+![Today mobile dark](docs/screenshots/redesign/today-mobile-dark.png)
+
+</details>
+
+## What's inside
+
+- **Today & Tasks:** What's due today and this week across all courses. Supports manual tasks, weekly repeats (`Repeat weekly`), and a Classroom placeholder until M0/M6 connect.
+- **Calendar & Schedule:** Deadlines and class meetings in one view, plus a day timeline with a draggable inbox. Class schedules respect semester and per-class start/end dates.
+- **Notes & Review:** Markdown reviewer notes per course and topic with math, diagrams, code blocks, `[[Note title]]` backlinks, and spaced-repetition flashcards (`/review`).
+- **Focus timer:** Pomodoro-style timer with weekly study stats per course (`/focus`).
+- **F# Theory lab:** Built in `src/Noxyn.Theory` and called by the API—regex to minimal DFA and equivalence, CFG to CNF with CYK parsing, Turing machine simulator, database normalization, IEEE 754 float inspector, and generated practice exercises.
+- **Dojo (`/dojo`, shortcut `g d`):** Daily CTF check-in recommending external challenges, lessons, and writeups across web, forensics, pwn, reversing, stego, and OSINT. Noxyn only links out—it never hosts challenges. Includes streaks, a technique index, warnings for live-malware/untrusted-binary links, and a **Career** tab (`/dojo/career`).
+- **Backups & Export:** Daily SQLite online backup (latest 14 kept) plus JSON export and transactional restore in Settings.
+
+## Stack & layout
+
+| Path | What it is |
+| --- | --- |
+| `src/Noxyn.Api` | ASP.NET Core (.NET 10 LTS) minimal API, EF Core, SQLite |
+| `src/Noxyn.Theory` | F# library for automata, grammars, Turing machines, normalization, floats, and practice generation |
+| `web/` | React + Vite + TypeScript frontend |
+| `prototype/` | Standalone HTML/CSS/JS redesign prototype and Playwright checks |
+| `tests/` | `Noxyn.Api.Tests` (xUnit) and `Noxyn.Theory.Tests` |
 
 ## Courses
 
 | Type | Code | Title | Units |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | GE | ARTS 1 | Critical Perspectives in the Arts | 3 |
 | GE | MATH 10 | Mathematics, Culture and Society | 3 |
 | Major | CMSC 106 | Research Methods for Computer Science | 3 |
@@ -25,59 +57,65 @@ A personal semester hub for 2nd Year, 2nd Semester (BS Computer Science, UP Cebu
 | Major | CMSC 141 | Introduction to the Theory of Computation | 3 |
 | PE | PE 2 | | (2) |
 
-## Stack
-
-- **API:** ASP.NET Core (.NET 10 LTS), EF Core, SQLite
-- **Theory tools:** F# library (`src/Noxyn.Theory`) called by the API
-- **UI:** React + Vite + TypeScript
-- **Integrations:** Google Classroom API (read-only OAuth scopes)
-- **Runs:** locally only, for now
-
-## Data sources and limits
-
-- **Google Classroom:** the official API with read-only scopes, authorized by the owner's own account.
-- **UVEC:** no scraping and no automated login. Only official export features (for example a calendar export URL, if the site offers one), or manual entry.
-
-## Status
-
-M2 (the full local app) is built: tasks, schedule, calendar, notes with math, diagrams and review mode, four course tools, a Classroom placeholder (sample data only) and an Apps launcher, all backed by the local API and SQLite. M3 is merged: fixes from the M2 review, spaced-repetition review cards (`/review`), note backlinks with `[[Note title]]`, a calendar day view with an inbox you can drag tasks from, and a focus timer with weekly stats (`/focus`). M4 adds the F# theory lab under Tools: regex lab, grammar lab, Turing machine, normalization lab, float inspector, and regex and key practice. M7 adds Dojo (`/dojo`, shortcut `g d`): a frozen daily set chosen by weekday and mode, check-ins that can become DOJO notes, warnings before live-malware or untrusted-binary links, and the Career tab (`/dojo/career`). M5 (daily use) has started: `start.ps1` runs everything on one port, the database is backed up daily and can be restored from an export in Settings, and tasks can repeat weekly ("Repeat weekly" in the new-task form). For the redesign, the API also stores a task's planned start and estimate, a semester name, and each course's mark and colour, and reports the latest backup; no screen edits these yet ([spec](docs/specs/m5-daily-use.md)). Google Classroom is not connected yet (M0 is deferred). See [docs/specs/m2-full-app.md](docs/specs/m2-full-app.md) for the spec, [docs/specs/noxyn.md](docs/specs/noxyn.md) for the roadmap and [docs/specs/m0-classroom-spike.md](docs/specs/m0-classroom-spike.md) for the Classroom milestone.
-
-Screenshots from a real browser pass are in [docs/screenshots/](docs/screenshots/).
-
 ## Run it
 
-Prerequisites: .NET 10 SDK and Node 24 on Windows 11.
+Prerequisites: **.NET 10 SDK** and **Node 24** on Windows 11.
 
-```
+```powershell
 dotnet tool restore
 npm install --prefix web
 ```
 
-**Daily use, one command:**
+**Daily use (one command, one port):**
 
-```
+```powershell
 powershell -ExecutionPolicy Bypass -File start.ps1
 ```
 
-It builds the UI, serves the app and the API together on <http://localhost:5190> and opens the browser. Ctrl+C stops it.
+Builds the UI, starts the API in Release mode on <http://localhost:5190>, and opens the browser. Press `Ctrl+C` to stop.
 
-**Development, two processes with hot reload:**
+**Development (hot reload, two processes):**
 
+```powershell
+dotnet run --project src/Noxyn.Api   # API on http://localhost:5180
+npm run dev --prefix web             # UI on http://localhost:5173 (proxies /api)
 ```
-dotnet run --project src/Noxyn.Api     # API on http://localhost:5180
-npm run dev --prefix web               # UI on http://localhost:5173, proxies /api to the API
-```
 
-Open <http://localhost:5173>. Press `Ctrl+K` to search and `?` for shortcuts.
+Press `Ctrl+K` to search and `?` for keyboard shortcuts.
 
-The database is `%LOCALAPPDATA%\Noxyn\noxyn.db`, outside the repo, so deleting a checkout never loses it. The API creates it and applies migrations on every start. Set `Noxyn:DataDir` to move the folder. Daily backups go to `%LOCALAPPDATA%\Noxyn\backups`; to roll back, stop Noxyn and copy a backup over `noxyn.db`.
+### Data & backups
 
-Checks (all must pass before a commit):
+- Database: `%LOCALAPPDATA%\Noxyn\noxyn.db` (outside the repo, so deleting a checkout never loses data). Migrations run automatically on startup. Set `Noxyn:DataDir` to override the folder.
+- Daily backups: `%LOCALAPPDATA%\Noxyn\backups` (newest 14 daily + 5 before-restore copies kept). To roll back, stop Noxyn and copy a backup over `noxyn.db`.
 
-```
+### Checks
+
+```powershell
 dotnet test
 dotnet format --verify-no-changes
 npm run lint --prefix web
 npm test --prefix web
 npm run build --prefix web
 ```
+
+## Status
+
+| Milestone | State | Notes |
+| --- | --- | --- |
+| [M0](docs/specs/m0-classroom-spike.md) | Deferred | Google Classroom read-only OAuth spike (`src/Noxyn.Spike`) |
+| [M1](docs/specs/m1-skeleton.md) | Done | Solution, SQLite DB, seeded courses, React shell |
+| [M2](docs/specs/m2-full-app.md) | Done | Tasks, schedule, calendar, notes, 4 course tools, Classroom placeholder, Apps |
+| [M3](docs/specs/m3-more.md) | Done | Spaced repetition, backlinks, day timeline, focus timer |
+| [M4](docs/specs/m4-theory-lab.md) | Done | F# theory lab (regex, grammar, Turing machine, normalization, float, practice) |
+| [M5](docs/specs/m5-daily-use.md) | In progress | D1–D3 merged (`start.ps1`, backups/restore, recurring tasks) + redesign API fields; D4–D8 not yet on `main` |
+| M6 | Not started | Google Classroom sync (depends on M0) |
+| [M7](docs/specs/m7-dojo.md) | Done | Dojo daily CTF check-in and Career tab |
+
+Full roadmap: [docs/specs/noxyn.md](docs/specs/noxyn.md).
+
+## Limits & ground rules
+
+- **Local only:** No multi-user auth, public deployment, or mobile app.
+- **Google Classroom:** Official API with read-only OAuth scopes only, authorized by the owner's account. Nothing is ever written back to Classroom.
+- **UVEC:** Never scraped or automated. Data enters only via official exports (e.g. `.ics`) or manual entry.
+- **Grades:** Handled separately by BELaude, not here.
