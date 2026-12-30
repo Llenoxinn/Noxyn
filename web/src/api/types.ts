@@ -67,6 +67,8 @@ export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt' | 'plannedStart
   time: string
   startDate: string
   endDate: string
+  /** Dates of the series to leave out. */
+  excludeDates?: string[]
 }
 
 /** Which occurrences of a series an edit or delete applies to. */

@@ -1,26 +1,3 @@
-/* Task sheet */
-.task-form { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.task-form__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); min-height: 0; }
-.task-form__more {
-  align-self: flex-start;
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  min-height: 2.25rem; padding: 0 var(--space-2);
-  background: none; border: 0; border-radius: var(--radius-sm);
-  color: var(--text-muted); font: inherit; font-size: var(--text-sm); cursor: pointer;
-}
-.task-form__more svg { transition: transform var(--duration-fast) var(--ease-out); }
-.task-form__more[aria-expanded='true'] svg { transform: rotate(180deg); }
-@media (hover: hover) { .task-form__more:hover { color: var(--text); } }
-.task-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.task-form__wide { grid-column: 1 / -1; min-width: 0; }
-@media (max-width: 480px) { .task-form__grid { grid-template-columns: minmax(0, 1fr); } }
-.task-form__repeat { display: flex; flex-direction: column; gap: var(--space-3); }
-.task-form__days { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
-.task-form__days legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); }
-.task-form__day-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: calc(-1 * var(--space-1)); }
-.task-form__error { margin: 0; font-size: var(--text-sm); color: var(--danger); }
-.task-form__series { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-
 /* Task row */
 .task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .task-row {
@@ -58,9 +35,3 @@
   color: var(--accent); font: inherit; font-size: var(--text-sm); cursor: pointer;
 }
 .task-section__empty { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
-
-/* Tasks filters */
-.task-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-2); }
-.task-filters .ui-field { flex: 1 1 9rem; max-width: 14rem; }
-
-.today-loading { display: grid; place-items: center; padding: var(--space-7); }

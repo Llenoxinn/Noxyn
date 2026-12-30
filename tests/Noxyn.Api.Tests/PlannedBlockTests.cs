@@ -58,21 +58,21 @@ public class PlannedBlockTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Changing_later_occurrences_copies_the_estimate_but_not_the_planned_start()
+    public async Task Changing_later_occurrences_keeps_each_ones_own_estimate_and_planned_start()
     {
         var made = (await _client.PostJsonAsync("/api/tasks/series", new { title = "Lab", type = "other", priority = "low", days = new[] { 1 }, time = "09:00", startDate = "2026-03-09", endDate = "2026-03-16" }))
             .EnumerateArray().ToList();
         var first = made[0].GetProperty("id").GetInt32();
         var second = made[1].GetProperty("id").GetInt32();
 
-        // The later occurrence has its own planned start, which must survive.
+        // The later occurrence has its own planned start and estimate, which must survive.
         await _client.PutAsJsonAsync($"/api/tasks/{second}", Task_("2026-03-15T12:00:00Z", 60, "2026-03-16T01:00:00Z"));
 
         var put = await _client.PutAsJsonAsync($"/api/tasks/{first}?scope=later", Task_("2026-03-09T00:00:00Z", 30, "2026-03-09T01:00:00Z"));
         Assert.Equal(HttpStatusCode.OK, put.StatusCode);
 
         var next = (await _client.GetFromJsonAsync<JsonElement>("/api/tasks")).EnumerateArray().Single(t => t.GetProperty("id").GetInt32() == second);
-        Assert.Equal(30, next.GetProperty("estimateMinutes").GetInt32());
+        Assert.Equal(60, next.GetProperty("estimateMinutes").GetInt32());
         Assert.Equal("2026-03-15T12:00:00Z", next.GetProperty("plannedStartAt").GetString());
     }
 

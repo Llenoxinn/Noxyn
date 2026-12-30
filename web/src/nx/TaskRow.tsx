@@ -42,13 +42,15 @@ export function TaskRow({ task, now, open, onMore, onDone, onFocus, onLater, onE
   const box = useRef<HTMLButtonElement>(null)
   // Set while the row closes up after the fuse: the task is done by then, so the box no longer answers.
   const closing = useRef(false)
+  // Deleted: a row already closing up must not be marked done as well.
+  const dropped = useRef(false)
 
   // When the fuse is out the row closes up, then the task is done.
   const { lit, light, snuff } = useFuse(
     li,
     () => {
       const el = li.current
-      if (!el || !el.isConnected || calm() || typeof el.animate !== 'function') return onDone()
+      if (!el || !el.isConnected || calm() || typeof el.animate !== 'function') return void (dropped.current || onDone())
       closing.current = true
       const close = el.animate(
         [
@@ -59,7 +61,7 @@ export function TaskRow({ task, now, open, onMore, onDone, onFocus, onLater, onE
       )
       const finish = () => {
         closing.current = false
-        onDone()
+        if (!dropped.current) onDone()
       }
       close.onfinish = finish
       close.oncancel = finish
@@ -76,8 +78,16 @@ export function TaskRow({ task, now, open, onMore, onDone, onFocus, onLater, onE
   function tick() {
     if (closing.current) return
     if (lit) return takeBack()
+    dropped.current = false
     light()
     Sound.play('done')
+  }
+
+  function drop() {
+    // The tick still burning has nothing left to mark.
+    dropped.current = true
+    snuff()
+    onDelete()
   }
 
   const ahead = task.dueAt !== null && daysFrom(task.dueAt, now) >= 1
@@ -122,7 +132,7 @@ export function TaskRow({ task, now, open, onMore, onDone, onFocus, onLater, onE
         <button type="button" onClick={onEdit}>
           Edit
         </button>
-        <button type="button" className="del" onClick={onDelete}>
+        <button type="button" className="del" onClick={drop}>
           Delete
         </button>
       </div>

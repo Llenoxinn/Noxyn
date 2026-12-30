@@ -88,7 +88,7 @@ describe('bar and section tabs', () => {
   it('keeps a course page under Today', async () => {
     mockApi()
     renderApp('/courses/CMSC%20141')
-    expect(await heading('CMSC 141')).toBeInTheDocument()
+    expect(await heading('Automata and Language Theory')).toBeInTheDocument()
     expect(within(main()).getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
   })
 
