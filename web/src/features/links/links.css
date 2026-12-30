@@ -1,0 +1,8 @@
+/* Course resources. Component prefix: links- */
+.links-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 10px 0; }
+.links-item > span:first-child { min-width: 0; }
+.links-item > span:first-child a { color: var(--accent); font-weight: 500; text-decoration: none; }
+.links-item > span:first-child a:hover { text-decoration: underline; }
+.links-item__actions { display: flex; flex: none; gap: 2px; }
+.links-form { display: grid; gap: var(--space-4); }
+.links-form .ui-btn { justify-self: end; }

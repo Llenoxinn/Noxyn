@@ -9,6 +9,7 @@ import { ToastProvider } from '../components/ui'
 
 const courses = [
   { code: 'CMSC 141', title: 'Automata and Language Theory', type: 'Major', units: 3, credited: true },
+  { code: 'DOJO', title: 'Dojo', type: 'Practice', units: 0, credited: false },
   { code: 'PE 2', title: 'Physical Education', type: 'PE', units: 2, credited: false },
 ]
 const tasks = [{ id: 1, title: 'DFA problem set', details: null, courseCode: 'CMSC 141', type: 'assignment', priority: 'normal', dueAt: '2027-03-09T09:00:00Z', completedAt: null, createdAt: '', updatedAt: '' }]
@@ -102,6 +103,12 @@ describe('CoursePage', () => {
   it('an unknown code cuts class', async () => {
     renderAt('/courses/NOPE%20999')
     await waitFor(() => expect(screen.getByRole('heading', { name: 'This page cut class.' })).toBeInTheDocument())
+  })
+
+  it('tracks absences for classes only, not for Dojo', async () => {
+    renderAt('/courses/PE%202')
+    expect(await screen.findByRole('heading', { name: 'Absences' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Resources' })).toBeInTheDocument()
   })
 })
 

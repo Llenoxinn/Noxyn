@@ -42,6 +42,11 @@ export function nextClass(slots: ScheduleSlot[], now: Date | string | number = n
   return { slot, minutesUntil: Math.max(0, start - nowMin), ongoing: start <= nowMin }
 }
 
+/** Hours for display: at most two decimals, so an 80-minute class reads 1.33 and not 1.3333333333333333. */
+export function roundHours(hours: number): number {
+  return Math.round(hours * 100) / 100
+}
+
 export function formatCountdown(minutes: number): string {
   if (minutes < 60) return `in ${minutes} min`
   const h = Math.floor(minutes / 60)

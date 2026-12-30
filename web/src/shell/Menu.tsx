@@ -85,6 +85,8 @@ export function Menu() {
         ))}
       </div>
       <footer className="mfoot">
+        <Link to="/exam">Exam mode</Link>
+        <Link to="/weekly">Weekly review</Link>
         {import.meta.env.DEV && <Link to="/dev/system">Design system</Link>}
         <span />
         {week && <small>{`${semester.data?.name || SEMESTER_NAME}, week ${week.week} of ${week.total}`}</small>}

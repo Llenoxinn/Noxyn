@@ -6,8 +6,8 @@ import { createQueryClient } from '../../api/hooks'
 import { ToastProvider } from '../../components/ui'
 import { describeCounts, RestorePanel } from './RestorePanel'
 
-const counts = { tasks: 12, schedule: 1, notes: 30, reviewCards: 45, focus: 0, dojoCheckIns: 4, careerProgress: 1 }
-const beforeDojo = { ...counts, dojoCheckIns: null, careerProgress: null }
+const counts = { tasks: 12, schedule: 1, notes: 30, reviewCards: 45, focus: 0, dojoCheckIns: 4, careerProgress: 1, absences: 2, courseLinks: 1 }
+const beforeDojo = { ...counts, dojoCheckIns: null, careerProgress: null, absences: null, courseLinks: null }
 
 function stubFetch(handlers: Record<string, () => Response>) {
   const fn = vi.fn((url: string) => {
@@ -38,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('describeCounts', () => {
   it('uses singular and plural', () => {
-    expect(describeCounts(counts)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions, 4 Dojo check-ins, 1 Career item with progress')
+    expect(describeCounts(counts)).toBe('12 tasks, 1 class, 30 notes, 45 review cards, 0 focus sessions, 4 Dojo check-ins, 1 Career item with progress, 2 absences, 1 course link')
   })
 
   it('leaves Dojo out for a file from before Dojo', () => {

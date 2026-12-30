@@ -8,8 +8,10 @@ import { TaskSheet } from '../components/TaskSheet'
 import { useToast } from '../components/ui'
 import { toolsForCourse } from '../data/tools'
 import { courseToken } from '../design/themes'
+import { AbsenceCard } from '../features/absences/AbsenceCard'
 import { byWeek, classTimes, dayName, noteWhen } from '../features/courses/courseWords'
 import { useNoteCards } from '../features/courses/useNoteCards'
+import { CourseLinksCard } from '../features/links/CourseLinksCard'
 import { byDue } from '../features/tasks/groups'
 import { TaskList } from '../features/tasks/TaskList'
 import { useRowActions } from '../features/tasks/useRowActions'
@@ -146,6 +148,10 @@ function CourseView({ course }: { course: Course }) {
             {tools.length === 0 && <p className="mut">No tools for this one.</p>}
           </ul>
         </section>
+      </div>
+      <div className="cols">
+        {course.type !== 'Practice' && <AbsenceCard courseCode={code} />}
+        <CourseLinksCard courseCode={code} />
       </div>
       <TaskSheet open={actions.editing !== undefined} onClose={() => actions.setEditing(undefined)} task={actions.editing} />
     </div>

@@ -1,0 +1,10 @@
+/* Exam mode. Component prefix: exam */
+.exam { display: grid; gap: var(--space-4); max-width: 44rem; }
+.exam__count { margin: 0; font-size: var(--text-3xl); font-weight: 650; line-height: 1.2; }
+.exam__count::first-letter { text-transform: uppercase; }
+.exam__muted { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.exam__section { display: grid; gap: var(--space-3); min-width: 0; }
+.exam__section h2 { font-size: var(--text-lg); }
+.exam__section > .ui-btn { justify-self: start; }
+.exam__notes, .exam__blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
+.exam__blocks li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font-variant-numeric: tabular-nums; }

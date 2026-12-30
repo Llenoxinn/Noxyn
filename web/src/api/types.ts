@@ -177,6 +177,9 @@ export interface RestoreCounts {
   highlights?: number | null
   /** Listed files whose copy is not on this computer: a backup holds the list, not the files. */
   filesWithoutCopy?: number | null
+  /** Null or absent when the file is from before absences/course links: then they stay as they are. */
+  absences?: number | null
+  courseLinks?: number | null
 }
 
 /** POST /api/restore: what was restored and the backup file made just before. */

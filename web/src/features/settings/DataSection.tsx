@@ -4,6 +4,7 @@ import { Button } from '../../nx/Button'
 import { TickIcon } from '../../nx/icons'
 import { useNow } from '../../shell/useNow'
 import { backupLine } from './format'
+import { IcsImportPanel } from '../import/IcsImportPanel'
 import { RestorePanel } from './RestorePanel'
 import { SettingRow } from './SettingRow'
 
@@ -50,6 +51,9 @@ export function DataSection() {
             <Button variant="sec" onClick={() => void copy(folder)}>Copy path</Button>
           </p>
         )}
+      </SettingRow>
+      <SettingRow label="Import calendar" sub="Deadlines from an exported .ics file.">
+        <IcsImportPanel />
       </SettingRow>
       <SettingRow label="Export" sub="Everything in one JSON file.">
         <a className="btn sec" href={exportUrl} download>Export data</a>

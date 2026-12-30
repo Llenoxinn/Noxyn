@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, queryString } from '../../api/client'
+import { examKey } from '../exam/examApi'
+import { weeklyKey } from '../weekly/weeklyApi'
 import type { SessionRecord } from './timerMachine'
 import type { FocusRange } from './focusLib'
 
@@ -39,6 +41,7 @@ export function useCreateFocusSession() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (record: SessionRecord) => api<unknown>('/focus', { method: 'POST', body: record }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: focusKey }),
+    // Exam mode and the weekly review show study time too.
+    onSuccess: () => Promise.all([focusKey, examKey, weeklyKey].map((queryKey) => qc.invalidateQueries({ queryKey }))),
   })
 }
