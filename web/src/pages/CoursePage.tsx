@@ -5,12 +5,13 @@ import { Link, useParams } from 'react-router'
 import { useCourses, useNotes, useSchedule, useTasks } from '../api/hooks'
 import type { Course } from '../api/types'
 import { TaskSheet } from '../components/TaskSheet'
-import { useToast } from '../components/ui'
 import { toolsForCourse } from '../data/tools'
 import { courseToken } from '../design/themes'
 import { AbsenceCard } from '../features/absences/AbsenceCard'
 import { byWeek, classTimes, dayName, noteWhen } from '../features/courses/courseWords'
 import { useNoteCards } from '../features/courses/useNoteCards'
+import { useFiles } from '../features/files/api'
+import { rowText } from '../features/files/lib'
 import { CourseLinksCard } from '../features/links/CourseLinksCard'
 import { byDue } from '../features/tasks/groups'
 import { TaskList } from '../features/tasks/TaskList'
@@ -42,13 +43,15 @@ function CourseView({ course }: { course: Course }) {
   const tasks = useTasks({ courseCode: code, status: 'open' })
   const schedule = useSchedule()
   const notes = useNotes({ courseCode: code })
+  const files = useFiles()
   const actions = useRowActions(now)
-  const { toast } = useToast()
   const [details, setDetails] = useState(false)
 
   const open = (Array.isArray(tasks.data) ? tasks.data : []).filter((t) => t.courseCode === code && t.completedAt === null).sort(byDue)
   const slots = byWeek((Array.isArray(schedule.data) ? schedule.data : []).filter((s) => s.courseCode === code))
   const list = Array.isArray(notes.data) ? notes.data : []
+  const courseFiles = (Array.isArray(files.data) ? files.data : []).filter((f) => f.courseCode === code)
+  const shelfTo = courseToken(code) ? `/files/${courseToken(code)}` : '/files'
   const cards = useNoteCards(list)
   const tools = toolsForCourse(code)
   const id = courseToken(code) ?? 'text'
@@ -126,13 +129,33 @@ function CourseView({ course }: { course: Course }) {
           </ul>
         </section>
         <section>
-          <SecHead name="files/" note="" />
+          <SecHead name="files/" note={files.isSuccess ? courseFiles.length : ''}>
+            <Link className="lnk" to={shelfTo}>
+              Shelf
+            </Link>
+          </SecHead>
           <ul className="plain">
-            <li>
-              <button type="button" onClick={() => toast({ message: 'Files are not built yet', sub: 'Nothing was added.' })}>
-                <b>Drop the syllabus here</b>
-              </button>
-            </li>
+            {courseFiles.map((f) => (
+              <li key={f.id}>
+                <Link to={`${shelfTo}/${f.id}`}>
+                  <b>{f.name}</b>
+                  <small>{rowText(f).small}</small>
+                </Link>
+              </li>
+            ))}
+            {files.isSuccess && courseFiles.length === 0 && (
+              <li>
+                <Link to={shelfTo}>
+                  <b>Open the files shelf</b>
+                  <small>Drop a syllabus or module there.</small>
+                </Link>
+              </li>
+            )}
+            {files.isError && (
+              <p className="mut" role="alert">
+                Could not load files.
+              </p>
+            )}
           </ul>
         </section>
         <section>

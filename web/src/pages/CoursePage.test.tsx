@@ -15,6 +15,7 @@ const courses = [
 const tasks = [{ id: 1, title: 'DFA problem set', details: null, courseCode: 'CMSC 141', type: 'assignment', priority: 'normal', dueAt: '2027-03-09T09:00:00Z', completedAt: null, createdAt: '', updatedAt: '' }]
 const schedule = [{ id: 1, courseCode: 'CMSC 141', dayOfWeek: 2, startTime: '15:00', endTime: '16:30', room: 'ICS Lec 2', kind: 'lecture' }]
 const note = { id: 7, courseCode: 'CMSC 141', title: 'Pumping lemma', tags: [], updatedAt: '2027-03-06T02:00:00Z', excerpt: '' }
+const storedFile = { id: 11, courseCode: 'CMSC 141', name: 'Syllabus.pdf', kind: 'pdf', week: null, isSyllabus: true, pageCount: 4, currentPage: 2, size: 1024, addedAt: '2027-03-01T00:00:00Z', missing: false }
 let calls: string[] = []
 
 function stubApi() {
@@ -26,6 +27,7 @@ function stubApi() {
       const body = url.startsWith('/api/courses') ? courses
         : url.startsWith('/api/tasks') ? (url.includes('PE') ? [] : tasks)
         : url.startsWith('/api/schedule') ? schedule
+        : url === '/api/files' ? [storedFile]
         : url === '/api/notes/7' ? { ...note, body: 'Q: one\nA: 1\n\nQ: two\nA: 2\n', createdAt: '' }
         : url.startsWith('/api/notes') ? (url.includes('PE') ? [] : [note])
         : []
@@ -68,6 +70,8 @@ describe('CoursePage', () => {
     expect(await page().findByText('2 cards, Sat')).toBeInTheDocument()
     expect(page().getByRole('link', { name: /Pumping lemma/ })).toHaveAttribute('href', '/notes/7')
     expect(page().getByRole('link', { name: 'Practice' })).toHaveAttribute('href', '/review?course=CMSC%20141')
+    expect(await page().findByRole('link', { name: /Syllabus\.pdf/ })).toHaveAttribute('href', '/files/cmsc141/11')
+    expect(page().getByRole('link', { name: 'Shelf' })).toHaveAttribute('href', '/files/cmsc141')
     expect(page().getByRole('link', { name: 'DFA simulator' })).toHaveAttribute('href', '/tools/dfa')
   })
 
@@ -90,14 +94,12 @@ describe('CoursePage', () => {
     expect(calls.filter((c) => !c.startsWith('GET'))).toEqual([])
   })
 
-  it('a course with nothing in it says so, and files are not built yet', async () => {
-    const user = userEvent.setup()
+  it('a course with nothing in it says so, and links to its files shelf', async () => {
     renderAt('/courses/PE%202')
     expect(await screen.findByText('Nothing open here.')).toBeInTheDocument()
     expect(screen.getByText('No notes yet. Write the one thing you would forget first.')).toBeInTheDocument()
     expect(screen.getByText('No tools for this one.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Drop the syllabus here' }))
-    expect(await screen.findByText('Files are not built yet')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Open the files shelf/ })).toHaveAttribute('href', '/files/pe2')
   })
 
   it('an unknown code cuts class', async () => {
