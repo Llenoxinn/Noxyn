@@ -103,6 +103,7 @@ export interface NoteSummary {
   tags: string[]
   updatedAt: string
   excerpt: string // at most 160 chars of plain text
+  cardCount?: number
 }
 
 /** Why a ```review block in a note is not a card. `line` counts from 1. */

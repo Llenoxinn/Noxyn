@@ -68,7 +68,7 @@ export interface DojoPending {
 
 export interface DojoStats {
   streak: number
-  rungs: { category: DojoCategory; solved: number; total: number }[]
+  rungs: { category: DojoCategory; solved: number; total: number; levels?: number[] }[]
   heatmap: { date: string; count: number }[]
   platforms: { platform: string; solved: number; attempted: number; stuck: number }[]
 }

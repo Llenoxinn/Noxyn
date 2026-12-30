@@ -18,7 +18,7 @@ public record NoteDetail(int Id, string CourseCode, string Title, string Body, L
         CardParser.Read(n.Body).Broken.Select(b => new CardProblem(b.Line, b.Problem)).ToList());
 }
 
-public record NoteSummary(int Id, string CourseCode, string Title, List<string> Tags, DateTime UpdatedAt, string Excerpt);
+public record NoteSummary(int Id, string CourseCode, string Title, List<string> Tags, DateTime UpdatedAt, string Excerpt, int CardCount = 0);
 
 public static partial class NoteEndpoints
 {
@@ -109,7 +109,7 @@ public static partial class NoteEndpoints
                 notes = notes.Where(n => n.Title.Contains(needle, StringComparison.OrdinalIgnoreCase) || n.Body.Contains(needle, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            return notes.Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
+            return notes.Select(ToSummary);
         });
 
         group.MapGet("/{id:int}", async (int id, NoxynDbContext db) =>
@@ -131,7 +131,7 @@ public static partial class NoteEndpoints
             var linking = candidates
                 .Where(n => WikiLinkPattern().Matches(n.Body).Any(m => string.Equals(m.Groups[1].Value.Trim(), wanted, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id)
-                .Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
+                .Select(ToSummary);
             return Results.Ok(linking);
         });
 
@@ -187,6 +187,9 @@ public static partial class NoteEndpoints
             return Results.NoContent();
         });
     }
+
+    private static NoteSummary ToSummary(Note n)
+        => new(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body), CardParser.Parse(n.Body).Count);
 
     private static async Task<Validator> ValidateAsync(NoxynDbContext db, NoteInput input)
     {

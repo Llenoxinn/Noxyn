@@ -39,6 +39,21 @@ describe('useTheme', () => {
     expect(isDarkTheme('system')).toBe(true)
   })
 
+  it('updates the meta theme-color to the active bar colour for desktop app mode', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.appendChild(meta)
+    try {
+      const { result } = renderHook(() => useTheme())
+      act(() => result.current.setTheme('paper'))
+      expect(meta.getAttribute('content')).toBe(palette('paper').bar)
+      act(() => result.current.setTheme('midnight'))
+      expect(meta.getAttribute('content')).toBe(palette('midnight').bar)
+    } finally {
+      meta.remove()
+    }
+  })
+
   it('ignores an unknown saved theme', () => {
     localStorage.setItem('nx-theme', '"sepia"')
     expect(readStoredTheme()).toBe('system')

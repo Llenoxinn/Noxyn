@@ -48,14 +48,18 @@ Pick an exam task and its notes to get a countdown, the due review cards from th
 
 One page for Sunday planning: finished last week, slipped, study minutes per course, cards due, and the coming week's load.
 
-### Redesign fields (added 2026-12-22, API only)
+### Redesign fields and desktop app (added 2026-12-22)
 
 Built for the UI redesign. Settings edits the semester name and the course mark and colour, and shows the backup info; the calendar plans and resizes the blocks.
 
 - **Planned blocks:** a task has an optional `plannedStartAt` (sent with a UTC offset, stored in UTC) and `estimateMinutes` (5 to 600, in steps of 5) on `POST` and `PUT /api/tasks`. `PUT` replaces the whole task, so leaving them out or sending null clears them. "This and later" copies the estimate; each occurrence keeps its own planned start. A repeating series is made without either.
+- **Task series skip dates:** `POST /api/tasks/series` accepts an optional `excludeDates` array of Manila `"yyyy-MM-dd"` dates to omit while keeping Manila times on every remaining occurrence.
 - **Semester name:** `name` on `GET`/`PUT /api/semester`, trimmed, at most 80 characters, empty becomes null. `PUT` replaces all three fields.
 - **Course mark and colour:** `PATCH /api/courses/{code}` with `{ mark, color }` changes only those two (P8); null or left out goes back to the default. `mark` is one of the course marks or course-editor marks in `web/src/design/marks.ts` (listed in `CourseEndpoints.Marks`), `color` is `#rrggbb`, stored in lowercase. An unknown code is 404 and DOJO is refused (400). Both come with `GET /api/courses`.
+- **Note card counts:** `NoteSummary` includes `cardCount` (parsed `Q:`/`A:` cards, ignoring fenced code blocks) on `GET /api/notes` and `GET /api/notes/{id}/backlinks`.
+- **Dojo plaque difficulties & Career reset:** `DojoRung` includes `levels` (difficulties of solved challenges ordered oldest solve first). `DELETE /api/dojo/career/items/{id}/progress` (and `PUT` with `status: "open"`) resets a Career item back to untracked.
 - **Backup info:** `GET /api/backups/latest` returns `{ folder, lastBackupAt }`: the backup folder and the newest backup's file write time (`LastWriteTimeUtc`, daily or before-restore copies), or null. It writes nothing.
+- **Desktop app mode:** `start-app.ps1` launches the compiled Release API silently with a Windows `NotifyIcon` tray menu and opens Edge in `--app` mode against `http://localhost:5190`, reusing the same web app manifest (`web/public/manifest.webmanifest`), icons (`noxyn.ico`, `icon-192.png`, `icon-512.png`), theme-color titlebar sync, database and `localStorage` as `start.ps1`. `install-desktop-shortcut.ps1` creates Desktop and Start Menu shortcuts.
 
 All fields are in the export and restored with it. An export from before them still restores: tasks come back without a planned block, and the current course marks, colours and semester name stay. An export with no semester at all keeps the current semester, dates included. In a file that has those keys, null goes back to the default and a value is set.
 

@@ -1,6 +1,6 @@
 namespace Noxyn.Api.Dojo;
 
-public record DojoRung(string Category, int Solved, int Total);
+public record DojoRung(string Category, int Solved, int Total, List<int>? Levels = null);
 
 public record DojoHeatDay(string Date, int Count);
 
@@ -31,9 +31,18 @@ public static class DojoStats
     {
         var latest = Latest(checkIns);
         var challenges = items.Where(i => i.Kind == "challenge").ToList();
-        return [.. DojoVocab.Categories.Select(c => new DojoRung(c,
-            challenges.Count(i => i.Category == c && latest.GetValueOrDefault(i.Id)?.Status == "solved"),
-            challenges.Count(i => i.Category == c)))];
+        return [.. DojoVocab.Categories.Select(c =>
+        {
+            var inCategory = challenges.Where(i => i.Category == c).ToList();
+            var levels = inCategory
+                .Select(i => (Item: i, CheckIn: latest.GetValueOrDefault(i.Id)))
+                .Where(x => x.CheckIn?.Status == "solved")
+                .OrderBy(x => x.CheckIn!.CreatedAt)
+                .ThenBy(x => x.CheckIn!.Id)
+                .Select(x => x.Item.Difficulty)
+                .ToList();
+            return new DojoRung(c, levels.Count, inCategory.Count, levels);
+        })];
     }
 
     /// <summary>Reflected check-ins per Manila day over the last 26 weeks, today included; days with none are left out.</summary>

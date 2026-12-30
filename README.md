@@ -66,13 +66,21 @@ dotnet tool restore
 npm install --prefix web
 ```
 
-**Daily use (one command, one port):**
+**Daily use, web (one command, one port):**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File start.ps1
 ```
 
 Builds the UI, starts the API in Release mode on <http://localhost:5190>, and opens the browser. Press `Ctrl+C` to stop.
+
+**Desktop app mode (standalone window, same design and data):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File start-app.ps1
+```
+
+This runs the compiled Release API directly without a console window, keeps a system-tray icon (`Open Noxyn`, `Open in Browser`, `Quit Noxyn`), and opens Microsoft Edge in `--app` mode against the same `http://localhost:5190` origin (so SQLite data, theme, accent and sounds stay shared with the web app). Pass `-Rebuild` after pulling changes. Run `powershell -ExecutionPolicy Bypass -File install-desktop-shortcut.ps1` once to add Desktop and Start Menu shortcuts.
 
 **Development (hot reload, two processes):**
 

@@ -18,6 +18,7 @@ const DojoPage = lazy(() => import('./pages/DojoPage').then((m) => ({ default: m
 const CareerPage = lazy(() => import('./pages/CareerPage').then((m) => ({ default: m.CareerPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const FilesPage = lazy(() => import('./pages/FilesPage').then((m) => ({ default: m.FilesPage })))
+const PosterPage = lazy(() => import('./pages/PosterPage').then((m) => ({ default: m.PosterPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
 // Development only: the design system page to compare with the prototype. Left out of production builds.
 const SystemPage = import.meta.env.DEV ? lazy(() => import('./dev/SystemPage').then((m) => ({ default: m.SystemPage }))) : null
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="courses/:code" element={<CoursePage />} />
         <Route path="tools/:tool" element={<ToolPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="poster" element={<PosterPage />} />
         {SystemPage && <Route path="dev/system" element={<SystemPage />} />}
         {StatesPage && <Route path="dev/states" element={<StatesPage />} />}
         {CodePage && <Route path="dev/code" element={<CodePage />} />}

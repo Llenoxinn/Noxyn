@@ -283,6 +283,36 @@ public class DojoBrowseTests
     }
 
     [Fact]
+    public async Task Rungs_include_solved_challenge_difficulties_in_chronological_solve_order()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+        async Task CheckIn(string item, string status, string? stuck = null)
+            => await client.PostJsonAsync("/api/dojo/checkins", new { itemId = item, status, learned = "x", stuck, minutes = 5 });
+
+        f.Clock.Now = new(2026, 12, 12, 1, 0, 0, TimeSpan.Zero);
+        await CheckIn("ps-sqli-blind-conditional", "solved"); // difficulty 4
+        await CheckIn("natas-9", "attempted", "later"); // difficulty 2, not solved yet
+
+        f.Clock.Now = new(2026, 12, 13, 1, 0, 0, TimeSpan.Zero);
+        await CheckIn("natas-0", "solved"); // difficulty 1
+        await CheckIn("natas-1", "attempted", "still stuck"); // excluded
+
+        f.Clock.Now = new(2026, 12, 14, 1, 0, 0, TimeSpan.Zero);
+        await CheckIn("natas-9", "solved"); // difficulty 2, latest check-in is after natas-0
+        await CheckIn("ps-learn-sqli", "solved"); // lesson, excluded from challenge rungs
+
+        var stats = await (await client.GetAsync("/api/dojo/stats")).JsonAsync();
+        var rungs = stats.GetProperty("rungs").EnumerateArray().ToList();
+        var web = rungs.First(r => r.GetProperty("category").GetString() == "web");
+        Assert.Equal(3, web.GetProperty("solved").GetInt32());
+        Assert.Equal([4, 1, 2], web.GetProperty("levels").EnumerateArray().Select(l => l.GetInt32()));
+
+        var pwn = rungs.First(r => r.GetProperty("category").GetString() == "pwn");
+        Assert.Empty(pwn.GetProperty("levels").EnumerateArray());
+    }
+
+    [Fact]
     public async Task Techniques_are_searchable_and_filtered_by_category()
     {
         using var f = new DojoFactory();
@@ -458,6 +488,36 @@ public class CareerApiTests
 
         // Back to planned clears the earned date, so it leaves the résumé.
         await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "planned" });
+        Assert.Equal("", (await (await client.GetAsync("/api/dojo/career/resume")).JsonAsync()).GetProperty("text").GetString());
+    }
+
+    [Fact]
+    public async Task Progress_can_be_reset_to_open_via_delete_or_put()
+    {
+        using var f = new DojoFactory();
+        var client = f.CreateClient();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync("/api/dojo/career/items/nope/progress")).StatusCode);
+
+        await client.PostJsonAsync("/api/dojo/checkins", new { itemId = "natas-0", status = "solved", learned = "x", minutes = 5 });
+        await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "in-progress" });
+
+        var deleted = await client.DeleteAsync("/api/dojo/career/items/portswigger-bscp/progress");
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
+        var deletedView = await deleted.JsonAsync();
+        Assert.Equal(JsonValueKind.Null, deletedView.GetProperty("progress").ValueKind);
+        Assert.Equal(0, deletedView.GetProperty("prepCount").GetInt32());
+
+        var afterDelete = await (await client.GetAsync("/api/dojo/career/items?track=offensive")).JsonAsync();
+        Assert.Equal(JsonValueKind.Null, Find(afterDelete, "portswigger-bscp").GetProperty("progress").ValueKind);
+
+        await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "earned", credentialUrl = "https://portswigger.net/cert/123" });
+        var reopened = await (await client.PutAsJsonAsync("/api/dojo/career/items/portswigger-bscp/progress", new { status = "open" })).JsonAsync();
+        Assert.Equal(JsonValueKind.Null, reopened.GetProperty("progress").ValueKind);
+        Assert.Equal(0, reopened.GetProperty("prepCount").GetInt32());
+
+        var afterPut = await (await client.GetAsync("/api/dojo/career/items?track=offensive")).JsonAsync();
+        Assert.Equal(JsonValueKind.Null, Find(afterPut, "portswigger-bscp").GetProperty("progress").ValueKind);
         Assert.Equal("", (await (await client.GetAsync("/api/dojo/career/resume")).JsonAsync()).GetProperty("text").GetString());
     }
 

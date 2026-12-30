@@ -172,4 +172,45 @@ public class NoteTests(ApiFactory factory) : IClassFixture<ApiFactory>
             Assert.Contains(json.EnumerateArray(), n => n.GetProperty("title").GetString() == "PEÑAFRANCIA");
         }
     }
+
+    [Fact]
+    public async Task List_and_backlinks_include_parsed_card_count_ignoring_fenced_blocks()
+    {
+        var target = await _client.PostJsonAsync("/api/notes", Input("PE 2", "Warmup Target", "No cards here."));
+        var targetId = target.GetProperty("id").GetInt32();
+
+        var bodyWithCards = """
+            See [[Warmup Target]] for context.
+
+            Q: First card question
+            A: First card answer
+
+            ```markdown
+            Q: Ignored inside backtick fence
+            A: Should not count
+            ```
+
+            ~~~
+            Q: Ignored inside tilde fence
+            A: Should also not count
+            ~~~
+
+            Q: Second card question
+            A: Second card answer
+
+            Q: Unpaired question without answer
+            """;
+        var source = await _client.PostJsonAsync("/api/notes", Input("PE 2", "Stretching", bodyWithCards));
+        var sourceId = source.GetProperty("id").GetInt32();
+
+        var list = await _client.GetFromJsonAsync<JsonElement>("/api/notes?courseCode=PE%202");
+        var listTarget = list.EnumerateArray().Single(n => n.GetProperty("id").GetInt32() == targetId);
+        var listSource = list.EnumerateArray().Single(n => n.GetProperty("id").GetInt32() == sourceId);
+        Assert.Equal(0, listTarget.GetProperty("cardCount").GetInt32());
+        Assert.Equal(2, listSource.GetProperty("cardCount").GetInt32());
+
+        var backlinks = await _client.GetFromJsonAsync<JsonElement>($"/api/notes/{targetId}/backlinks");
+        var backlinkSource = backlinks.EnumerateArray().Single(n => n.GetProperty("id").GetInt32() == sourceId);
+        Assert.Equal(2, backlinkSource.GetProperty("cardCount").GetInt32());
+    }
 }

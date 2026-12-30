@@ -8,8 +8,10 @@ export interface FocusTimerValue {
   start: (config: TimerConfig) => void
   pause: () => void
   resume: () => void
+  addMinutes: (minutes?: number) => void
   skip: () => void
   stop: () => void
+  discard: () => void
   soundOn: boolean
   setSoundOn: (on: boolean) => void
 }

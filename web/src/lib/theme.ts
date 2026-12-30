@@ -129,6 +129,7 @@ export function applyTheme(pref: ThemePreference, accent = readStoredAccent(), s
   root.dataset.theme = name
   root.dataset.dark = String(dark)
   root.style.colorScheme = dark ? 'dark' : 'light'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bar)
   if (suppressTransition) {
     void root.offsetHeight
     requestAnimationFrame(() => root.classList.remove('theme-switching'))

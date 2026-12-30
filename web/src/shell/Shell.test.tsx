@@ -18,6 +18,7 @@ const data: Record<string, unknown> = {
   '/api/courses': courses,
   '/api/tasks': [{ id: 1, title: 'Reading: Sipser ch. 2', courseCode: 'CMSC 141', type: 'reading', priority: 'normal', dueAt: null, completedAt: null }],
   '/api/notes': [{ id: 7, courseCode: 'CMSC 127', title: 'Normal forms', tags: ['bcnf'], updatedAt: '2027-03-01T00:00:00Z', excerpt: '' }],
+  '/api/notes/7': { id: 7, courseCode: 'CMSC 127', title: 'Normal forms', tags: ['bcnf'], body: 'BCNF notes', createdAt: '2027-03-01T00:00:00Z', updatedAt: '2027-03-01T00:00:00Z' },
   '/api/review/stats': { total: 20, byCourse: [{ courseCode: 'CMSC 127', due: 9 }, { courseCode: 'CMSC 141', due: 5 }], nextDueAt: null },
   '/api/semester': { startDate: '2027-01-19', endDate: '2027-06-01' },
   '/api/schedule': [{ id: 1, courseCode: 'CMSC 141', dayOfWeek: 1, startTime: '14:30', endTime: '16:00', room: 'ICS Lec 2', kind: 'lecture' }],
@@ -176,7 +177,7 @@ describe('menu', () => {
     expect(within(menu()).getByRole('link', { name: 'Design system' })).toHaveAttribute('href', '/dev/system')
 
     await user.click(within(menu()).getByRole('link', { name: /Apps/ }))
-    expect(await heading('Apps')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'apps/' })).toBeInTheDocument()
     expect(menu()).not.toBeVisible()
     expect(logo).toHaveAttribute('aria-expanded', 'false')
   })
@@ -331,7 +332,7 @@ describe('keyboard shortcuts', () => {
     await user.keyboard('gk')
     expect(await heading('Tasks')).toBeInTheDocument()
     await user.keyboard('gn')
-    expect(await heading('Notes')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Normal forms' }, { timeout: 10_000 })).toBeInTheDocument()
     await user.keyboard('gr')
     expect(await heading('Brain full. Go eat.')).toBeInTheDocument()
     await user.keyboard('gl')

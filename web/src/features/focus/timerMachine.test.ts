@@ -3,6 +3,8 @@ import {
   IDLE,
   type TimerConfig,
   type TimerState,
+  addMinutes,
+  discard,
   parseTimerState,
   pause,
   remainingMs,
@@ -129,5 +131,24 @@ describe('timerMachine', () => {
   it('parses every valid phase', () => {
     const states: TimerState[] = [start(config, T0), pause(start(config, T0), T0 + MIN), tick(start(config, T0), T0 + 25 * MIN).state]
     for (const s of states) expect(parseTimerState(JSON.parse(JSON.stringify(s)))).toEqual(s)
+  })
+
+  it('addMinutes extends running and paused blocks and ignores idle/break', () => {
+    const running = addMinutes(start(config, T0), 5)
+    expect(running).toMatchObject({ phase: 'running', config: { focusMin: 30 }, endsAt: T0 + 30 * MIN })
+    expect(remainingMs(running, T0 + 10 * MIN)).toBe(20 * MIN)
+
+    const paused = addMinutes(pause(start(config, T0), T0 + 10 * MIN), 5)
+    expect(paused).toMatchObject({ phase: 'paused', config: { focusMin: 30 }, remainingMs: 20 * MIN })
+
+    expect(addMinutes(IDLE, 5)).toBe(IDLE)
+    const brk = tick(start(config, T0), T0 + 25 * MIN).state
+    expect(addMinutes(brk, 5)).toBe(brk)
+  })
+
+  it('discard resets to idle with no session record', () => {
+    expect(discard(start(config, T0))).toEqual({ state: IDLE, record: null })
+    expect(discard(pause(start(config, T0), T0 + 10 * MIN))).toEqual({ state: IDLE, record: null })
+    expect(discard(IDLE)).toEqual({ state: IDLE, record: null })
   })
 })

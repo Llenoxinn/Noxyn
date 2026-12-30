@@ -109,6 +109,25 @@ export function skip(state: TimerState, now: number): Transition {
   return { state: afterFocus(state.config, now), record: record(state, elapsedMs(state, now), false) }
 }
 
+/** Add minutes to an active or paused focus block. */
+export function addMinutes(state: TimerState, minutes: number): TimerState {
+  if (!Number.isFinite(minutes) || minutes === 0) return state
+  if (state.phase === 'running') {
+    const focusMin = Math.max(1, state.config.focusMin + minutes)
+    return { ...state, config: { ...state.config, focusMin }, endsAt: state.endsAt + minutes * MIN }
+  }
+  if (state.phase === 'paused') {
+    const focusMin = Math.max(1, state.config.focusMin + minutes)
+    return { ...state, config: { ...state.config, focusMin }, remainingMs: Math.max(0, state.remainingMs + minutes * MIN) }
+  }
+  return state
+}
+
+/** Throw away the current block without saving a session record. */
+export function discard(_state: TimerState): Transition {
+  return { state: IDLE, record: null }
+}
+
 // ---- persistence ----
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)

@@ -3,9 +3,9 @@ import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../../api/hooks'
 import { ToastProvider } from '../../components/ui'
+import { Sound } from '../../lib/sound'
 import { FocusTimerProvider } from './FocusTimerProvider'
 import { formatClock } from './focusLib'
-import { Sound } from '../../lib/sound'
 import { TIMER_KEY } from './focusStorage'
 import { useFocusTimer } from './FocusTimerContext'
 import { start } from './timerMachine'
@@ -23,7 +23,9 @@ function Probe() {
       <button onClick={() => t.start(config)}>start</button>
       <button onClick={t.pause}>pause</button>
       <button onClick={t.resume}>resume</button>
+      <button onClick={() => t.addMinutes()}>plus5</button>
       <button onClick={t.stop}>stop</button>
+      <button onClick={t.discard}>discard</button>
     </div>
   )
 }
@@ -153,5 +155,32 @@ describe('FocusTimerProvider', () => {
     act(() => screen.getByText('start').click())
     expect(text('phase')).toBe('running')
     vi.restoreAllMocks()
+  })
+
+  it('addMinutes adds 5 minutes by default and discard throws the block away without posting', async () => {
+    mount()
+    act(() => screen.getByText('start').click())
+    await act(() => vi.advanceTimersByTimeAsync(10 * MIN))
+    expect(text('clock')).toBe('15:00')
+
+    act(() => screen.getByText('plus5').click())
+    expect(text('clock')).toBe('20:00')
+
+    await act(() => {
+      screen.getByText('discard').click()
+      return vi.advanceTimersByTimeAsync(10)
+    })
+    expect(text('phase')).toBe('idle')
+    expect(localStorage.getItem(TIMER_KEY)).toBeNull()
+    expect(posts).toHaveLength(0)
+  })
+
+  it('plays the timer bell when a block finishes', async () => {
+    const playSpy = vi.spyOn(Sound, 'play')
+    mount()
+    act(() => screen.getByText('start').click())
+    await act(() => vi.advanceTimersByTimeAsync(25 * MIN + 1000))
+    expect(playSpy).toHaveBeenCalledWith('bell', 'timer')
+    playSpy.mockRestore()
   })
 })

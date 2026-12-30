@@ -122,9 +122,9 @@ public static partial class DojoEndpoints
             }
 
             var v = new Validator();
-            if (input.Status is null || !DojoVocab.CareerStatuses.Contains(input.Status))
+            if (input.Status != "open" && (input.Status is null || !DojoVocab.CareerStatuses.Contains(input.Status)))
             {
-                v.Add("status", $"Status must be one of: {string.Join(", ", DojoVocab.CareerStatuses)}.");
+                v.Add("status", $"Status must be one of: {string.Join(", ", DojoVocab.CareerStatuses)}, open.");
             }
 
             var now = clock.GetUtcNow();
@@ -153,6 +153,17 @@ public static partial class DojoEndpoints
                 return v.ToResult();
             }
 
+            if (input.Status == "open")
+            {
+                if (current is not null)
+                {
+                    db.CareerProgress.Remove(current);
+                    await db.SaveChangesAsync();
+                }
+
+                return Results.Ok(new CareerItemView(item, null, 0));
+            }
+
             var progress = CareerRules.SetStatus(current, id, input.Status!, Clean(input.EarnedOn), input.CredentialUrl, today, now.UtcDateTime);
             if (current is null)
             {
@@ -163,6 +174,24 @@ public static partial class DojoEndpoints
             var dojoItems = await db.DojoItems.AsNoTracking().ToListAsync();
             var checkIns = await db.DojoCheckIns.AsNoTracking().ToListAsync();
             return Results.Ok(new CareerItemView(item, progress, CareerRules.PrepCount(item, progress, dojoItems, checkIns, today)));
+        });
+
+        group.MapDelete("/items/{id}/progress", async (string id, NoxynDbContext db) =>
+        {
+            var item = await db.CareerItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id);
+            if (item is null)
+            {
+                return Results.NotFound();
+            }
+
+            var current = await db.CareerProgress.FindAsync(id);
+            if (current is not null)
+            {
+                db.CareerProgress.Remove(current);
+                await db.SaveChangesAsync();
+            }
+
+            return Results.Ok(new CareerItemView(item, null, 0));
         });
 
         group.MapGet("/resume", async (NoxynDbContext db) =>
