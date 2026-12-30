@@ -38,6 +38,131 @@ html.theme-switching *::after {
   font-variant-numeric: tabular-nums;
 }
 
+/* Quiet, theme-aware scrollbars without Windows's default white track and arrow buttons. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--text);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--strong) transparent;
+  }
+}
+
+/* Theme-matched native <select> dropdowns (uses CSS customizable select in Edge/Chrome 135+). */
+select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+@supports (appearance: base-select) {
+  select,
+  .ui-control--select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--strong);
+    border-radius: 6px;
+    padding: 7px 11px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+
+  select:hover {
+    border-color: var(--text);
+  }
+
+  /* Clear the legacy CSS-drawn chevron on ui.css Select so only ::picker-icon shows. */
+  .ui-control--select {
+    background-image: none;
+    padding-right: 11px;
+  }
+
+  select::picker-icon {
+    color: var(--muted);
+    margin-left: auto;
+    font-size: 0.75em;
+    transition: transform .18s var(--out);
+  }
+
+  select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  ::picker(select) {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--strong);
+    border-radius: 8px;
+    padding: 4px;
+    margin-block: 4px;
+    box-shadow: 0 12px 28px -12px #0006;
+    font-family: 'Mona Sans', system-ui, sans-serif;
+    font-size: 14px;
+  }
+
+  select option {
+    padding: 7px 10px;
+    border-radius: 5px;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+    transition: background .12s;
+  }
+
+  select option:hover,
+  select option:focus-visible {
+    background: var(--surface2);
+  }
+
+  select option:checked {
+    background: var(--accent);
+    color: var(--on);
+    font-weight: 500;
+  }
+
+  select option::checkmark {
+    display: none;
+  }
+}
+
 /*
  * Room around the pages that are not rebuilt yet (the redesign's own pages set their own).
  * Delete once every page uses noxyn.css.
