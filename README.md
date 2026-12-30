@@ -4,7 +4,7 @@ A local semester hub for 2nd Year, 2nd Semester BS Computer Science at UP Cebu. 
 
 ## Screenshots
 
-Captured from the redesign prototype (`prototype/`), which is being wired into the React app on `main` (foundations, shell, controls, and API fields are merged; page rebuilds are in progress). Older M2 browser-pass screenshots live in [docs/screenshots/](docs/screenshots/).
+Captured from the redesign prototype (`prototype/`), now wired into the React app across all pages. Older M2 browser-pass screenshots live in [docs/screenshots/](docs/screenshots/).
 
 ![Noxyn Today view (green theme)](docs/screenshots/redesign/today-green.png)
 
@@ -27,13 +27,14 @@ Captured from the redesign prototype (`prototype/`), which is being wired into t
 
 ## What's inside
 
-- **Today & Tasks:** What's due today and this week across all courses. Supports manual tasks, weekly repeats (`Repeat weekly`), and a Classroom placeholder until M0/M6 connect.
-- **Calendar & Schedule:** Deadlines and class meetings in one view, plus a day timeline with a draggable inbox. Class schedules respect semester and per-class start/end dates.
-- **Notes & Review:** Markdown reviewer notes per course and topic with math, diagrams, code blocks, `[[Note title]]` backlinks, and spaced-repetition flashcards (`/review`).
-- **Focus timer:** Pomodoro-style timer with weekly study stats per course (`/focus`).
+- **Today & Tasks:** What's due today and this week across all courses, with weekly repeats (`Repeat weekly`, skip dates), Undo on delete, and a Classroom placeholder until M0/M6 connect.
+- **Calendar & Schedule:** Deadlines and class meetings by day, week, or month, with a draggable inbox, "Fit it in", and resizable planned blocks. Class schedules respect semester and per-class start/end dates.
+- **Notes, Files & Review:** Three-column Markdown notes (`/notes`) with math, diagrams, code blocks, `[[Note title]]` backlinks, sources stack, `Make a card`, and broken-block warnings (`cardProblems`). Local **Files** shelf (`/files`, [spec](docs/specs/files.md)) with PDF page rendering, highlights, and syllabus date import. Spaced-repetition flashcards plus JavaScript, x86, and SQL code & trace questions (`/review`, [format](docs/specs/code-questions.md)).
+- **Focus & Poster Studio:** Focus timer drawn as a tower of lit windows with a 7-day skyline (`/focus`), and shareable semester/week/review/Dojo/focus/Career posters exported as PNG or PDF (`/poster`).
+- **Daily Tools (M5):** `.ics` calendar file import in Settings > Data, per-course absence tracker and resource links on Course pages, **Exam mode** (`/exam`) and **Weekly review** (`/weekly`) in the Menu drawer.
 - **F# Theory lab:** Built in `src/Noxyn.Theory` and called by the API—regex to minimal DFA and equivalence, CFG to CNF with CYK parsing, Turing machine simulator, database normalization, IEEE 754 float inspector, and generated practice exercises.
 - **Dojo (`/dojo`, shortcut `g d`):** Daily CTF check-in recommending external challenges, lessons, and writeups across web, forensics, pwn, reversing, stego, and OSINT. Noxyn only links out—it never hosts challenges. Includes streaks, a technique index, warnings for live-malware/untrusted-binary links, and a **Career** tab (`/dojo/career`).
-- **Backups & Export:** Daily SQLite online backup (latest 14 kept) plus JSON export and transactional restore in Settings.
+- **Settings, Backups & Export:** Five themes + System, accent, sounds (off by default), semester name/dates, course marks and colours, daily SQLite online backup (latest 14 kept), plus JSON export and transactional restore in Settings.
 
 ## Stack & layout
 
@@ -115,7 +116,7 @@ npm run build --prefix web
 | [M2](docs/specs/m2-full-app.md) | Done | Tasks, schedule, calendar, notes, 4 course tools, Classroom placeholder, Apps |
 | [M3](docs/specs/m3-more.md) | Done | Spaced repetition, backlinks, day timeline, focus timer |
 | [M4](docs/specs/m4-theory-lab.md) | Done | F# theory lab (regex, grammar, Turing machine, normalization, float, practice) |
-| [M5](docs/specs/m5-daily-use.md) | In progress | D1–D3 merged (`start.ps1`, backups/restore, recurring tasks) + redesign API fields; D4–D8 not yet on `main` |
+| [M5](docs/specs/m5-daily-use.md) | In progress | D1–D8 built (one-command + desktop app mode, backups/restore, recurring tasks, `.ics` import, absences, course links, exam mode, weekly review) + UI redesign, Files, code questions, Poster studio; `.ics` import still to try on a real export |
 | M6 | Not started | Google Classroom sync (depends on M0) |
 | [M7](docs/specs/m7-dojo.md) | Done | Dojo daily CTF check-in and Career tab |
 
