@@ -1,10 +1,3 @@
-/* The redesign's pages run edge to edge; base.css still pads the pages that are not rebuilt. */
-div#app[data-r='apps'] {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
 /* What the row leaves out, shown by "Details". */
 .plain li > .appmore {
   display: flex;
