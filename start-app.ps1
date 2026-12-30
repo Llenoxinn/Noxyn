@@ -1,9 +1,10 @@
 # Starts Noxyn as a lightweight desktop window backed by the local API and a system-tray icon.
 # Leaves start.ps1 and the two-process web dev setup unchanged; both share the same origin, DB and settings.
-# Usage:  powershell -ExecutionPolicy Bypass -File start-app.ps1 [-Rebuild] [-Port 5190]
+# Usage:  powershell -ExecutionPolicy Bypass -File start-app.ps1 [-Rebuild] [-Port 5190] [-Gui]
 param(
     [switch]$Rebuild,
-    [int]$Port = 5190
+    [int]$Port = 5190,
+    [switch]$Gui
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,9 +39,7 @@ function Show-StartupError {
         $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
         Add-Content -Path (Join-Path $logDir 'start-app-error.log') -Value "[$stamp] $Message"
     } catch {}
-    $hidden = $false
-    try { $hidden = (Get-Process -Id $PID).MainWindowHandle -eq [IntPtr]::Zero } catch {}
-    if ($hidden -and [Environment]::UserInteractive) {
+    if ($Gui -and [Environment]::UserInteractive) {
         [void][System.Windows.Forms.MessageBox]::Show(
             $Message,
             'Noxyn could not start',

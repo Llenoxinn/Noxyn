@@ -18,7 +18,7 @@ $targets = @(
 foreach ($linkPath in $targets) {
     $shortcut = $shell.CreateShortcut($linkPath)
     $shortcut.TargetPath = 'powershell.exe'
-    $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`""
+    $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcher`" -Gui"
     $shortcut.WorkingDirectory = $root
     $shortcut.Description = 'Noxyn semester hub'
     if (Test-Path $iconPath) {
