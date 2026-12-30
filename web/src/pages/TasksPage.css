@@ -1,10 +1,3 @@
-/* The redesign's pages run edge to edge; base.css still pads the pages that are not rebuilt. */
-div#app[data-r='tasks'] {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
 /* The filters the prototype has no place for, under by-course/. */
 .tfilters h4 {
   margin: 18px 0 8px;

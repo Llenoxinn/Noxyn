@@ -6,8 +6,8 @@ import { State, STATE_KINDS } from './State'
 const show = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
 describe('State', () => {
-  it('has the prototype’s twenty-two states', () => {
-    expect(STATE_KINDS).toHaveLength(22)
+  it('has the prototype’s twenty-two states and the two of the daily tools', () => {
+    expect(STATE_KINDS).toHaveLength(24)
   })
 
   it('fills real values into the prototype’s sentences', () => {

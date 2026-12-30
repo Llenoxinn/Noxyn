@@ -327,6 +327,9 @@ function Day({ now, all, split, slots, children, onBreak }: DayProps) {
         )}
         <section className="wk">
           <SecHead name="week/" note={week.note}>
+            <Link className="lnk" to="/weekly">
+              Look back
+            </Link>
             <Link className="lnk" to="/calendar">
               Open calendar
             </Link>

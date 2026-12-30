@@ -142,7 +142,7 @@ export function TaskRow({ task, now, open, onMore, onDone, onFocus, onLater, onE
 }
 
 /** The prototype's doneRow(): a finished task, with its Undo. */
-export function DoneRow({ task, onUndo }: { task: RowTask; onUndo: () => void }) {
+export function DoneRow({ task, onUndo, when = 'HH:mm' }: { task: RowTask; onUndo: () => void; /** How the time it was finished is written. */ when?: string }) {
   return (
     <li className="task isdone was" data-id={task.id}>
       <span className="box on" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function DoneRow({ task, onUndo }: { task: RowTask; onUndo: () => void })
       </span>
       <div>
         <b>{task.title}</b>
-        <small>{sub(task, task.completedAt ? formatManila(task.completedAt, 'HH:mm') : 'just now')}</small>
+        <small>{sub(task, task.completedAt ? formatManila(task.completedAt, when) : 'just now')}</small>
       </div>
       <UndoButton
         aria-label={`Undo ${task.title}`}

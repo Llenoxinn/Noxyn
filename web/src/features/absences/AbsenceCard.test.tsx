@@ -44,22 +44,22 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('shows what is left, and logs a missed class with the hours from the schedule', async () => {
   const fetchMock = setup()
-  expect(await screen.findByText('9 of 9.6 h')).toBeInTheDocument()
-  expect(screen.getByText(/0.6 h left/)).toBeInTheDocument()
-  expect(screen.getByText('One more passes it')).toBeInTheDocument()
+  expect(await screen.findByRole('img', { name: '9 of 9.6 hours missed' })).toBeInTheDocument()
+  expect(screen.getByText('0.6 h left')).toBeInTheDocument()
+  expect(screen.getByText('Missing one more class passes the limit.')).toBeInTheDocument()
 
   fireEvent.change(screen.getByLabelText('Date missed'), { target: { value: '2026-03-10' } }) // a Tuesday
   expect(await screen.findByDisplayValue('1.5')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Log absence' }))
-  expect(await screen.findByText('Absence logged for Tue, Mar 10')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Log it' }))
+  expect(await screen.findByText('Absence logged')).toBeInTheDocument()
   expect(bodies(fetchMock)).toEqual([{ courseCode: 'CMSC 141', date: '2026-03-10', hours: 1.5, note: null }])
 })
 
 it('removes an absence and can undo it', async () => {
   const fetchMock = setup()
-  await userEvent.click(await screen.findByRole('button', { name: 'Remove the absence on Tue, Mar 3' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Remove the absence on Tue 3 Mar' }))
   const undo = await screen.findByRole('button', { name: 'Undo' })
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Absences' })).toHaveFocus()) // the focused row is gone
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'absences/' })).toHaveFocus()) // the focused row is gone
   await userEvent.click(undo)
   expect(bodies(fetchMock)).toEqual([{ courseCode: 'CMSC 141', date: '2026-03-03', hours: 1.5, note: 'Flu' }])
 })
@@ -72,7 +72,7 @@ it('says what to set when there are no class hours', async () => {
 it('shows each error on its own field', async () => {
   setup()
   fireEvent.change(await screen.findByLabelText('Date missed'), { target: { value: '' } })
-  await userEvent.click(screen.getByRole('button', { name: 'Log absence' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Log it' }))
   expect(screen.getByLabelText('Date missed')).toHaveAccessibleDescription('Choose a date.')
 
   await userEvent.click(screen.getByText('Change the limit'))
@@ -80,5 +80,5 @@ it('shows each error on its own field', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Save limit' }))
   expect(await screen.findByText('Class hours are out of range.')).toBeInTheDocument()
   expect(screen.getByLabelText('Class hours this semester')).toBeInvalid()
-  expect(screen.getByLabelText('Limit (% of class hours)')).not.toBeInvalid()
+  expect(screen.getByLabelText('Limit')).not.toBeInvalid()
 })

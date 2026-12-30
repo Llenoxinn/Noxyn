@@ -42,7 +42,7 @@ html.theme-switching *::after {
  * Room around the pages that are not rebuilt yet (the redesign's own pages set their own).
  * Delete once every page uses noxyn.css.
  */
-#app:not([data-r='system'], [data-r='states'], [data-r='today'], [data-r='settings'], [data-r='review'], [data-r='code'], [data-r='calendar'], [data-r='files'], [data-r='study'], [data-r='focus'], [data-r='poster'], [data-r='dojo'], [data-r='career'], :has(> .state), :has(> div > div > .state)) {
+#app:not([data-r='system'], [data-r='states'], [data-r='today'], [data-r='settings'], [data-r='review'], [data-r='code'], [data-r='calendar'], [data-r='files'], [data-r='tasks'], [data-r='classroom'], [data-r='course'], [data-r='apps'], [data-r='exam'], [data-r='weekly'], [data-r='study'], [data-r='focus'], [data-r='poster'], [data-r='dojo'], [data-r='career'], :has(> .state), :has(> div > div > .state)) {
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;

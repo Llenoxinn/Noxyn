@@ -52,7 +52,7 @@ export function DataSection() {
           </p>
         )}
       </SettingRow>
-      <SettingRow label="Import calendar" sub="Deadlines from an exported .ics file.">
+      <SettingRow label="Calendar file" sub="Deadlines from an .ics file you exported yourself. The same file again adds nothing twice.">
         <IcsImportPanel />
       </SettingRow>
       <SettingRow label="Export" sub="Everything in one JSON file.">

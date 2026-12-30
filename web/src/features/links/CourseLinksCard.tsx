@@ -1,9 +1,14 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError } from '../../api/client'
-import { Button, Dialog, IconButton, Input, Select, useToast } from '../../components/ui'
-import { useFocusAfterRemoval } from '../../lib/focus'
+import { useToast } from '../../components/ui'
+import { focusIfLost, useFocusAfterRemoval } from '../../lib/focus'
+import { Button } from '../../nx/Button'
+import { Field } from '../../nx/Field'
+import { DotsIcon } from '../../nx/icons'
+import { SecHead } from '../../nx/SecHead'
+import { Segmented } from '../../nx/Segmented'
 import { useCourseLinks, useDeleteCourseLink, useSaveCourseLink } from './linksApi'
 import type { CourseLink, LinkKind } from './linksApi'
 import './links.css'
@@ -17,21 +22,42 @@ const KINDS: { value: LinkKind; label: string }[] = [
 ]
 const kindLabel = (kind: LinkKind) => KINDS.find((k) => k.value === kind)?.label ?? kind
 
-/** A course's links: syllabus, handouts, the Classroom page, references. Links only, no files. */
+/** "drive.google.com": where a link goes. */
+function site(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}
+
+/** links/: the syllabus, handouts, the Classroom page, references. Links only, no files. */
 export function CourseLinksCard({ courseCode }: { courseCode: string }) {
   const links = useCourseLinks(courseCode)
   const save = useSaveCourseLink()
   const remove = useDeleteCourseLink()
   const { toast } = useToast()
-  const [editing, setEditing] = useState<CourseLink | 'new' | null>(null)
+  const [editing, setEditing] = useState<number | 'new' | null>(null)
+  const [openId, setOpenId] = useState<number | null>(null)
   const list = Array.isArray(links.data) ? links.data : []
   const heading = useFocusAfterRemoval(list.length)
+
+  function edit(what: number | 'new') {
+    setOpenId(null)
+    setEditing(what)
+  }
+
+  function close() {
+    setEditing(null)
+    requestAnimationFrame(() => focusIfLost(heading.current)) // the form took the focused button with it
+  }
 
   async function onDelete({ id, ...input }: CourseLink) {
     try {
       await remove.mutateAsync(id)
       toast({
-        message: `Removed "${input.title}"`,
+        message: 'Link removed',
+        sub: input.title,
         action: {
           label: 'Undo',
           onClick: () => save.mutate({ input }, { onError: () => toast({ message: 'Could not bring it back', tone: 'danger' }) }),
@@ -43,38 +69,57 @@ export function CourseLinksCard({ courseCode }: { courseCode: string }) {
   }
 
   return (
-    <section role="region" aria-labelledby="course-links">
-      <header className="sec">
-        <h2 id="course-links" ref={heading} tabIndex={-1}>Resources</h2>
-        <span />
-        <Button size="sm" variant="ghost" icon={<Plus size={16} />} onClick={() => setEditing('new')}>Add link</Button>
-      </header>
+    <section aria-label="Links">
+      <SecHead name="links/" ref={heading} note={links.isSuccess ? list.length : ''}>
+        {editing !== 'new' && (
+          <button type="button" className="lnk" onClick={() => edit('new')}>
+            Add a link
+          </button>
+        )}
+      </SecHead>
+      {editing === 'new' && <LinkForm courseCode={courseCode} onDone={close} />}
       {links.isError ? (
-        <p className="mut" role="alert">Could not load the links.</p>
+        <p className="mut" role="alert">
+          Could not load the links.
+        </p>
       ) : list.length === 0 ? (
-        <p className="mut">No links yet. Add the syllabus, a handout or the Classroom page.</p>
+        links.isSuccess && editing !== 'new' && <p className="mut">No links yet. Add the syllabus, a handout or the Classroom page.</p>
       ) : (
-        <ul className="links-list">
-          {list.map((link) => (
-            <li key={link.id} className="links-item">
-              <span>
-                <a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}</a>{' '}
-                <small>{kindLabel(link.kind)}</small>
-              </span>
-              <span className="links-item__actions">
-                <IconButton label={`Edit ${link.title}`} icon={<Pencil size={16} />} size="sm" onClick={() => setEditing(link)} />
-                <IconButton label={`Remove ${link.title}`} icon={<Trash2 size={16} />} size="sm" onClick={() => void onDelete(link)} />
-              </span>
-            </li>
-          ))}
+        <ul className="links">
+          {list.map((link) =>
+            editing === link.id ? (
+              <li key={link.id}>
+                <LinkForm courseCode={courseCode} link={link} onDone={close} />
+              </li>
+            ) : (
+              <li key={link.id} className={openId === link.id ? 'open' : undefined}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer">
+                  <b>{link.title}</b>
+                  <ExternalLink size={14} aria-hidden="true" />
+                  <small>{[kindLabel(link.kind), site(link.url)].filter(Boolean).join(', ')}</small>
+                </a>
+                <button type="button" className="dots" aria-expanded={openId === link.id} aria-label={`More for ${link.title}`} onClick={() => setOpenId(openId === link.id ? null : link.id)}>
+                  <DotsIcon />
+                </button>
+                <div className="rowacts">
+                  <button type="button" onClick={() => edit(link.id)}>
+                    Edit
+                  </button>
+                  <button type="button" className="del" onClick={() => void onDelete(link)}>
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ),
+          )}
         </ul>
       )}
-      <Dialog open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? 'Add a link' : 'Edit link'}>
-        {editing !== null && <LinkForm courseCode={courseCode} link={editing === 'new' ? undefined : editing} onDone={() => setEditing(null)} />}
-      </Dialog>
     </section>
   )
 }
+
+/** A field's error, or nothing. */
+const said = (error: string | undefined) => (error ? { status: 'bad' as const, message: error } : {})
 
 function LinkForm({ courseCode, link, onDone }: { courseCode: string; link?: CourseLink; onDone: () => void }) {
   const save = useSaveCourseLink()
@@ -86,6 +131,7 @@ function LinkForm({ courseCode, link, onDone }: { courseCode: string; link?: Cou
 
   async function submit(event: FormEvent) {
     event.preventDefault()
+    if (save.isPending) return
     try {
       await save.mutateAsync({ id: link?.id, input: { courseCode, kind, title, url } })
       toast({ message: link ? 'Link saved' : 'Link added' })
@@ -98,13 +144,25 @@ function LinkForm({ courseCode, link, onDone }: { courseCode: string; link?: Cou
   }
 
   return (
-    <form className="links-form" onSubmit={submit} noValidate>
-      <Input label="Title" value={title} maxLength={200} error={errors.title} onChange={(e) => setTitle(e.target.value)} />
-      <Input label="Web address" type="url" placeholder="https://" value={url} error={errors.url} onChange={(e) => setUrl(e.target.value)} />
-      <Select label="Kind" value={kind} onChange={(e) => setKind(e.target.value as LinkKind)}>
-        {KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-      </Select>
-      <Button type="submit" variant="primary" loading={save.isPending}>Save link</Button>
+    <form className="linkform" onSubmit={submit} noValidate aria-label={link ? 'Edit link' : 'Add a link'}>
+      <div className="vars two">
+        <Field label="Title" autoFocus value={title} maxLength={200} {...said(errors.title)} onChange={(e) => setTitle(e.target.value)} />
+        <Field label="Web address" type="url" placeholder="https://" value={url} {...said(errors.url)} onChange={(e) => setUrl(e.target.value)} />
+      </div>
+      <div>
+        <p className="fl">
+          <b>Kind</b>
+        </p>
+        <Segmented label="Kind" wrap options={KINDS} value={kind} onChange={setKind} />
+      </div>
+      <div className="acts">
+        <Button variant="pri" type="submit">
+          Save link
+        </Button>
+        <Button variant="sec" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
     </form>
   )
 }

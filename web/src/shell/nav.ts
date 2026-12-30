@@ -27,6 +27,7 @@ export const SUB: Partial<Record<TabId, SubTab[]>> = {
     { id: 'files', label: 'Files', to: '/files' },
     { id: 'review', label: 'Review', to: '/review' },
     { id: 'focus', label: 'Focus', to: '/focus' },
+    { id: 'exam', label: 'Exam', to: '/exam' },
   ],
   dojo: [
     { id: 'dojo', label: 'Practice', to: '/dojo' },
@@ -37,6 +38,7 @@ export const SUB: Partial<Record<TabId, SubTab[]>> = {
 const PLACE: Record<string, TabId> = {
   today: 'today', tasks: 'tasks', calendar: 'calendar', study: 'study', dojo: 'dojo',
   review: 'study', focus: 'study', files: 'study', career: 'dojo', classroom: 'tasks', course: 'today',
+  exam: 'study', weekly: 'today',
 }
 
 /** The prototype's route name for one of the app's paths, and the word in the bar it belongs to. */

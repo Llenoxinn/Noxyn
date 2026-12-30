@@ -172,9 +172,10 @@ function CourseView({ course }: { course: Course }) {
           </ul>
         </section>
       </div>
-      <div className="cols">
-        {course.type !== 'Practice' && <AbsenceCard courseCode={code} />}
+      {/* Dojo has no classes to miss, so its links take the whole row. */}
+      <div className={course.type === 'Practice' ? 'cols lone' : 'cols'}>
         <CourseLinksCard courseCode={code} />
+        {course.type !== 'Practice' && <AbsenceCard courseCode={code} />}
       </div>
       <TaskSheet open={actions.editing !== undefined} onClose={() => actions.setEditing(undefined)} task={actions.editing} />
     </div>

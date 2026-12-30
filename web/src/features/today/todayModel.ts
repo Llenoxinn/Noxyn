@@ -2,7 +2,7 @@
 import type { ScheduleSlot, TaskItem } from '../../api/types'
 import { courseToken } from '../../design/themes'
 import { formatManila, fromManilaInputValue, manilaDateKey } from '../../lib/dates'
-import { runsOn } from '../../lib/schedule'
+import { roundHours, runsOn } from '../../lib/schedule'
 import { daysFrom } from '../../lib/tags'
 import { numberWord } from '../../lib/words'
 import type { CityBlock } from '../../nx/viz/City'
@@ -46,6 +46,10 @@ export function classesOn(slots: ScheduleSlot[], key: string) {
   const weekday = new Date(`${key}T00:00:00Z`).getUTCDay()
   return slots.filter((s) => s.dayOfWeek === weekday && runsOn(s, key)).sort((a, b) => minutesOf(a.startTime) - minutesOf(b.startTime))
 }
+
+/** Hours of class on that Manila date. */
+export const classHoursOn = (slots: ScheduleSlot[], key: string) =>
+  roundHours(classesOn(slots, key).reduce((sum, s) => sum + minutesOf(s.endTime) - minutesOf(s.startTime), 0) / 60)
 
 export const things = (n: number) => (n === 0 ? 'Nothing' : `${numberWord(n)} thing${n === 1 ? '' : 's'}`)
 
