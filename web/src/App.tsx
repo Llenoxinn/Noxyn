@@ -15,6 +15,7 @@ const CoursePage = lazy(() => import('./pages/CoursePage').then((m) => ({ defaul
 const ToolPage = lazy(() => import('./pages/ToolPage').then((m) => ({ default: m.ToolPage })))
 const FocusPage = lazy(() => import('./pages/FocusPage').then((m) => ({ default: m.FocusPage })))
 const DojoPage = lazy(() => import('./pages/DojoPage').then((m) => ({ default: m.DojoPage })))
+const CareerPage = lazy(() => import('./pages/CareerPage').then((m) => ({ default: m.CareerPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const FilesPage = lazy(() => import('./pages/FilesPage').then((m) => ({ default: m.FilesPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })))
@@ -39,8 +40,8 @@ export default function App() {
         <Route path="files/:course" element={<FilesPage />} />
         <Route path="files/:course/:id" element={<FilesPage />} />
         <Route path="focus" element={<FocusPage />} />
-        <Route path="dojo" element={<DojoPage tab="practice" />} />
-        <Route path="dojo/career" element={<DojoPage tab="career" />} />
+        <Route path="dojo" element={<DojoPage />} />
+        <Route path="dojo/career" element={<CareerPage />} />
         <Route path="classroom" element={<ClassroomPage />} />
         <Route path="apps" element={<AppsPage />} />
         <Route path="courses/:code" element={<CoursePage />} />

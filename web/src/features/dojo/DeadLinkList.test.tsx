@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../../api/hooks'
 import type { DojoItemView } from './dojoApi'
-import { DeadLinkList } from './DojoProgress'
+import { DeadLinkList } from './panels'
 
 configure({ asyncUtilTimeout: 8000 })
 
