@@ -32,31 +32,31 @@ Class end dates (added 2026-12-20, the owner's request): Settings → Class sche
 - Upload an `.ics` file that the owner exported by hand, for example from UVEC if it offers one. Noxyn never fetches a URL or logs in (P1).
 - Preview before saving. Items are keyed by source and event UID, so importing the same file twice adds nothing (P5), and fields the owner edited are kept. If the file has a new value for an edited field, the owner's edit wins and the preview shows the new value beside it.
 
-Built: Settings → Data → Import calendar. `POST /api/import/ics/preview` reads the text and changes no task; `POST /api/import/ics` imports the chosen items. The reader is hand-written (`Import/IcsReader.cs`): only events, times in UTC, a named zone or (with no zone) Manila, and an all-day event is due at 23:59 Manila. A `TaskImports` row per item, unique on source and event UID, remembers what the last import wrote, so a task field that differs from it was edited and is kept. A task the owner deleted is not brought back. A repeating event imports its first date only, and the preview says so. New events in the past start unticked; updates to imported tasks start ticked. **Not yet tried on a real export.** The rows are in the export; restoring a file from before them clears them, because they point at tasks by id.
+Built: Settings → data/ → Calendar file. `POST /api/import/ics/preview` reads the text and changes no task; `POST /api/import/ics` imports the chosen items. The reader is hand-written (`Import/IcsReader.cs`): only events, times in UTC, a named zone or (with no zone) Manila, and an all-day event is due at 23:59 Manila. A `TaskImports` row per item, unique on source and event UID, remembers what the last import wrote, so a task field that differs from it was edited and is kept. A task the owner deleted is not brought back. A repeating event imports its first date only, and the preview says so. New events in the past start unticked; updates to imported tasks start ticked. **Not yet tried on a real export.** The rows are in the export; restoring a file from before them clears them, because they point at tasks by id.
 
 ### D5: Absence tracker
 
 Log absences per class meeting and see how many remain before the course limit. The limit is editable per course and starts at 20% of class hours, labeled "check your syllabus".
 
-Built: an Absences section on each course page (except DOJO), from `GET /api/absences`. Class hours are worked out from the course's weekly classes between their first and last dates (or the semester's), or typed by hand; with neither there is no limit and the section says what to set. It warns while there is still room: "near" means missing one more meeting (the course's longest class) would pass the limit. Absences and limits are in the export; restoring an older file leaves them as they are.
+Built: `absences/` on each course page except DOJO (one chair per hour of the limit, an empty one per hour missed), from `GET /api/absences`. Class hours are worked out from the course's weekly classes between their first and last dates (or the semester's), or typed by hand; with neither there is no limit and the section says what to set. It warns while there is still room: "near" means missing one more meeting (the course's longest class) would pass the limit. Absences and limits are in the export; restoring an older file leaves them as they are.
 
 ### D6: Course resources
 
 A list of links per course: syllabus, handouts, Classroom page, references. Links only, no file uploads (G3).
 
-Built: a Resources section on each course page (`/api/links`). Each link has a kind (syllabus, handout, Classroom, reference, other), and only `http` and `https` addresses are accepted. Links are in the export; restoring an older file leaves them as they are.
+Built: `links/` on each course page (`/api/links`). Each link has a kind (syllabus, handout, Classroom, reference, other), and only `http` and `https` addresses are accepted. Links are in the export; restoring an older file leaves them as they are.
 
 ### D7: Exam mode
 
 Pick an exam task and its notes to get a countdown, the due review cards from those notes, and suggested focus blocks before the exam. Built on M3's review cards and focus timer.
 
-Built: `/exam` (linked from the Menu drawer footer) opens the next task of type Exam (or `?task=<id>`), from `GET /api/exams/{taskId}`. `PUT /api/exams/{taskId}/notes` saves which notes it covers (`ExamNotes`). The countdown uses Manila calendar days. Suggested blocks (`Domain/ExamBlocks.cs`) are 50 minutes: one a day in the last week and two a day in the last three days, at the first of 19:00, 16:00, 13:00 or 10:00 that is still ahead and clear of classes. They are not saved anywhere; "Start 50 minutes now" starts the focus timer on the exam. Chosen notes are in the export; restoring a file from before them clears them, because they point at tasks and notes by id.
+Built: `/exam` (the Exam tab under Study, the menu or search) opens the next task of type Exam (or `?task=<id>`), from `GET /api/exams/{taskId}`. `PUT /api/exams/{taskId}/notes` saves which notes it covers (`ExamNotes`). The countdown uses Manila calendar days. Suggested blocks (`Domain/ExamBlocks.cs`) are 50 minutes: one a day in the last week and two a day in the last three days, at the first of 19:00, 16:00, 13:00 or 10:00 that is still ahead and clear of classes. They are not saved anywhere; "Start 50 minutes now" starts the focus timer on the exam. Chosen notes are in the export; restoring a file from before them clears them, because they point at tasks and notes by id.
 
 ### D8: Weekly review
 
 One page for Sunday planning: finished last week, slipped, study minutes per course, cards due, and the coming week's load.
 
-Built: `/weekly` (linked from the Menu drawer footer; accepts `?week=<any date in it>`), from `GET /api/weekly`. A week runs Monday to Sunday in Manila. Finished means completed that week; slipped means due that week, past, and still open. The coming week lists class hours and open tasks per day.
+Built: `/weekly` ("Look back" on Today, the menu or search; accepts `?week=<any date in it>`), from `GET /api/weekly`. A week runs Monday to Sunday in Manila. Finished means completed that week; slipped means due that week, past, and still open. The coming week lists class hours and open tasks per day.
 
 ### Redesign fields and desktop app (added 2026-12-22)
 

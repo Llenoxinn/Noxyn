@@ -16,25 +16,27 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix
 }
 
 /** The prototype's field(): a label, the box, and a line under it that does the talking. */
-export function Field({ label, hint, prefix, status, message, max, value, defaultValue, onChange, ...input }: FieldProps) {
+export function Field({ label, hint, prefix, status, message, max, value, defaultValue, onChange, 'aria-describedby': describedBy, ...input }: FieldProps) {
   const [typed, setTyped] = useState(String(defaultValue ?? ''))
   const id = useId()
   const said = `${id}-said`
+  const hinted = `${id}-hint`
   const length = String(value ?? typed).length
   return (
     <label className={status ? `field s-${status}` : 'field'}>
       <span className="fl">
         <b id={`${id}-name`}>{label}</b>
-        <small>{max ? `${length} of ${max}` : hint}</small>
+        <small id={hinted}>{max ? `${length} of ${max}` : hint}</small>
       </span>
       <span className="fi">
         {prefix && <em>{prefix}</em>}
         <input
           autoComplete="off"
-          // Named by the label alone: the counter and the message are not part of the name.
+          // Named by the label alone: the hint, the counter and the message are not part of the name.
           aria-labelledby={`${id}-name`}
           aria-invalid={status === 'bad' || undefined}
-          aria-describedby={message ? said : undefined}
+          // The counter stays silent, or it would be read again at every key.
+          aria-describedby={[!max && hint && hinted, describedBy, message && said].filter(Boolean).join(' ') || undefined}
           maxLength={max}
           value={value}
           defaultValue={defaultValue}

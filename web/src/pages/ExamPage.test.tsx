@@ -1,12 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { createQueryClient, keys } from '../api/hooks'
 import { ToastProvider } from '../components/ui'
-import { examCountdown } from '../features/exam/countdown'
 
 const DAY = 86_400_000
 const due = new Date(Date.now() + 5 * DAY).toISOString()
@@ -49,16 +48,20 @@ function setup(taskList: object[] = tasks, failSaves = false) {
   return client
 }
 
+const left = () => document.querySelector('.xleft')
+
 afterEach(() => vi.unstubAllGlobals())
 
 describe('ExamPage', () => {
   it('opens the next exam and reviews only the cards of the chosen notes', async () => {
     setup()
     // The first page load also fetches the page's chunk, which can take over a second on a busy PC.
-    expect(await screen.findByText('in 5 days', {}, { timeout: 15_000 })).toBeInTheDocument()
-    expect(screen.getByText(/1 h 15 min studied so far/)).toBeInTheDocument()
-    expect(screen.getByText('7:00 PM · 50 min')).toBeInTheDocument()
-    expect(screen.getByText('Choose the notes this exam covers to see their cards.')).toBeInTheDocument()
+    expect(await screen.findByText('days left', {}, { timeout: 15_000 })).toBeInTheDocument()
+    expect(left()).toHaveTextContent('5days left')
+    expect(screen.getByRole('button', { name: /Midterm/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/You have studied 1 h 15 m for it/)).toBeInTheDocument()
+    expect(screen.getByText('19:00')).toBeInTheDocument()
+    expect(screen.getByText('Tick the notes this exam covers to see their cards.')).toBeInTheDocument()
 
     expect(screen.queryByRole('checkbox', { name: 'Cubism (ARTS 1)' })).not.toBeInTheDocument()
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Pumping lemma' }))
@@ -67,20 +70,20 @@ describe('ExamPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Back to the exam plan' }))
     expect(await screen.findByRole('checkbox', { name: 'Pumping lemma' })).toBeChecked()
-    expect(screen.getByRole('heading', { name: 'Cards to review' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'answer-sheet/' })).toHaveFocus()
   })
 
   it('follows a change to the exam task', async () => {
     const client = setup()
-    await screen.findByText('in 5 days')
+    await waitFor(() => expect(left()).toHaveTextContent('5days left'))
     await fetch('/api/tasks/8', { method: 'PUT' })
     await client.invalidateQueries({ queryKey: keys.tasks })
-    expect(await screen.findByText('in 9 days')).toBeInTheDocument()
+    await waitFor(() => expect(left()).toHaveTextContent('9days left'))
   })
 
   it('unticks notes that could not be saved, even after two quick clicks', async () => {
     setup(tasks, true)
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Show notes from every course' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Show notes from every course' }))
     const [lemma, cubism] = [screen.getByRole('checkbox', { name: 'Pumping lemma' }), screen.getByRole('checkbox', { name: 'Cubism (ARTS 1)' })]
     fireEvent.click(lemma)
     fireEvent.click(cubism)
@@ -91,16 +94,6 @@ describe('ExamPage', () => {
 
   it('says how to add an exam when there is none', async () => {
     setup([tasks[2]])
-    expect(await screen.findByText('No exams coming up')).toBeInTheDocument()
-  })
-})
-
-describe('examCountdown', () => {
-  it('counts Manila calendar days, then hours on the day itself', () => {
-    const exam = '2026-03-06T02:00:00Z' // 10:00 in Manila on 6 March
-    expect(examCountdown(exam, new Date('2026-03-04T15:59:00Z'))).toBe('in 2 days') // 23:59 on the 4th
-    expect(examCountdown(exam, new Date('2026-03-04T16:00:00Z'))).toBe('tomorrow') // midnight, now the 5th
-    expect(examCountdown(exam, new Date('2026-03-05T23:30:00Z'))).toBe('in 2 h 30 min')
-    expect(examCountdown(exam, new Date('2026-03-06T02:00:00Z'))).toBe('It has started')
+    expect(await screen.findByText('No exams on the horizon.')).toBeInTheDocument()
   })
 })

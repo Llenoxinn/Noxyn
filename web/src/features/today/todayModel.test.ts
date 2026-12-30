@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ScheduleSlot, TaskItem } from '../../api/types'
-import { focusBlocks, heroOf, lateDue, movedDue, shortTitle, splitTasks, streakDays, weekOf } from './todayModel'
+import { classHoursOn, focusBlocks, heroOf, lateDue, movedDue, shortTitle, splitTasks, streakDays, weekOf } from './todayModel'
 
 // Monday 8 March 2027, 13:10 in Manila.
 const NOW = new Date('2027-03-08T13:10:00+08:00')
@@ -125,5 +125,12 @@ describe('practice numbers', () => {
       { course: null, minutes: 50, day: 'Tue' },
       { course: 'cmsc133', minutes: 25, day: 'today' },
     ])
+  })
+
+  it('adds up the class hours of a Manila date', () => {
+    expect(classHoursOn(SLOTS, '2027-03-08')).toBe(4) // Monday: 1 h and 3 h
+    expect(classHoursOn([slot('PE 2', 2, '08:00', '09:20')], '2027-03-09')).toBe(1.33)
+    expect(classHoursOn([{ ...slot('PE 2', 2, '08:00', '09:20'), endDate: '2027-03-08' }], '2027-03-09')).toBe(0)
+    expect(classHoursOn(SLOTS, '2027-03-14')).toBe(0)
   })
 })

@@ -31,11 +31,13 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('opens links in a new tab and edits them', async () => {
   const sent = setup()
-  const anchor = await screen.findByRole('link', { name: 'Course guide' })
+  const anchor = await screen.findByRole('link', { name: /^Course guide/ })
   expect(anchor).toHaveAttribute('href', 'https://example.com/guide')
   expect(anchor).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(anchor).toHaveTextContent('Syllabus, example.com')
 
-  await userEvent.click(screen.getByRole('button', { name: 'Edit Course guide' }))
+  await userEvent.click(screen.getByRole('button', { name: 'More for Course guide' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
   await userEvent.type(screen.getByLabelText('Title'), ' 2026')
   await userEvent.click(screen.getByRole('button', { name: 'Save link' }))
   expect(await screen.findByText('Link saved')).toBeInTheDocument()
@@ -44,7 +46,7 @@ it('opens links in a new tab and edits them', async () => {
 
 it('shows the server message on the field and keeps the form open', async () => {
   setup(() => Response.json({ errors: { url: ['Enter a full web address that starts with http:// or https://.'] } }, { status: 400 }))
-  await userEvent.click(screen.getByRole('button', { name: 'Add link' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Add a link' }))
   await userEvent.type(screen.getByLabelText('Web address'), 'nope')
   await userEvent.click(screen.getByRole('button', { name: 'Save link' }))
   expect(await screen.findByText(/Enter a full web address/)).toBeInTheDocument()
@@ -53,9 +55,10 @@ it('shows the server message on the field and keeps the form open', async () => 
 
 it('removes a link and can undo it', async () => {
   const sent = setup()
-  await userEvent.click(await screen.findByRole('button', { name: 'Remove Course guide' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'More for Course guide' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
   const undo = await screen.findByRole('button', { name: 'Undo' })
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Resources' })).toHaveFocus()) // the focused row is gone
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'links/' })).toHaveFocus()) // the focused row is gone
   await userEvent.click(undo)
   expect(sent('DELETE')).toHaveLength(1)
   expect(sent('POST')).toEqual([['/api/links', { courseCode: 'CMSC 127', kind: 'syllabus', title: 'Course guide', url: 'https://example.com/guide' }]])

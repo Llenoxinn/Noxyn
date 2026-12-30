@@ -1,10 +1,58 @@
-/* Exam mode. Component prefix: exam */
-.exam { display: grid; gap: var(--space-4); max-width: 44rem; }
-.exam__count { margin: 0; font-size: var(--text-3xl); font-weight: 650; line-height: 1.2; }
-.exam__count::first-letter { text-transform: uppercase; }
-.exam__muted { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
-.exam__section { display: grid; gap: var(--space-3); min-width: 0; }
-.exam__section h2 { font-size: var(--text-lg); }
-.exam__section > .ui-btn { justify-self: start; }
-.exam__notes, .exam__blocks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); overflow-wrap: anywhere; }
-.exam__blocks li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); font-variant-numeric: tabular-nums; }
+/* Exam mode. */
+.xhead { display: flex; align-items: center; gap: 28px; padding: 36px var(--g); background: color-mix(in oklab, var(--c) 13%, var(--bg)); border-bottom: 1px solid var(--border); }
+.xhead > i { flex: none; }
+.xhead > div:not(.xleft, .acts) { flex: 1; min-width: 0; }
+.xhead h1 { font-size: 46px; overflow-wrap: anywhere; }
+.xhead h1 + p { margin-top: 8px; }
+.xhead p, .xleft small { color: color-mix(in oklab, var(--text) 80%, var(--c)); }
+.xleft { flex: none; display: flex; align-items: center; gap: 15px; margin-right: 28px; }
+.xleft > b { font: 600 84px/0.8 'Hubot Sans'; font-stretch: 75%; letter-spacing: -0.02em; }
+.xleft span b, .xleft span small { display: block; }
+.xnote { margin: 14px 0 16px; font-size: 14px; }
+.xback { padding: 0 var(--g) 34px; }
+
+/* The answer sheet: a row a note, a bubble a card. */
+.xkey { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 16px 0 22px; color: var(--muted); font-size: 13px; }
+.xkey > span { display: flex; align-items: center; gap: 8px; }
+.xsheet { margin-bottom: 14px; }
+.xsheet li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.xsheet label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 13px 0; }
+.xsheet label > span { min-width: 0; overflow-wrap: anywhere; }
+.xsheet input { flex: none; }
+.xsheet b, .xsheet small { display: block; }
+.xsheet b { font-weight: 500; line-height: 1.35; }
+.xsheet .off { color: var(--muted); }
+.bub { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 220px; }
+.bub i { width: 22px; height: 14px; border: 1.5px solid var(--c); border-radius: 7px; }
+.bub i.on { background: var(--c); }
+
+/* The days left and where an hour fits. The gaps between the cells are the lines. */
+.xdays { display: flex; flex-wrap: wrap; gap: 1px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--border); }
+.xdays li { flex: 1 1 22%; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 170px; padding: 11px 10px 12px; background: var(--bg); }
+.xdays li.now { background: var(--surface); }
+.xdays header { margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+.xdays header b { margin-left: 2px; color: var(--text); font: 600 21px/1.2 'Hubot Sans'; font-stretch: 75%; }
+.xdays header small { display: block; }
+.xdays p { padding: 7px 9px; border: 1.5px dashed color-mix(in oklab, var(--c) 60%, var(--bg)); border-radius: 6px; background: var(--surface); line-height: 1.3; }
+.xdays p b, .xdays p small { display: block; }
+.xdays p b { font-size: 14px; }
+.xdays .day0 { margin-top: auto; border: 1.5px solid var(--c); background: var(--c); color: var(--onc); }
+.xdays .day0 small { color: inherit; }
+
+@media (max-width: 760px) {
+  .xhead { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 18px 16px; padding: 22px 16px; }
+  .xhead h1 { font-size: 36px; }
+  .xhead > i { align-self: start; margin-top: 4px; }
+  .xhead > i svg { width: 42px; height: 42px; }
+  .xhead > div:first-child, .xhead > .xleft, .xhead > .acts { grid-column: 1 / -1; margin: 0; }
+  .xhead > .acts .btn { flex: 1; }
+  .xleft > b { font-size: 64px; }
+  .bub { max-width: 108px; }
+  .xback { padding: 0 16px 26px; }
+  .xdays { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .xdays li { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-content: start; gap: 6px 10px; min-height: 0; }
+  .xdays header { grid-row: span 4; margin: 0; }
+  .xdays p { grid-column: 2; display: flex; justify-content: space-between; }
+  .xdays .day0 { margin-top: 0; }
+  body:has(.xhead) .add { display: none; }
+}

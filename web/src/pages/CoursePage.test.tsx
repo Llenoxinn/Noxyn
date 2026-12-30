@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -102,15 +102,19 @@ describe('CoursePage', () => {
     expect(await screen.findByRole('link', { name: /Open the files shelf/ })).toHaveAttribute('href', '/files/pe2')
   })
 
+  it('tracks absences for classes only, not for Dojo', async () => {
+    stubApi()
+    renderAt('/courses/PE%202')
+    expect(await screen.findByRole('heading', { name: 'absences/' })).toBeInTheDocument()
+    cleanup()
+    renderAt('/courses/DOJO')
+    expect(await screen.findByRole('heading', { name: 'links/' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'absences/' })).not.toBeInTheDocument()
+  })
+
   it('an unknown code cuts class', async () => {
     renderAt('/courses/NOPE%20999')
     await waitFor(() => expect(screen.getByRole('heading', { name: 'This page cut class.' })).toBeInTheDocument())
-  })
-
-  it('tracks absences for classes only, not for Dojo', async () => {
-    renderAt('/courses/PE%202')
-    expect(await screen.findByRole('heading', { name: 'Absences' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Resources' })).toBeInTheDocument()
   })
 })
 

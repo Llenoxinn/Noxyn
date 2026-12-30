@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../../api/hooks'
@@ -51,10 +51,16 @@ it('previews the file, leaves past events unticked, and imports only the chosen 
   expect(await screen.findByRole('checkbox', { name: 'Lab 5' })).toBeChecked()
   expect(screen.getByRole('checkbox', { name: 'Old quiz' })).not.toBeChecked()
   expect(screen.queryByRole('checkbox', { name: 'Dropped' })).not.toBeInTheDocument()
-  expect(screen.getByText(/you have “My essay”, the file says “Essay”/)).toBeInTheDocument()
+  expect(screen.getByText('Title: the file says Essay. You set My essay, so yours stays.')).toBeInTheDocument()
   expect(screen.getByText('1 skipped')).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'Import 2 items' }))
+  const marks = within(screen.getByRole('group', { name: 'Course for Lab 5' }))
+  expect(marks.getByRole('button', { name: 'CMSC 127' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(marks.getByRole('button', { name: 'No course' }))
+  expect(marks.getByRole('button', { name: 'CMSC 127' })).toHaveAttribute('aria-pressed', 'false')
+  await user.click(marks.getByRole('button', { name: 'CMSC 127' }))
+
+  await user.click(screen.getByRole('button', { name: 'Add 1, change 1' }))
   expect(await screen.findByText('Added 1 task and updated 1.')).toBeInTheDocument()
   const call = fetchMock.mock.calls.find(([url]) => url === '/api/import/ics')!
   expect(JSON.parse(call[1]!.body as string)).toEqual({

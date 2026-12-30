@@ -1,12 +1,5 @@
-/* The redesign's pages run edge to edge; base.css still pads the pages that are not rebuilt. */
-div#app[data-r='course'] {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
 /* On the course's tint the accent is too faint to read. */
-.course header .lnk {
+.course > header .lnk {
   color: var(--text);
   text-decoration: underline;
 }
@@ -16,4 +9,9 @@ div#app[data-r='course'] {
   margin-top: 8px;
   color: var(--muted);
   font-size: 14px;
+}
+
+/* Links alone, for a course without classes. */
+.cols.lone {
+  grid-template-columns: minmax(0, 1fr);
 }

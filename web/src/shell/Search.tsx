@@ -20,7 +20,7 @@ interface Item {
 
 const PLACES: Item[] = [
   ['Today', '/'], ['Tasks', '/tasks'], ['Calendar', '/calendar'], ['Study', '/notes'], ['Dojo', '/dojo'], ['Review', '/review'], ['Focus', '/focus'],
-  ['Files', '/files'], ['Career', '/dojo/career'], ['Apps', '/apps'], ['Settings', '/settings'],
+  ['Files', '/files'], ['Career', '/dojo/career'], ['Apps', '/apps'], ['Settings', '/settings'], ['Exam mode', '/exam'], ['Weekly review', '/weekly'],
 ].map(([label, to]): Item => ({ key: `place:${to}`, label, kind: 'place', to }))
 
 const POSTER: Item = { key: 'poster', label: 'Make a poster', kind: 'do', to: '/poster' }

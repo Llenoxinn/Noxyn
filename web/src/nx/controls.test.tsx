@@ -82,6 +82,16 @@ describe('Field', () => {
     expect(input).toHaveAccessibleDescription('February stops at 28 this year.')
   })
 
+  it('reads out the hint and what the page adds, then what is wrong', () => {
+    render(
+      <>
+        <Field label="Limit" hint="% of class hours" message="Enter a percentage." aria-describedby="more" />
+        <p id="more">Check your syllabus.</p>
+      </>,
+    )
+    expect(screen.getByRole('textbox', { name: 'Limit' })).toHaveAccessibleDescription('% of class hours Check your syllabus. Enter a percentage.')
+  })
+
   it('ticks a good answer', () => {
     const { container } = render(<Field label="Semester name" status="ok" defaultValue="x" />)
     expect(container.querySelector('.fi > svg.tk')).not.toBeNull()

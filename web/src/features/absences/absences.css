@@ -1,6 +1,21 @@
-/* Absence tracker on the course page. Component prefix: abs- */
-.abs-muted { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
-.abs-total { margin: 0 0 var(--space-2); font-variant-numeric: tabular-nums; }
-.abs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); align-items: start; gap: var(--space-3); padding: var(--space-2) 0; }
-.abs-form .ui-btn { grid-column: 1 / -1; justify-self: start; }
-.abs-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 8px 0; border-bottom: 1px solid var(--border); }
+/* absences/ on the course page. */
+.chairs { display: flex; flex-wrap: wrap; gap: 12px 11px; margin: 4px 0 14px; }
+.chairs svg { width: 25px; height: 35px; color: var(--c); }
+.chairs .gone { color: var(--strong); }
+.absleft { margin-bottom: 20px; font-size: 17px; }
+.absleft b { margin-right: 4px; font: 600 30px/1.2 'Hubot Sans'; font-stretch: 75%; }
+.absleft.over b { color: var(--danger); }
+.absform { display: grid; grid-template-columns: 1.1fr 0.7fr 1.4fr auto; align-items: start; gap: 4px 14px; margin-bottom: 10px; }
+/* Level with the boxes, which start under a label. */
+.absform .btn { margin-top: 27px; }
+.absform > small { grid-column: 1 / -1; }
+.absform.limit { grid-template-columns: 1fr 1fr auto; margin-bottom: 24px; }
+.abslist li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.abslist li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.abslist b { font-weight: 500; }
+
+@media (max-width: 760px) {
+  .absform, .absform.limit { grid-template-columns: 1fr 1fr; }
+  .absform:not(.limit) .field:nth-child(3), .absform .btn { grid-column: 1 / -1; }
+  .absform .btn { margin-top: 4px; }
+}

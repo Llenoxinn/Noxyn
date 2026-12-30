@@ -1,23 +1,27 @@
-import { CalendarPlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { ApiError } from '../../api/client'
 import { useSemesterCourses } from '../../api/hooks'
-import { Badge, Button, Checkbox, Select } from '../../components/ui'
+import { courseToken } from '../../design/themes'
 import { formatManila } from '../../lib/dates'
+import { Button } from '../../nx/Button'
+import { TickIcon } from '../../nx/icons'
+import { CourseMark } from '../../nx/Mark'
 import { useIcsImport, useIcsPreview } from './importApi'
 import type { ImportChange, ImportItem, ImportPreview, ImportStatus } from './importApi'
+import { doing } from './importWords'
 import './import.css'
 
-const STATUS: Record<ImportStatus, { label: string; tone: 'accent' | 'warning' | 'neutral' }> = {
-  new: { label: 'New', tone: 'accent' },
-  updated: { label: 'Will update', tone: 'warning' },
-  kept: { label: 'Your edit stays', tone: 'neutral' },
-  unchanged: { label: 'Already imported', tone: 'neutral' },
-  removed: { label: 'You deleted this', tone: 'neutral' },
+const STATUS: Record<ImportStatus, string> = {
+  new: 'new',
+  updated: 'will change',
+  kept: 'your edit stays',
+  unchanged: 'already in Tasks',
+  removed: 'you deleted this',
 }
 const FIELDS = { title: 'Title', details: 'Details', dueAt: 'Due' }
 
-const when = (iso: string) => formatManila(iso, 'EEE, MMM d yyyy, h:mm a')
+const when = (iso: string) => formatManila(iso, 'EEE d MMM yyyy, HH:mm')
 const canImport = (item: ImportItem) => item.status === 'new' || item.status === 'updated'
 
 function message(error: unknown): string {
@@ -28,14 +32,18 @@ function message(error: unknown): string {
 function ChangeLine({ change }: { change: ImportChange }) {
   const show = (value: string | null) => (value === null ? 'nothing' : change.field === 'dueAt' ? when(value) : value)
   return (
-    <li>
+    <p className="diff">
       {FIELDS[change.field]}:{' '}
       {change.kept ? (
-        <>you have “{show(change.current)}”, the file says “{show(change.incoming)}”. Yours stays.</>
+        <>
+          the file says {show(change.incoming)}. You set {show(change.current)}, so yours stays.
+        </>
       ) : (
-        <>“{show(change.current)}” becomes “{show(change.incoming)}”.</>
+        <>
+          <s>{show(change.current)}</s> becomes <b>{show(change.incoming)}</b>
+        </>
       )}
-    </li>
+    </p>
   )
 }
 
@@ -100,8 +108,9 @@ export function IcsImportPanel({ now }: { now?: Date }) {
     }
   }
 
+  const list = Array.isArray(courses.data) ? courses.data : []
   return (
-    <div className="ics">
+    <>
       <input
         ref={input}
         type="file"
@@ -115,69 +124,92 @@ export function IcsImportPanel({ now }: { now?: Date }) {
         }}
       />
       {!file && (
-        <Button ref={openButton} icon={<CalendarPlus size={16} />} loading={preview.isPending} onClick={() => input.current?.click()}>
+        <Button ref={openButton} variant="sec" disabled={preview.isPending} onClick={() => input.current?.click()}>
           Choose a calendar file
         </Button>
       )}
 
       {file && (
-        <div className="ics__preview" role="group" aria-label="Import preview">
+        <div className="rest" role="group" aria-label="Import preview">
           <p ref={heading} tabIndex={-1}>
-            <strong>{file.name}</strong>: {file.preview.items.length} {file.preview.items.length === 1 ? 'event' : 'events'}. Nothing is saved yet.
+            <b>{file.name}</b>
+            <small>
+              {file.preview.items.length} {file.preview.items.length === 1 ? 'event' : 'events'} found. Nothing is saved yet.
+            </small>
           </p>
           {file.preview.items.length > 0 && (
-            <ul className="ics__list">
+            <ul className="ics">
               {file.preview.items.map((item) => (
-                <li key={item.externalId} className="ics__item">
-                  <div className="ics__head">
-                    {canImport(item) ? (
-                      <Checkbox label={item.title} checked={chosen.has(item.externalId)} onChange={(e) => toggle(item.externalId, e.target.checked)} />
-                    ) : (
-                      <span>{item.title}</span>
+                <li key={item.externalId}>
+                  {canImport(item) ? (
+                    <input type="checkbox" aria-label={item.title} checked={chosen.has(item.externalId)} onChange={(e) => toggle(item.externalId, e.target.checked)} />
+                  ) : (
+                    <span className="had">{item.status === 'unchanged' && <TickIcon />}</span>
+                  )}
+                  <div>
+                    <b>{item.title}</b>
+                    <small>
+                      {when(item.dueAt)}
+                      {item.allDay && ', all day'}
+                      {item.repeats && '. It repeats; only its first date is added.'}
+                    </small>
+                    {item.changes.map((c) => (
+                      <ChangeLine key={c.field} change={c} />
+                    ))}
+                    {item.status === 'new' && (
+                      <div className="mks" role="group" aria-label={`Course for ${item.title}`}>
+                        {['', ...list.map((c) => c.code)].map((code) => {
+                          const on = (course[item.externalId] ?? '') === code
+                          const id = courseToken(code)
+                          return (
+                            <button
+                              key={code}
+                              type="button"
+                              aria-pressed={on}
+                              aria-label={code || undefined}
+                              title={code || undefined}
+                              style={id ? ({ '--c': `var(--${id})` } as CSSProperties) : undefined}
+                              onClick={() => setCourse((c) => ({ ...c, [item.externalId]: code }))}
+                            >
+                              <CourseMark code={code} size={14} />
+                              {code === '' ? 'No course' : (on || !id) && code}
+                            </button>
+                          )
+                        })}
+                      </div>
                     )}
-                    <Badge tone={STATUS[item.status].tone}>{STATUS[item.status].label}</Badge>
                   </div>
-                  <p className="ics__muted">
-                    {when(item.dueAt)}
-                    {item.allDay && ' (all day)'}
-                    {item.repeats && '. This event repeats; only its first date is imported.'}
-                  </p>
-                  {item.changes.length > 0 && (
-                    <ul className="ics__changes">
-                      {item.changes.map((c) => <ChangeLine key={c.field} change={c} />)}
-                    </ul>
-                  )}
-                  {item.status === 'new' && (
-                    <Select
-                      label="Course"
-                      aria-label={`Course for ${item.title}`}
-                      value={course[item.externalId] ?? ''}
-                      onChange={(e) => setCourse((c) => ({ ...c, [item.externalId]: e.target.value }))}
-                    >
-                      <option value="">No course</option>
-                      {(Array.isArray(courses.data) ? courses.data : []).map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
-                    </Select>
-                  )}
+                  <span className={`st ${item.status}`}>{STATUS[item.status]}</span>
                 </li>
               ))}
             </ul>
           )}
           {file.preview.skipped.length > 0 && (
-            <details>
+            <details className="icskip">
               <summary>{file.preview.skipped.length} skipped</summary>
-              <ul className="ics__changes">{file.preview.skipped.map((s, i) => <li key={i}>{s}</li>)}</ul>
+              <ul>
+                {file.preview.skipped.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ul>
             </details>
           )}
-          <div className="ics__actions">
-            <Button variant="primary" loading={run.isPending} disabled={chosen.size === 0} onClick={confirm}>
-              Import {chosen.size} {chosen.size === 1 ? 'item' : 'items'}
+          <div className="acts">
+            <Button variant="pri" disabled={run.isPending || chosen.size === 0} onClick={() => void confirm()}>
+              {doing(file.preview.items, chosen)}
             </Button>
-            <Button variant="ghost" disabled={run.isPending} onClick={() => setFile(null)}>Cancel</Button>
+            <Button variant="sec" disabled={run.isPending} onClick={() => setFile(null)}>
+              Cancel
+            </Button>
           </div>
         </div>
       )}
-      <p role="alert" className="ics__error">{error}</p>
-      <p role="status" className="ics__muted">{done}</p>
-    </div>
+      <p role="alert" className="icserr">
+        {error}
+      </p>
+      <p role="status" className="mut">
+        {done}
+      </p>
+    </>
   )
 }

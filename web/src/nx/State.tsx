@@ -4,6 +4,7 @@ import { runs } from '../design/marks'
 import { numberWord } from '../lib/words'
 
 const ART = {
+  sheet: ['.......############.........', '.......#..........#.........', '.......#.##.####..#.........', '.......#..........#.........', '.......#.##.######.#........', '.......#..........##........', '.......#.##.###..##.........', '.......#........##..........', '.......#.##....##.#.........', '.......############.........'],
   lost: ['............................', '..................#######...', '..................#.....#...', '..####............#.....#...', '..#...#...........#....##...', '..#...#...........#.....#...', '..#...#...........#.....#...', '..#...#..##..##...#######...', '............................', '############################'],
   asleep: ['....................####....', '......................#.....', '................###..#......', '.................#..####....', '................###.........', '............................', '...##############...........', '...#............#...........', '...#..##....##..#...........', '############################'],
   broke: ['............................', '.......#.........#..........', '....####....#...............', '....#...................#...', '....#...#......##...........', '........#.........#.........', '....#.......................', '....#...#...#......#....##..', '..#.....#..........#..#.....', '############################'],
@@ -78,6 +79,8 @@ const STATES = {
   nocode: () => def('chip', 'No code questions yet.', 'Write a question with test cases and Noxyn runs your answer against them.', [['Write one']], 'no code questions'),
   career: () => def('map', 'Pick a line, any line.', 'The first stop on all four is free. Plan one and the train leaves from there.', [['Open the map', '/dojo/career']], 'nothing planned'),
   google: (v: Values['google']) => def('plug', 'Google is not answering.', `You are looking at what came in at ${v.time}. Your own tasks are not affected.`, [['Try again']], 'Classroom offline'),
+  exam: () => def('sheet', 'No exams on the horizon.', 'Add a task and choose Exam as its type. It gets a countdown, an answer sheet and a study plan here.', [['Add an exam']], 'no exams'),
+  week: () => def('lost', 'That is not a week.', 'The date in the link is not one Noxyn can read.', [['Open this week', '/weekly']], 'bad week link'),
   save: () => def('broke', 'That did not save.', 'Your text is still on this page. Keep it open and try again.', [['Save again'], ['Copy my text']], 'save failed'),
 }
 

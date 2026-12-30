@@ -81,7 +81,7 @@ describe('bar and section tabs', () => {
     mockApi()
     renderApp('/review')
     const sub = screen.getByRole('navigation', { name: 'Section' })
-    expect(within(sub).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/notes', '/files', '/review', '/focus'])
+    expect(within(sub).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/notes', '/files', '/review', '/focus', '/exam'])
     expect(await within(sub).findByRole('link', { name: 'Review14' })).toHaveAttribute('aria-current', 'page')
     expect(within(main()).getByRole('link', { name: /Study/ })).toHaveAttribute('aria-current', 'page')
   })
