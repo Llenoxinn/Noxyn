@@ -224,4 +224,19 @@ describe('NotesWorkspace', () => {
     renderRoutes(['/notes/not-a-number'])
     expect(await screen.findByRole('heading', { name: 'This page cut class.' })).toBeInTheDocument()
   })
+
+  it('shows cardProblems when a note has unreadable review blocks', async () => {
+    stubApi({
+      details: {
+        ...noteDetails,
+        1: {
+          ...noteDetails[1],
+          cardProblems: [{ line: 12, problem: 'Missing solution section.' }],
+        },
+      },
+    })
+    renderWorkspace(['/notes'])
+    expect(await screen.findByText('1 review block could not be read')).toBeInTheDocument()
+    expect(screen.getByText('Line 12: Missing solution section.')).toBeInTheDocument()
+  })
 })

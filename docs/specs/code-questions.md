@@ -114,7 +114,7 @@ INSERT INTO t VALUES (1),(2),(3);
 - A block with an unknown language or kind, a missing, repeated or extra section, no title, no closing fence, or a test or answer that cannot be read is not a card. The note still saves.
 - A broken block costs no progress. While its title matches a stored card of that note and kind, the card keeps its box, due date and last good question. With no title or no closing fence it is unclear which question is broken, so every code and trace card of the note that no readable block claims is kept. The same holds at startup and on restore. A card goes when its block is really gone or its title changes.
 - A block that is never closed hides the rest of the note, as any unclosed fence does, `Q:` cards there included. Another `review` fence inside it starts the next block.
-- `GET /api/notes/{id}` and the answers to `POST` and `PUT /api/notes` carry `cardProblems`: the line and one sentence for each broken block. No screen shows them yet; the rebuilt Notes page will.
+- `GET /api/notes/{id}` and the answers to `POST` and `PUT /api/notes` carry `cardProblems`: the line and one sentence for each broken block. The Study Notes page shows them above the note.
 - Stored code runs only in the JavaScript worker (no network), the x86 emulator, or an in-memory SQLite in a worker. The page never evaluates it.
 - `GET /api/review/stats` also answers `boxes` (every card in boxes 1 to 5), `coming` (cards due on each of the next 14 Manila days, from tomorrow) and `questions` (how many code and trace questions there are). `?course=` limits all its numbers.
 

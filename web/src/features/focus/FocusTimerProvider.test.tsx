@@ -6,7 +6,7 @@ import { ToastProvider } from '../../components/ui'
 import { Sound } from '../../lib/sound'
 import { FocusTimerProvider } from './FocusTimerProvider'
 import { formatClock } from './focusLib'
-import { TIMER_KEY } from './focusStorage'
+import { SOUND_KEY, TIMER_KEY } from './focusStorage'
 import { useFocusTimer } from './FocusTimerContext'
 import { start } from './timerMachine'
 
@@ -107,7 +107,8 @@ describe('FocusTimerProvider', () => {
     expect(posts).toHaveLength(1)
   })
 
-  it('rings the Settings bell when a block ends, unless its own beep is on', async () => {
+  it('rings the Settings bell when a block ends, even with legacy focus sound set', async () => {
+    localStorage.setItem(SOUND_KEY, '1')
     const bell = vi.spyOn(Sound, 'play').mockImplementation(() => {})
     mount()
     act(() => screen.getByText('start').click())
@@ -173,14 +174,5 @@ describe('FocusTimerProvider', () => {
     expect(text('phase')).toBe('idle')
     expect(localStorage.getItem(TIMER_KEY)).toBeNull()
     expect(posts).toHaveLength(0)
-  })
-
-  it('plays the timer bell when a block finishes', async () => {
-    const playSpy = vi.spyOn(Sound, 'play')
-    mount()
-    act(() => screen.getByText('start').click())
-    await act(() => vi.advanceTimersByTimeAsync(25 * MIN + 1000))
-    expect(playSpy).toHaveBeenCalledWith('bell', 'timer')
-    playSpy.mockRestore()
   })
 })

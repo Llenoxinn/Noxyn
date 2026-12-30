@@ -116,7 +116,7 @@ export function DayList({ day, now, slots, tasks }: DayListProps) {
                 open={open === task.id}
                 onMore={(yes) => setOpen(yes ? task.id : null)}
                 onDone={() => complete.mutate({ id: task.id, completed: true }, { onError: fail })}
-                onFocus={() => navigate('/focus')}
+                onFocus={() => navigate(`/focus?task=${task.id}`)}
                 onLater={(days) => later(task, days)}
                 onEdit={() => setEditing(task)}
                 onDelete={() => drop(task)}

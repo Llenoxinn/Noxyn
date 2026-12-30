@@ -245,6 +245,23 @@ export function NotesWorkspace({ initialNoteId }: { initialNoteId?: number }) {
                 </button>
               </p>
 
+              {activeNote.cardProblems && activeNote.cardProblems.length > 0 && (
+                <div className="note-problems" role="status">
+                  <b>
+                    {activeNote.cardProblems.length === 1
+                      ? '1 review block could not be read'
+                      : `${activeNote.cardProblems.length} review blocks could not be read`}
+                  </b>
+                  <ul>
+                    {activeNote.cardProblems.map((p, i) => (
+                      <li key={`${p.line}-${i}`}>
+                        Line {p.line}: {p.problem}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {editing ? (
                 <NoteEditor key={activeNote.id} note={activeNote} courses={coursesList} notes={notesList} />
               ) : (

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useToast } from '../../components/ui'
 import { Sound } from '../../lib/sound'
-import { beep } from './beep'
 import { FocusTimerContext } from './FocusTimerContext'
 import type { FocusTimerValue } from './FocusTimerContext'
 import { useCreateFocusSession } from './focusApi'
@@ -62,11 +61,8 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
         side.current.post(t.record)
       }
       commit(t.state)
-      // One sound per block end: the Focus page's beep, or else the bell from Settings.
-      if (audible) {
-        if (side.current.soundOn) beep()
-        else Sound.play('bell', 'timer')
-      }
+      // Matches Settings > Sound > Focus bell (and master Sound toggle).
+      if (audible) Sound.play('bell', 'timer')
     },
     [commit],
   )
