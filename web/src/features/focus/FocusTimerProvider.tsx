@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useToast } from '../../components/ui'
-import { beep } from './beep'
+import { Sound } from '../../lib/sound'
 import { FocusTimerContext } from './FocusTimerContext'
 import type { FocusTimerValue } from './FocusTimerContext'
 import { useCreateFocusSession } from './focusApi'
 import { formatClock } from './focusLib'
 import { TIMER_KEY, loadSound, loadTimerState, readRaw, saveSound, saveTimerState } from './focusStorage'
-import { parseTimerState, pause, remainingMs, resume, skip, start, stop, tick } from './timerMachine'
+import { addMinutes, discard, parseTimerState, pause, remainingMs, resume, skip, start, stop, tick } from './timerMachine'
 import type { SessionRecord, TimerConfig, TimerState, Transition } from './timerMachine'
 
 const canon = (value: unknown) => JSON.stringify(parseTimerState(value))
@@ -61,7 +61,8 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
         side.current.post(t.record)
       }
       commit(t.state)
-      if (audible && side.current.soundOn) beep()
+      // Matches Settings > Sound > Focus bell (and master Sound toggle).
+      if (audible) Sound.play('bell', 'timer')
     },
     [commit],
   )
@@ -126,8 +127,10 @@ export function FocusTimerProvider({ children }: { children: ReactNode }) {
       },
       pause: () => commit(pause(stateRef.current, Date.now())),
       resume: () => commit(resume(stateRef.current, Date.now())),
+      addMinutes: (minutes = 5) => commit(addMinutes(stateRef.current, minutes)),
       skip: () => apply(skip(stateRef.current, Date.now()), false),
       stop: () => apply(stop(stateRef.current, Date.now()), false),
+      discard: () => apply(discard(stateRef.current), false),
       setSoundOn: (on: boolean) => {
         setSoundState(on)
         saveSound(on)

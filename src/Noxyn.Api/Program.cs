@@ -9,6 +9,7 @@ using Noxyn.Api.Dojo;
 using Noxyn.Api.Dojo.Endpoints;
 using Noxyn.Api.Domain;
 using Noxyn.Api.Endpoints;
+using Noxyn.Api.Files;
 using Noxyn.Api.Review;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,6 +29,10 @@ builder.Services.AddDbContext<NoxynDbContext>((sp, o) => o.UseSqlite(sp.GetRequi
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IClassroomSource, SampleClassroomSource>();
+builder.Services.AddSingleton<FileStore>();
+builder.Services.AddSingleton<PageService>();
+builder.Services.AddSingleton<IPdfReader>(_ => new WindowsPdfReader());
+builder.Services.AddSingleton<IFileOpener, ShellFileOpener>();
 
 var app = builder.Build();
 
@@ -57,8 +62,10 @@ var app = builder.Build();
     await TaskEndpoints.PurgeDeletedAsync(db, now);
     await CardSync.SyncAllAsync(db, now);
     await DojoCatalog.SeedAsync(db);
+    app.Services.GetRequiredService<FileStore>().PurgeTrash(now);
 }
 
+app.UseLocalGuard();
 app.UseJsonFieldErrors();
 
 app.MapCourseEndpoints();
@@ -72,8 +79,14 @@ app.MapExportEndpoints();
 app.MapRestoreEndpoints();
 app.MapBackupEndpoints();
 app.MapSemesterEndpoints();
+app.MapImportEndpoints();
+app.MapAbsenceEndpoints();
+app.MapCourseLinkEndpoints();
+app.MapExamEndpoints();
+app.MapWeeklyEndpoints();
 app.MapTheoryEndpoints();
 app.MapDojoEndpoints();
+app.MapFileEndpoints();
 
 // One-command start (start.ps1) points Noxyn:WebDist at the built UI, so the API serves the app on the same port.
 // Any path that is not a file and not /api gets index.html, so reloading a deep link such as /notes/3 works.

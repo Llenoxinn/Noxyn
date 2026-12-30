@@ -1,144 +1,109 @@
-import { useEffect, useMemo, useState } from 'react'
-import { CheckSquare, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useSemesterCourses, useDeleteTask, useTasks } from '../api/hooks'
+import { Fragment, useState } from 'react'
+import { Link } from 'react-router'
+import { useSemesterCourses, useTasks } from '../api/hooks'
 import type { TaskItem, TaskType } from '../api/types'
-import { PageHeader } from '../components/PageHeader'
 import { TaskSheet } from '../components/TaskSheet'
-import { Button, Dialog, EmptyState, IconButton, SegmentedControl, Select, Spinner, useToast } from '../components/ui'
-import { TaskSection } from '../features/tasks/TaskSection'
-import { useTaskActions } from '../features/tasks/useTaskActions'
-import { groupTasksByDue } from '../lib/dates'
-import '../features/tasks/tasks.css'
+import { byDue, doneToday, groupOpen } from '../features/tasks/groups'
+import { DoneList, TaskList } from '../features/tasks/TaskList'
+import { useRowActions } from '../features/tasks/useRowActions'
+import { Loading } from '../nx/icons'
+import { CourseMark } from '../nx/Mark'
+import { SecHead } from '../nx/SecHead'
+import { Segmented } from '../nx/Segmented'
+import { State } from '../nx/State'
+import { useNow } from '../shell/useNow'
+import { useShell } from '../shell/ShellContext'
+import './TasksPage.css'
 
 type Status = 'open' | 'done' | 'all'
 const TYPES: TaskType[] = ['assignment', 'exam', 'quiz', 'reading', 'project', 'other']
-const NO_CAP = Number.MAX_SAFE_INTEGER
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 export function TasksPage() {
-  const [status, setStatus] = useState<Status>('open')
-  const [courseCode, setCourseCode] = useState('')
-  const [type, setType] = useState('')
-  const [editing, setEditing] = useState<TaskItem | undefined>()
-  const [deleting, setDeleting] = useState<TaskItem | undefined>()
-  const [creating, setCreating] = useState(false)
-
+  const now = useNow()
+  const tasks = useTasks({ status: 'all' })
   const courses = useSemesterCourses()
-  const tasks = useTasks({ status, courseCode: courseCode || undefined })
-  const remove = useDeleteTask()
-  const actions = useTaskActions()
-  const { toast } = useToast()
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 60_000)
-    return () => window.clearInterval(id)
-  }, [])
+  const actions = useRowActions(now)
+  const { openTaskSheet } = useShell()
+  const [filtering, setFiltering] = useState(false)
+  const [status, setStatus] = useState<Status>('open')
+  const [course, setCourse] = useState('')
+  const [type, setType] = useState('')
 
-  const filtered = useMemo(() => (tasks.data ?? []).filter((t) => !type || t.type === type), [tasks.data, type])
-  const openGroups = useMemo(
-    () => groupTasksByDue(filtered.filter((t) => t.completedAt === null), now),
-    [filtered, now],
-  )
-  const done = useMemo(
-    () =>
-      filtered
-        .filter((t) => t.completedAt !== null)
-        .sort((a, b) => Date.parse(b.completedAt as string) - Date.parse(a.completedAt as string)),
-    [filtered],
-  )
+  if (tasks.isPending) return <Loading />
+  if (tasks.isError) return <State kind="asleep" on={[() => void tasks.refetch()]} />
 
-  const rowActions = (t: TaskItem) => (
-    <>
-      <IconButton label={`Edit ${t.title}`} icon={<Pencil size={16} />} size="sm" onClick={() => setEditing(t)} />
-      <IconButton label={`Delete ${t.title}`} icon={<Trash2 size={16} />} size="sm" onClick={() => setDeleting(t)} />
-    </>
-  )
-  const common = { now, onToggle: actions.setDone, onEdit: setEditing, rowActions, cap: NO_CAP }
+  const all: TaskItem[] = Array.isArray(tasks.data) ? tasks.data : []
+  const list = Array.isArray(courses.data) ? courses.data : []
+  // No task has ever been added (or every one was deleted): the whole page says so.
+  if (all.length === 0) return <State kind="first" courses={list.length} on={[openTaskSheet]} />
 
-  async function confirmDelete() {
-    if (!deleting) return
-    const t = deleting
-    try {
-      await remove.mutateAsync(t.id)
-      setDeleting(undefined)
-      toast({ message: `Deleted "${t.title}"` })
-    } catch {
-      toast({ message: 'Could not delete the task', tone: 'danger' })
-    }
-  }
-
-  const showOpen = status !== 'done'
-  const showDone = status !== 'open'
-  const nothing = filtered.length === 0
+  const shown = all.filter((t) => (!course || t.courseCode === course) && (!type || t.type === type))
+  const groups = status === 'done' ? [] : groupOpen(shown, now)
+  const done = status === 'open' ? doneToday(shown, now) : shown.filter((t) => t.completedAt !== null).sort(byDue)
+  const narrowed = status !== 'open' || course !== '' || type !== ''
+  const openCount = (code: string) => all.filter((t) => t.courseCode === code && t.completedAt === null).length
 
   return (
     <>
-      <PageHeader
-        title="Tasks"
-        actions={<Button variant="primary" icon={<Plus size={16} />} onClick={() => setCreating(true)}>New task</Button>}
-      />
-
-      <div className="task-filters">
-        <SegmentedControl
-          label="Status"
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: 'open', label: 'Open' },
-            { value: 'done', label: 'Done' },
-            { value: 'all', label: 'All' },
-          ]}
-        />
-        <Select label="Course" value={courseCode} onChange={(e) => setCourseCode(e.target.value)}>
-          <option value="">All courses</option>
-          {courses.data?.map((c) => (
-            <option key={c.code} value={c.code}>{c.code}</option>
+      <h1 className="sr-only">Tasks</h1>
+      <div className="cols wide">
+        <section>
+          {groups.map((g) => (
+            <Fragment key={g.name}>
+              <SecHead name={g.name} note={g.tasks.length} />
+              <TaskList tasks={g.tasks} now={now} actions={actions} />
+            </Fragment>
           ))}
-        </Select>
-        <Select label="Type" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All types</option>
-          {TYPES.map((t) => (
-            <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>
-          ))}
-        </Select>
+          {groups.length === 0 && status !== 'done' && <p className="mut">{narrowed ? 'No tasks match. Try a different filter.' : 'Nothing left. Suspicious.'}</p>}
+          {status === 'done' && done.length === 0 && <p className="mut">No tasks match. Try a different filter.</p>}
+          {done.length > 0 && (
+            <>
+              <SecHead name={status === 'open' ? 'done-today/' : 'done/'} note={done.length} />
+              <DoneList tasks={done} actions={actions} />
+            </>
+          )}
+        </section>
+        <aside>
+          <SecHead name="by-course/" note="">
+            <button type="button" className="lnk tfilter" aria-expanded={filtering} onClick={() => setFiltering((v) => !v)}>
+              Filter
+            </button>
+          </SecHead>
+          <ul className="bycourse">
+            {list.map((c) => (
+              <li key={c.code}>
+                <Link to={`/courses/${encodeURIComponent(c.code)}`}>
+                  <CourseMark code={c.code} />
+                  <b>{c.code}</b>
+                  <span>{openCount(c.code) || 'clear'}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {filtering && (
+            <div className="tfilters">
+              <h4>Status</h4>
+              <Segmented
+                label="Status"
+                wrap
+                value={status}
+                onChange={setStatus}
+                options={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'done', label: 'Done' },
+                  { value: 'all', label: 'All' },
+                ]}
+              />
+              <h4>Course</h4>
+              <Segmented label="Course" wrap value={course} onChange={setCourse} options={[{ value: '', label: 'All courses' }, ...list.map((c) => ({ value: c.code, label: c.code }))]} />
+              <h4>Type</h4>
+              <Segmented label="Type" wrap value={type} onChange={setType} options={[{ value: '', label: 'All types' }, ...TYPES.map((t) => ({ value: t as string, label: capital(t) }))]} />
+            </div>
+          )}
+        </aside>
       </div>
-
-      {tasks.isPending ? (
-        <div className="today-loading"><Spinner label="Loading tasks" /></div>
-      ) : tasks.isError ? (
-        <EmptyState title="Could not load tasks" description="Check that the local API is running, then reload." />
-      ) : nothing ? (
-        <EmptyState
-          icon={<CheckSquare size={22} />}
-          title={courseCode || type || status !== 'open' ? 'No tasks match' : 'No tasks yet'}
-          description={courseCode || type || status !== 'open' ? 'Try a different filter.' : 'Add your first task to see it here.'}
-          action={<Button variant="primary" onClick={() => setCreating(true)}>New task</Button>}
-        />
-      ) : (
-        <>
-          {showOpen &&
-            openGroups
-              .filter((g) => g.tasks.length > 0)
-              .map((g) => <TaskSection key={g.key} title={g.label} tasks={g.tasks} empty="" {...common} />)}
-          {showDone && done.length > 0 && <TaskSection title="Completed" tasks={done} empty="" {...common} />}
-        </>
-      )}
-
-      <TaskSheet open={creating} onClose={() => setCreating(false)} />
-      <TaskSheet open={editing !== undefined} onClose={() => setEditing(undefined)} task={editing} />
-      <Dialog
-        open={deleting !== undefined}
-        onClose={() => setDeleting(undefined)}
-        title="Delete this task?"
-        description={deleting ? `"${deleting.title}" will be removed for good.` : undefined}
-        footer={
-          <>
-            <Button variant="ghost" data-autofocus onClick={() => setDeleting(undefined)}>Cancel</Button>
-            <Button variant="danger" loading={remove.isPending} onClick={confirmDelete}>Delete</Button>
-          </>
-        }
-      >
-        <></>
-      </Dialog>
+      <TaskSheet open={actions.editing !== undefined} onClose={() => actions.setEditing(undefined)} task={actions.editing} />
     </>
   )
 }

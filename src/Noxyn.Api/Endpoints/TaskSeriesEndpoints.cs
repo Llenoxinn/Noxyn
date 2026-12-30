@@ -4,7 +4,7 @@ using Noxyn.Api.Domain;
 
 namespace Noxyn.Api.Endpoints;
 
-/// <summary>A weekly series: the task fields, the weekdays (0 = Sunday), a Manila time "HH:mm" and Manila dates "yyyy-MM-dd".</summary>
+/// <summary>A weekly series: the task fields, the weekdays (0 = Sunday), a Manila time "HH:mm", Manila dates "yyyy-MM-dd", and optional excluded Manila dates.</summary>
 public record TaskSeriesInput(
     string? Title,
     string? Details,
@@ -14,7 +14,8 @@ public record TaskSeriesInput(
     int[]? Days,
     string? Time,
     string? StartDate,
-    string? EndDate);
+    string? EndDate,
+    string[]? ExcludeDates = null);
 
 /// <summary>
 /// Recurring tasks are stored as ordinary task rows that share a SeriesId, so every screen, focus link and export
@@ -100,6 +101,26 @@ public static class TaskSeriesEndpoints
 
         var start = ParseDate(v, "startDate", "Start date", input.StartDate);
         var end = ParseDate(v, "endDate", "End date", input.EndDate);
+
+        var excluded = new HashSet<DateOnly>();
+        foreach (var raw in input.ExcludeDates ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                continue;
+            }
+
+            if (DateOnly.TryParseExact(raw.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var ex))
+            {
+                excluded.Add(ex);
+            }
+            else
+            {
+                v.Add("excludeDates", "Excluded dates must be dates like 2026-03-06.");
+                break;
+            }
+        }
+
         var dates = new List<DateOnly>();
         if (start is { } s && end is { } e)
         {
@@ -125,9 +146,21 @@ public static class TaskSeriesEndpoints
                 {
                     v.Add("days", "None of the chosen weekdays falls between the start and end dates.");
                 }
-                else if (dates.Count > MaxOccurrences)
+                else if (excluded.Any(x => !dates.Contains(x)))
                 {
-                    v.Add("endDate", $"A series can have at most {MaxOccurrences} tasks. Choose an earlier end date or fewer days.");
+                    v.Add("excludeDates", "Only dates of the series can be skipped.");
+                }
+                else
+                {
+                    dates = dates.Where(d => !excluded.Contains(d)).ToList();
+                    if (dates.Count == 0)
+                    {
+                        v.Add("excludeDates", "Every date in the series was skipped. Keep at least one date.");
+                    }
+                    else if (dates.Count > MaxOccurrences)
+                    {
+                        v.Add("endDate", $"A series can have at most {MaxOccurrences} tasks. Choose an earlier end date or fewer days.");
+                    }
                 }
             }
         }

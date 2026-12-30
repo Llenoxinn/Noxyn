@@ -1,0 +1,9 @@
+/* What the prototype never stacks. 12px is its space above a line under something (.state .acts). */
+#app[data-r='today'] .tasks + :is(.mut, .acts) { margin-top: 12px; }
+
+/* The carried-over block at the top of a break's column starts level with later/, and today/ keeps a list's distance from it. */
+#app[data-r='today'] section > .late:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+#app[data-r='today'] :is(.late, .acts) + .sec { margin-top: 34px; }
+
+/* Under a full-page state (60px of room below it): same column, same 12px under its buttons. */
+.under-state { max-width: 700px; margin: -48px auto 60px; padding-inline: var(--g); }

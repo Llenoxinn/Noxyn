@@ -85,6 +85,16 @@ describe('slip', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  // Found by a Files test: React may run the timer before it has cancelled it.
+  it('is not wiped by a timer left over from before it was printed', () => {
+    const timers = vi.spyOn(window, 'setTimeout')
+    show({ message: 'Saved' })
+    const leftOver = timers.mock.calls.filter(([, ms]) => ms === 300).map(([run]) => run as () => void)
+    print('Saved')
+    act(() => leftOver.forEach((run) => run()))
+    expect(slip()).toHaveTextContent('Saved')
+  })
+
   it('keeps the keyboard on the page when Undo takes the slip away', () => {
     const main = document.createElement('main')
     main.id = 'main'

@@ -15,8 +15,9 @@ public class TaskSeriesTests(ApiFactory factory) : IClassFixture<ApiFactory>
         string? time = "23:59",
         string? startDate = "2026-03-06",
         string? endDate = "2026-03-27",
-        string? courseCode = "CMSC 127")
-        => new { title, details = (string?)null, courseCode, type = "assignment", priority = "normal", days = days ?? [5], time, startDate, endDate };
+        string? courseCode = "CMSC 127",
+        string[]? excludeDates = null)
+        => new { title, details = (string?)null, courseCode, type = "assignment", priority = "normal", days = days ?? [5], time, startDate, endDate, excludeDates };
 
     private static object Edit(string title, string? dueAt, string courseCode = "CMSC 127")
         => new { title, details = (string?)null, courseCode, type = "assignment", priority = "normal", dueAt };
@@ -50,6 +51,19 @@ public class TaskSeriesTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.All(tasks, t => Assert.Equal(seriesId, t.GetProperty("seriesId").GetString()));
         Assert.All(tasks, t => Assert.Equal("Weekly quiz", t.GetProperty("title").GetString()));
         Assert.Equal(4, tasks.Select(Id).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Excluded_dates_are_omitted_and_remaining_dates_keep_Manila_time()
+    {
+        var tasks = await CreateSeries(Series(
+            "Skipped quiz",
+            excludeDates: ["2026-03-13", "2026-03-27"]));
+
+        Assert.Equal(["2026-03-06T15:59:00Z", "2026-03-20T15:59:00Z"], tasks.Select(Due));
+        var seriesId = tasks[0].GetProperty("seriesId").GetString();
+        Assert.False(string.IsNullOrEmpty(seriesId));
+        Assert.All(tasks, t => Assert.Equal(seriesId, t.GetProperty("seriesId").GetString()));
     }
 
     [Fact]
@@ -221,6 +235,10 @@ public class TaskSeriesTests(ApiFactory factory) : IClassFixture<ApiFactory>
         { Series("No Friday", startDate: "2026-03-07", endDate: "2026-03-12"), "days" },
         { Series("Too many", days: [0, 1, 2, 3, 4, 5, 6], startDate: "2026-01-01", endDate: "2026-12-31"), "endDate" },
         { Series("Bad course", courseCode: "NOPE 1"), "courseCode" },
+        { Series("All skipped", excludeDates: ["2026-03-06", "2026-03-13", "2026-03-20", "2026-03-27"]), "excludeDates" },
+        { Series("Excluded outside the series", excludeDates: ["2026-03-07"]), "excludeDates" },
+        { Series("Bad exclude text", excludeDates: ["not-a-date"]), "excludeDates" },
+        { Series("Bad exclude calendar", excludeDates: ["2026-02-31"]), "excludeDates" },
     };
 
     [Theory]

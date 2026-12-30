@@ -1,35 +1,41 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { configure, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../api/hooks'
+import type { TaskItem } from '../api/types'
 import { TaskSheet } from './TaskSheet'
-
-configure({ asyncUtilTimeout: 8000 })
 import { ToastProvider } from './ui'
 
-const courses = [{ code: 'CMSC 141', title: 'Theory', type: 'Major', units: 3, credited: true }]
-let posts: unknown[] = []
-let failRestore = false
-const seriesReply = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }, { id: 7 }]
+configure({ asyncUtilTimeout: 8000 })
 
-function setup(task?: Parameters<typeof TaskSheet>[0]['task']) {
-  posts = []
-  failRestore = false
+const courses = [{ code: 'CMSC 141', title: 'Theory', type: 'Major', units: 3, credited: true }]
+let posts: { method: string; url: string; body?: unknown }[] = []
+let failRestore = false
+let semesterEnd: string | null = '2027-06-01'
+// Tue 9, Thu 11 and Tue 16 Mar at 23:59 Manila, as the API would answer.
+const seriesReply = [
+  { id: 1, dueAt: '2027-03-09T15:59:00Z' },
+  { id: 2, dueAt: '2027-03-11T15:59:00Z' },
+  { id: 3, dueAt: '2027-03-16T15:59:00Z' },
+]
+
+const json = (data: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } }))
+
+function setup(task?: TaskItem, answer?: (url: string, init?: RequestInit) => Promise<Response> | undefined) {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
-      if (init?.method === 'POST' || init?.method === 'PUT') posts.push({ method: init.method, url, body: init.body ? JSON.parse(init.body as string) : null })
-      if (init?.method === 'DELETE') posts.push({ method: init.method, url })
-      if (failRestore && url.endsWith('/restore')) return Promise.resolve(new Response('{}', { status: 500 }))
-      const data = url.startsWith('/api/courses')
-        ? courses
-        : init?.method === 'DELETE'
-          ? { ids: [7, 8] }
-          : url === '/api/tasks/series'
-            ? seriesReply
-            : {}
-      return Promise.resolve(new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+      const method = init?.method ?? 'GET'
+      if (method !== 'GET') posts.push({ method, url, ...(init?.body ? { body: JSON.parse(init.body as string) } : {}) })
+      const own = answer?.(url, init)
+      if (own) return own
+      if (failRestore && url.endsWith('/restore')) return json({}, 500)
+      if (url.startsWith('/api/courses')) return json(courses)
+      if (url === '/api/semester') return json({ startDate: null, endDate: semesterEnd })
+      if (method === 'DELETE') return json({ ids: [7, 8] })
+      if (url === '/api/tasks/series') return json(seriesReply)
+      return json(method === 'GET' ? [] : {})
     }),
   )
   const onClose = vi.fn()
@@ -42,125 +48,229 @@ function setup(task?: Parameters<typeof TaskSheet>[0]['task']) {
   )
   return onClose
 }
-afterEach(() => vi.unstubAllGlobals())
 
-describe('TaskSheet', () => {
-  it('quick-add parses tags into chips and posts the task', async () => {
+beforeEach(() => {
+  posts = []
+  failRestore = false
+  semesterEnd = '2027-06-01'
+  // Mon 8 Mar 2027, 13:10 Manila.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2027-03-08T05:10:00Z'))
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+const title = () => screen.getByRole('textbox', { name: 'Title' })
+const button = (name: string | RegExp) => screen.getByRole('button', { name })
+const press = (user: ReturnType<typeof userEvent.setup>, name: string | RegExp) => user.click(button(name))
+const day = (name: string) => within(screen.getByRole('group', { name: 'Day' })).getByRole('button', { name })
+
+const task = (extra: Partial<TaskItem> = {}): TaskItem => ({
+  id: 7, title: 'Essay', details: 'draft', courseCode: 'CMSC 141', type: 'project', priority: 'low',
+  dueAt: '2027-03-12T09:00:00Z', completedAt: null, createdAt: '', updatedAt: '', ...extra,
+})
+const seriesTask = task({ title: 'Lab report', dueAt: '2027-03-12T15:59:00Z', seriesId: 'abc' })
+
+describe('new task', () => {
+  it('reads course, day, hour and priority out of the title into the pickers', async () => {
     const user = userEvent.setup()
     const onClose = setup()
-    await user.type(screen.getByLabelText('What needs doing?'), 'DFA set fri 5pm #cmsc141 !high')
-    expect(await screen.findByText('CMSC 141')).toBeInTheDocument()
-    expect(screen.getByText('high priority')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    await waitFor(() => expect(posts).toHaveLength(1))
-    expect(posts[0]).toMatchObject({ method: 'POST', url: '/api/tasks', body: { title: 'DFA set', courseCode: 'CMSC 141', priority: 'high' } })
-    await waitFor(() => expect(onClose).toHaveBeenCalled())
-  })
-
-  it('rejects an empty title without calling the API', async () => {
-    const user = userEvent.setup()
-    setup()
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Give the task a title.')
-    expect(posts).toHaveLength(0)
-  })
-
-  it('edit mode is prefilled and saves with PUT', async () => {
-    const user = userEvent.setup()
-    setup({
-      id: 7, title: 'Essay', details: 'draft', courseCode: 'CMSC 141', type: 'project', priority: 'low',
-      dueAt: '2026-03-13T09:00:00Z', completedAt: null, createdAt: '', updatedAt: '',
-    })
-    expect(screen.getByLabelText('Title')).toHaveValue('Essay')
-    expect(screen.getByLabelText('Title')).toHaveAttribute('maxlength', '200') // same limit as the API
-    expect(screen.getByLabelText('Due (Manila time)')).toHaveValue('2026-03-13T17:00')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(posts).toHaveLength(1))
-    expect(posts[0]).toMatchObject({ method: 'PUT', url: '/api/tasks/7', body: { title: 'Essay', type: 'project', priority: 'low', dueAt: '2026-03-13T09:00:00.000Z' } })
-  })
-
-  it('saving keeps the planned block the form has no fields for', async () => {
-    const user = userEvent.setup()
-    setup({
-      id: 7, title: 'Essay', details: null, courseCode: null, type: 'project', priority: 'low', dueAt: null,
-      plannedStartAt: '2026-03-12T11:00:00Z', estimateMinutes: 90, completedAt: null, createdAt: '', updatedAt: '',
-    })
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(posts).toHaveLength(1))
-    expect(posts[0]).toMatchObject({ method: 'PUT', body: { plannedStartAt: '2026-03-12T11:00:00Z', estimateMinutes: 90 } })
-  })
-
-  const seriesTask = {
-    id: 7, title: 'Lab report', details: null, courseCode: 'CMSC 141', type: 'assignment' as const, priority: 'normal' as const,
-    dueAt: '2026-03-13T15:59:00Z', completedAt: null, createdAt: '', updatedAt: '', seriesId: 'abc',
-  }
-
-  it('creates a weekly series from the due date, chosen days and end date', async () => {
-    const user = userEvent.setup()
-    const onClose = setup()
-    await user.type(screen.getByLabelText('What needs doing?'), 'Lab report')
-    await user.click(screen.getByRole('button', { name: /More options/ }))
-    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
-    await user.click(screen.getByLabelText('Repeat weekly'))
-    expect(screen.getByLabelText('Fri')).toBeChecked() // the due date's weekday is chosen for you
-    await user.click(screen.getByLabelText('Mon'))
-    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-27' } })
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    await screen.findByRole('button', { name: 'CMSC 141' })
+    await user.type(title(), 'DFA set fri 5pm #cmsc141 !high')
+    expect(button('CMSC 141')).toHaveAttribute('aria-pressed', 'true')
+    expect(day('Fri 12')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Fri 12, 17:00')).toBeInTheDocument()
+    await press(user, 'Add task')
     await waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toMatchObject({
-      method: 'POST',
-      url: '/api/tasks/series',
-      body: { title: 'Lab report', days: [1, 5], time: '23:59', startDate: '2026-03-06', endDate: '2026-03-27' },
+      method: 'POST', url: '/api/tasks',
+      body: { title: 'DFA set', courseCode: 'CMSC 141', priority: 'high', dueAt: '2027-03-12T09:00:00.000Z' },
     })
     await waitFor(() => expect(onClose).toHaveBeenCalled())
-    expect(await screen.findByText('Added 7 "Lab report" tasks')).toBeInTheDocument()
+    expect(await screen.findByText('Added')).toBeInTheDocument()
   })
 
-  it('a weekly series needs a due date, a day and an end date before it calls the API', async () => {
+  it('is for tomorrow 23:59 unless told otherwise, and picks up a course code in the title', async () => {
     const user = userEvent.setup()
     setup()
-    await user.type(screen.getByLabelText('What needs doing?'), 'Lab report')
-    await user.click(screen.getByRole('button', { name: /More options/ }))
-    await user.click(screen.getByLabelText('Repeat weekly'))
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Set a due date and time for the first one.')
-    expect(screen.getByLabelText('Due (Manila time)')).toHaveAttribute('aria-invalid', 'true')
+    await screen.findByRole('button', { name: 'CMSC 141' })
+    expect(screen.getByText('Tue 9, 23:59')).toBeInTheDocument()
+    await user.type(title(), 'Review cmsc141 notes')
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ body: { title: 'Review cmsc141 notes', courseCode: 'CMSC 141', dueAt: '2027-03-09T15:59:00.000Z' } })
+  })
 
-    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
+  it('takes the time from the wheel', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.type(title(), 'Quiz')
+    screen.getByRole('spinbutton', { name: 'Hour' }).focus()
+    await user.keyboard('{ArrowDown}')
+    expect(await screen.findByText('Tue 9, 00:59')).toBeInTheDocument()
+  })
+
+  it('can have no date, or one past this week, from More', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.type(title(), 'Someday')
+    await press(user, 'More')
+    fireEvent.change(screen.getByLabelText('Another day'), { target: { value: '2027-04-02' } })
+    expect(screen.getByText('Fri 2 Apr, 23:59')).toBeInTheDocument()
+    await press(user, 'No date')
+    expect(screen.getByText('no date')).toBeInTheDocument()
+    await press(user, 'Add task')
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ body: { dueAt: null } })
+  })
+
+  it('will not add a task without a name', async () => {
+    const user = userEvent.setup()
+    setup()
+    await press(user, 'Add task')
+    expect(await screen.findByRole('alert')).toHaveTextContent('It needs a name first.')
+    expect(title()).toHaveAttribute('placeholder', 'It needs a name first.')
+    expect(title()).toHaveFocus()
+    expect(posts).toHaveLength(0)
+  })
+})
+
+describe('repeating', () => {
+  it('makes the series until the end of the semester, leaving out the skipped date', async () => {
+    const user = userEvent.setup()
+    const onClose = setup()
+    await user.type(title(), 'Lab report')
+    await press(user, 'Every Tue')
+    await press(user, 'Every Thu')
+    expect(await screen.findByRole('button', { name: 'Add 25 tasks' })).toBeInTheDocument()
+    expect(screen.getByText('until Tue 1 Jun, at 23:59')).toBeInTheDocument()
+    await press(user, 'Thu 11 Mar')
+    expect(button('Thu 11 Mar')).toHaveAttribute('aria-pressed', 'false')
+    await press(user, 'Add 24 tasks')
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(posts).toHaveLength(1) // nothing is created only to be deleted
+    expect(posts[0]).toMatchObject({ url: '/api/tasks/series', body: { title: 'Lab report', days: [2, 4], time: '23:59', startDate: '2027-03-09', endDate: '2027-06-01', excludeDates: ['2027-03-11'] } })
+    expect(await screen.findByText('Added 3 tasks')).toBeInTheDocument() // as many as the API says it made
+  })
+
+  it('Sunday is day 0 for the API', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.type(title(), 'Reading')
+    await press(user, 'More')
+    await press(user, 'Every Sun')
+    await press(user, 'Add 12 tasks')
+    await waitFor(() => expect(posts.length).toBeGreaterThan(0))
+    expect(posts[0]).toMatchObject({ body: { days: [0] } })
+  })
+
+  it('Every day and Weekdays fill the repeat row', async () => {
+    const user = userEvent.setup()
+    setup()
+    await press(user, 'More')
+    await press(user, 'Every Mon')
+    await press(user, 'Every day')
+    for (const d of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) expect(button(`Every ${d}`)).toHaveAttribute('aria-pressed', 'true')
+    await press(user, 'Weekdays')
+    expect(button('Every Sat')).toHaveAttribute('aria-pressed', 'false')
+    expect(button('Every Fri')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('asks for an end date when the semester has none, and for a day', async () => {
+    semesterEnd = null
+    const user = userEvent.setup()
+    setup()
+    await user.type(title(), 'Lab report')
+    await press(user, 'Every Tue')
+    await screen.findByLabelText('Until')
+    await press(user, 'Add task')
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose when the series ends.')
-    expect(screen.getByLabelText('Until')).toHaveAttribute('aria-invalid', 'true')
+    await press(user, 'More')
+    await press(user, 'No date')
+    await press(user, 'Add task')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Set a due date and time for the first one.')
     expect(posts).toHaveLength(0)
   })
 
-  it('a one-off task has no repeat choice when edited', () => {
-    setup({
-      id: 9, title: 'Essay', details: null, courseCode: null, type: 'project', priority: 'low',
-      dueAt: null, completedAt: null, createdAt: '', updatedAt: '', seriesId: null,
+  it('shows what the server says is wrong', async () => {
+    const user = userEvent.setup()
+    setup(undefined, (url) =>
+      url === '/api/tasks/series' ? json({ title: 'Invalid', status: 400, errors: { days: ['None of the chosen weekdays falls between the start and end dates.'] } }, 400) : undefined,
+    )
+    await user.type(title(), 'Lab report')
+    await press(user, 'Every Tue')
+    await press(user, /^Add \d+ tasks$/)
+    expect(await screen.findByRole('alert')).toHaveTextContent('None of the chosen weekdays')
+  })
+})
+
+describe('editing', () => {
+  it('is prefilled and saves every field with the fold button', async () => {
+    const user = userEvent.setup()
+    const onClose = setup(task())
+    expect(title()).toHaveValue('Essay')
+    expect(title()).toHaveAttribute('maxlength', '200') // same limit as the API
+    expect(screen.getByText('Fri 12, 17:00')).toBeInTheDocument()
+    await press(user, 'Save')
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({
+      method: 'PUT', url: '/api/tasks/7',
+      body: { title: 'Essay', details: 'draft', courseCode: 'CMSC 141', type: 'project', priority: 'low', dueAt: '2027-03-12T09:00:00Z' },
     })
+    expect(await screen.findByText('Saved', {}, { timeout: 8000 })).toBeInTheDocument()
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 8000 })
+  })
+
+  it('keeps the planned block the dialog has no fields for, and moves the day', async () => {
+    const user = userEvent.setup()
+    setup(task({ plannedStartAt: '2027-03-12T11:00:00Z', estimateMinutes: 90 }))
+    await user.click(day('Wed 10'))
+    await press(user, 'Save')
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ method: 'PUT', body: { dueAt: '2027-03-10T09:00:00.000Z', plannedStartAt: '2027-03-12T11:00:00Z', estimateMinutes: 90 } })
+  })
+
+  it('says so when the save fails', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const onClose = setup(task(), (_url, init) => (init?.method === 'PUT' ? json({}, 500) : undefined))
+    await press(user, 'Save')
+    expect(await screen.findByText("That didn't save. Try again", {}, { timeout: 8000 })).toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('a one-off task has no repeat, series choice or delete', () => {
+    setup(task({ seriesId: null }))
+    expect(screen.queryByRole('group', { name: 'Repeat' })).not.toBeInTheDocument()
     expect(screen.queryByRole('radiogroup', { name: 'Change' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument()
   })
 
-  it('editing a repeating task asks this one or this and later', async () => {
+  it('a repeating task asks this one or this and later', async () => {
     const user = userEvent.setup()
     setup(seriesTask)
-    const scope = screen.getByRole('radiogroup', { name: 'Change' })
-    expect(scope).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'This task' })).toBeChecked()
-
-    await user.click(screen.getByRole('radio', { name: 'This and later' }))
-    await user.clear(screen.getByLabelText('Title'))
-    await user.type(screen.getByLabelText('Title'), 'Lab report v2')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('radio', { name: /Only this one/ })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /This one and later/ }))
+    await user.clear(title())
+    await user.type(title(), 'Lab report v2')
+    await press(user, 'Save')
     await waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toMatchObject({ method: 'PUT', url: '/api/tasks/7?scope=later', body: { title: 'Lab report v2' } })
   })
 
-  it('editing this task only saves without a scope', async () => {
+  it('preselects "this and later" when the owner chose that habit', () => {
+    localStorage.setItem('nx-series', '"later"')
+    setup(seriesTask)
+    expect(screen.getByRole('radio', { name: /This one and later/ })).toBeChecked()
+    localStorage.removeItem('nx-series')
+  })
+
+  it('this one only saves without a scope', async () => {
     const user = userEvent.setup()
     setup(seriesTask)
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await press(user, 'Save')
     await waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toMatchObject({ method: 'PUT', url: '/api/tasks/7' })
   })
@@ -168,98 +278,74 @@ describe('TaskSheet', () => {
   it('deletes this and later, and Undo restores every deleted task', async () => {
     const user = userEvent.setup()
     const onClose = setup(seriesTask)
-    await user.click(screen.getByRole('radio', { name: 'This and later' }))
-    await user.click(screen.getByRole('button', { name: 'Delete this and later' }))
+    await user.click(screen.getByRole('radio', { name: /This one and later/ }))
+    await press(user, 'Delete this and later')
     await waitFor(() => expect(posts).toContainEqual({ method: 'DELETE', url: '/api/tasks/7?scope=later' }))
     await waitFor(() => expect(onClose).toHaveBeenCalled())
-
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
-    await waitFor(() =>
-      expect(posts.filter((p) => (p as { url: string }).url.endsWith('/restore')).map((p) => (p as { url: string }).url)).toEqual([
-        '/api/tasks/7/restore',
-        '/api/tasks/8/restore',
-      ]),
-    )
+    await waitFor(() => expect(posts.filter((p) => p.url.endsWith('/restore')).map((p) => p.url)).toEqual(['/api/tasks/7/restore', '/api/tasks/8/restore']))
   })
 
-  it('deletes only this occurrence by default', async () => {
+  it('deletes only this one by default, and says so when Undo fails', async () => {
     const user = userEvent.setup()
     setup(seriesTask)
-    await user.click(screen.getByRole('button', { name: 'Delete this task' }))
+    await press(user, 'Delete this task')
     await waitFor(() => expect(posts).toContainEqual({ method: 'DELETE', url: '/api/tasks/7' }))
-  })
-
-  it('always includes the due date weekday, even after the due date moves', async () => {
-    const user = userEvent.setup()
-    setup()
-    await user.type(screen.getByLabelText('What needs doing?'), 'Lab report')
-    await user.click(screen.getByRole('button', { name: /More options/ }))
-    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
-    await user.click(screen.getByLabelText('Repeat weekly'))
-    await user.click(screen.getByLabelText('Mon'))
-    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-07T23:59' } })
-    expect(screen.getByLabelText('Sat')).toBeChecked()
-    expect(screen.getByLabelText('Sat')).toBeDisabled()
-    expect(screen.getByLabelText('Fri')).not.toBeChecked() // only the old due day, never ticked by the owner
-    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-27' } })
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    await waitFor(() => expect(posts).toHaveLength(1))
-    expect(posts[0]).toMatchObject({ url: '/api/tasks/series', body: { days: [1, 6], startDate: '2026-03-07' } })
-  })
-
-  it('a server error on the days is tied to the day group', async () => {
-    const user = userEvent.setup()
-    setup()
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((url: string) =>
-        Promise.resolve(
-          url.startsWith('/api/courses')
-            ? new Response(JSON.stringify(courses), { status: 200, headers: { 'Content-Type': 'application/json' } })
-            : new Response(JSON.stringify({ title: 'Invalid', status: 400, errors: { days: ['None of the chosen weekdays falls between the start and end dates.'] } }), {
-                status: 400,
-                headers: { 'Content-Type': 'application/problem+json' },
-              }),
-        ),
-      ),
-    )
-    await user.type(screen.getByLabelText('What needs doing?'), 'Lab report')
-    await user.click(screen.getByRole('button', { name: /More options/ }))
-    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T23:59' } })
-    await user.click(screen.getByLabelText('Repeat weekly'))
-    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-27' } })
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('None of the chosen weekdays')
-    expect(screen.getByRole('group', { name: 'Repeat on' })).toHaveAttribute('aria-describedby', alert.id)
-  })
-
-  it('says so when Undo fails', async () => {
-    const user = userEvent.setup()
-    setup(seriesTask)
-    await user.click(screen.getByRole('button', { name: 'Delete this task' }))
     failRestore = true
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(await screen.findByText('Could not undo. Try again.')).toBeInTheDocument()
   })
+})
 
-  it('Every day and Weekdays fill in the day picker', async () => {
+describe('slips of the hand', () => {
+  it('clearing the date field keeps the due date; only No date removes it', async () => {
+    const user = userEvent.setup()
+    setup(task())
+    await press(user, 'More')
+    const field = screen.getByLabelText('Another day')
+    fireEvent.change(field, { target: { value: '' } })
+    expect(field).toHaveValue('') // still empty, so another date can be typed
+    expect(screen.getByText('Fri 12, 17:00')).toBeInTheDocument()
+    fireEvent.blur(field)
+    expect(field).toHaveValue('2027-03-12')
+    await press(user, 'Save')
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ body: { dueAt: '2027-03-12T09:00:00Z' } })
+  })
+
+  it('closes on the backdrop only when the press began there', async () => {
+    const onClose = setup()
+    const dialog = screen.getByRole('dialog')
+    // A drag out of the title box ends as a click on the dialog itself.
+    fireEvent.pointerDown(title())
+    fireEvent.click(dialog)
+    expect(onClose).not.toHaveBeenCalled()
+    fireEvent.pointerDown(dialog)
+    fireEvent.click(dialog)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('never offers to add 0 tasks when the semester ends before the chosen day', async () => {
+    semesterEnd = '2027-03-01'
     const user = userEvent.setup()
     setup()
-    await user.type(screen.getByLabelText('What needs doing?'), 'Reading')
-    await user.click(screen.getByRole('button', { name: /More options/ }))
-    fireEvent.change(screen.getByLabelText('Due (Manila time)'), { target: { value: '2026-03-06T08:00' } })
-    await user.click(screen.getByLabelText('Repeat weekly'))
-    fireEvent.change(screen.getByLabelText('Until'), { target: { value: '2026-03-13' } })
+    await user.type(title(), 'Lab report')
+    await press(user, 'Every Tue')
+    await screen.findByLabelText('Until')
+    expect(screen.queryByRole('button', { name: 'Add 0 tasks' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^until Mon 1 Mar/)).not.toBeInTheDocument()
+    await press(user, 'Add task')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Choose when the series ends.')
+    expect(posts).toHaveLength(0)
+  })
 
-    await user.click(screen.getByRole('button', { name: 'Every day' }))
-    for (const name of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']) expect(screen.getByLabelText(name)).toBeChecked()
-
-    await user.click(screen.getByRole('button', { name: 'Weekdays' }))
-    expect(screen.getByLabelText('Sun')).not.toBeChecked()
-    expect(screen.getByLabelText('Sat')).not.toBeChecked()
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
-    await waitFor(() => expect(posts).toHaveLength(1))
-    expect(posts[0]).toMatchObject({ body: { days: [1, 2, 3, 4, 5] } })
+  it('pressing Delete twice sends one delete and shows no error', async () => {
+    const onClose = setup(seriesTask)
+    fireEvent.click(button('Delete this task'))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    // The dialog is still fading out, with the button under the pointer.
+    fireEvent.click(button('Delete this task'))
+    await new Promise((done) => setTimeout(done, 50))
+    expect(posts.filter((p) => p.method === 'DELETE')).toHaveLength(1)
   })
 })

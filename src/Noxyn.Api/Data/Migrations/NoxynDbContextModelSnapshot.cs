@@ -329,6 +329,48 @@ namespace Noxyn.Api.Data.Migrations
                     b.ToTable("DojoSettings");
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.Absence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Hours")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseCode");
+
+                    b.ToTable("Absences");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.AbsenceLimit", b =>
+                {
+                    b.Property<string>("CourseCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("ClassHours")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Percent")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("CourseCode");
+
+                    b.ToTable("AbsenceLimits");
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.Course", b =>
                 {
                     b.Property<string>("Code")
@@ -425,6 +467,80 @@ namespace Noxyn.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.CourseLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseCode");
+
+                    b.ToTable("CourseLinks");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.ExamNote", b =>
+                {
+                    b.Property<int>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("NoteId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TaskId", "NoteId");
+
+                    b.HasIndex("NoteId");
+
+                    b.ToTable("ExamNotes");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.FileHighlight", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FileId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Page")
+                        .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId");
+
+                    b.ToTable("Highlights", (string)null);
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.FocusSession", b =>
                 {
                     b.Property<int>("Id")
@@ -512,8 +628,17 @@ namespace Noxyn.Api.Data.Migrations
                     b.Property<DateTime>("DueAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("card");
+
                     b.Property<int>("NoteId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Payload")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Question")
                         .IsRequired()
@@ -586,6 +711,93 @@ namespace Noxyn.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Semesters");
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.StoredFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CourseCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CurrentPage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSyllabus")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StoredName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Week")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseCode");
+
+                    b.HasIndex("StoredName")
+                        .IsUnique();
+
+                    b.ToTable("Files", (string)null);
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.TaskImport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExternalId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskId");
+
+                    b.HasIndex("Source", "ExternalId")
+                        .IsUnique();
+
+                    b.ToTable("TaskImports");
                 });
 
             modelBuilder.Entity("Noxyn.Api.Domain.TaskItem", b =>
@@ -694,6 +906,57 @@ namespace Noxyn.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Noxyn.Api.Domain.Absence", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.AbsenceLimit", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.CourseLink", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.ExamNote", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Note", null)
+                        .WithMany()
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Noxyn.Api.Domain.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.FileHighlight", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.StoredFile", null)
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Noxyn.Api.Domain.FocusSession", b =>
                 {
                     b.HasOne("Noxyn.Api.Domain.Course", null)
@@ -732,6 +995,23 @@ namespace Noxyn.Api.Data.Migrations
                         .HasForeignKey("CourseCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.StoredFile", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Noxyn.Api.Domain.TaskImport", b =>
+                {
+                    b.HasOne("Noxyn.Api.Domain.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("Noxyn.Api.Domain.TaskItem", b =>

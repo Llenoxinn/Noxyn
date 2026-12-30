@@ -48,7 +48,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (on || !el) return
     el.classList.remove('on')
-    const timer = window.setTimeout(() => setSlip(null), LEAVE_MS)
+    // Only a slip that is leaving: this timer can run before React cancels it, after a new one was printed.
+    const timer = window.setTimeout(() => setSlip((s) => (s?.on ? s : null)), LEAVE_MS)
     return () => window.clearTimeout(timer)
   }, [on, el])
 

@@ -8,7 +8,17 @@ namespace Noxyn.Api.Endpoints;
 
 public record NoteInput(string? CourseCode, string? Title, string? Body, List<string>? Tags);
 
-public record NoteSummary(int Id, string CourseCode, string Title, List<string> Tags, DateTime UpdatedAt, string Excerpt);
+/// <summary>Why a ```review block in the note is not a card: the line it is wrong on, and one sentence.</summary>
+public record CardProblem(int Line, string Problem);
+
+/// <summary>One note, with what is wrong in its review blocks.</summary>
+public record NoteDetail(int Id, string CourseCode, string Title, string Body, List<string> Tags, DateTime CreatedAt, DateTime UpdatedAt, List<CardProblem> CardProblems)
+{
+    public static NoteDetail Of(Note n) => new(n.Id, n.CourseCode, n.Title, n.Body, n.Tags, n.CreatedAt, n.UpdatedAt,
+        CardParser.Read(n.Body).Broken.Select(b => new CardProblem(b.Line, b.Problem)).ToList());
+}
+
+public record NoteSummary(int Id, string CourseCode, string Title, List<string> Tags, DateTime UpdatedAt, string Excerpt, int CardCount = 0);
 
 public static partial class NoteEndpoints
 {
@@ -99,12 +109,12 @@ public static partial class NoteEndpoints
                 notes = notes.Where(n => n.Title.Contains(needle, StringComparison.OrdinalIgnoreCase) || n.Body.Contains(needle, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            return notes.Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
+            return notes.Select(ToSummary);
         });
 
         group.MapGet("/{id:int}", async (int id, NoxynDbContext db) =>
             await db.Notes.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id) is { } note
-                ? Results.Ok(note)
+                ? Results.Ok(NoteDetail.Of(note))
                 : Results.NotFound());
 
         group.MapGet("/{id:int}/backlinks", async (int id, NoxynDbContext db) =>
@@ -121,7 +131,7 @@ public static partial class NoteEndpoints
             var linking = candidates
                 .Where(n => WikiLinkPattern().Matches(n.Body).Any(m => string.Equals(m.Groups[1].Value.Trim(), wanted, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(n => n.UpdatedAt).ThenByDescending(n => n.Id)
-                .Select(n => new NoteSummary(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body)));
+                .Select(ToSummary);
             return Results.Ok(linking);
         });
 
@@ -140,7 +150,7 @@ public static partial class NoteEndpoints
             await db.SaveChangesAsync();
             await CardSync.SyncAsync(db, note, now);
             await db.SaveChangesAsync();
-            return Results.Created($"/api/notes/{note.Id}", note);
+            return Results.Created($"/api/notes/{note.Id}", NoteDetail.Of(note));
         });
 
         group.MapPut("/{id:int}", async (int id, NoteInput input, NoxynDbContext db, TimeProvider clock) =>
@@ -161,7 +171,7 @@ public static partial class NoteEndpoints
             note.UpdatedAt = clock.GetUtcNow().UtcDateTime;
             await CardSync.SyncAsync(db, note, note.UpdatedAt);
             await db.SaveChangesAsync();
-            return Results.Ok(note);
+            return Results.Ok(NoteDetail.Of(note));
         });
 
         group.MapDelete("/{id:int}", async (int id, NoxynDbContext db) =>
@@ -177,6 +187,9 @@ public static partial class NoteEndpoints
             return Results.NoContent();
         });
     }
+
+    private static NoteSummary ToSummary(Note n)
+        => new(n.Id, n.CourseCode, n.Title, n.Tags, n.UpdatedAt, MakeExcerpt(n.Body), CardParser.Parse(n.Body).Count);
 
     private static async Task<Validator> ValidateAsync(NoxynDbContext db, NoteInput input)
     {

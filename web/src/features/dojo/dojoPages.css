@@ -1,0 +1,27 @@
+/*
+ * What the Dojo and Career pages need that noxyn.css does not have. Their look comes from noxyn.css.
+ */
+
+/* The redesign's pages set their own room: take back base.css's padding for pages not rebuilt yet. */
+#main > #app:is([data-r='dojo'], [data-r='career']) { max-width: none; margin: 0; padding: 0; }
+
+/* A dialog's body, spaced like the new-task one, and its long lists. */
+.djm { display: grid; gap: 18px; padding: 24px; }
+.djm > .sec { margin: 0; align-items: center; }
+.djm > .sec h2 { flex: 1; }
+.djm .ib { height: 36px; margin-right: -12px; }
+.djm li p { margin: 2px 0 0; }
+.djm .task { align-items: center; flex-wrap: wrap; }
+.djm .task > div { min-width: 220px; }
+.djm blockquote { margin: 0; }
+.djm pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.djm fieldset { border: 0; margin: 0; padding: 0; }
+
+/* The last 26 weeks, in the drawing fills. */
+.dj-heat { display: flex; gap: 2px; }
+.dj-heat > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; max-width: 16px; }
+.dj-heat i { display: block; aspect-ratio: 1; border-radius: 1px; background: var(--f0); }
+.dj-heat i.none { background: none; }
+.dj-heat i.n1 { background: var(--f2); }
+.dj-heat i.n2 { background: var(--f3); }
+.dj-heat i.n3 { background: var(--f4); }

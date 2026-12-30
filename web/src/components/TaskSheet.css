@@ -1,0 +1,39 @@
+/* Only what the prototype's dialog has no rules for. Everything else is #nt in noxyn.css. */
+
+/* noxyn.css pins the footer 24px below the edge, which cuts its padding off once "More" makes the dialog scroll. */
+#nt footer {
+  bottom: 0;
+}
+
+#nt .ntless {
+  margin-left: auto;
+}
+
+#nt .ntbad {
+  color: var(--danger);
+}
+
+.ntmore {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.ntmore > .field,
+.ntmore > label.fld {
+  justify-self: stretch;
+}
+
+.ntpresets {
+  display: flex;
+  gap: 16px;
+}
+
+/* The grid's columns follow the months of the series; the prototype's are fixed to March to June. */
+@media (min-width: 761px) {
+  #nt .repgrid {
+    grid-template-columns: var(--cols);
+  }
+}

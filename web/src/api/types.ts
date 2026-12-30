@@ -67,6 +67,8 @@ export interface TaskSeriesInput extends Omit<TaskInput, 'dueAt' | 'plannedStart
   time: string
   startDate: string
   endDate: string
+  /** Dates of the series to leave out. */
+  excludeDates?: string[]
 }
 
 /** Which occurrences of a series an edit or delete applies to. */
@@ -101,12 +103,21 @@ export interface NoteSummary {
   tags: string[]
   updatedAt: string
   excerpt: string // at most 160 chars of plain text
+  cardCount?: number
+}
+
+/** Why a ```review block in a note is not a card. `line` counts from 1. */
+export interface CardProblem {
+  line: number
+  problem: string
 }
 
 /** body is Markdown */
 export interface Note extends Omit<NoteSummary, 'excerpt'> {
   body: string
   createdAt: string
+  /** Sent with a single note (GET, POST and PUT), not with lists. */
+  cardProblems?: CardProblem[]
 }
 
 /** title 1-200 chars */
@@ -161,6 +172,14 @@ export interface RestoreCounts {
   /** Null when the file is from before Dojo: then Dojo and Career stay as they are. */
   dojoCheckIns: number | null
   careerProgress: number | null
+  /** Null or absent when the file is from before Files: then the list of files stays as it is. */
+  files?: number | null
+  highlights?: number | null
+  /** Listed files whose copy is not on this computer: a backup holds the list, not the files. */
+  filesWithoutCopy?: number | null
+  /** Null or absent when the file is from before absences/course links: then they stay as they are. */
+  absences?: number | null
+  courseLinks?: number | null
 }
 
 /** POST /api/restore: what was restored and the backup file made just before. */
@@ -180,6 +199,10 @@ export interface ValidationProblemDetails {
 
 /** A flashcard parsed from a note's Q:/A: pair. Box is the Leitner box 1-5. */
 export interface ReviewCard {
+  /** "code" and "trace" come from ```review blocks in a note; their question is in `payload`. */
+  kind?: 'card' | 'trace' | 'code'
+  /** JSON; null for a plain card. */
+  payload?: string | null
   cardKey: string
   noteId: number
   noteTitle: string
@@ -193,7 +216,13 @@ export interface ReviewCard {
 export interface ReviewStats {
   total: number
   byCourse: { courseCode: string; due: number }[]
+  /** All cards in each Leitner box, 1 to 5. */
+  boxes?: number[]
   nextDueAt: string | null
+  /** Cards due on each of the next 14 Manila days, index 0 = tomorrow. */
+  coming?: number[]
+  /** How many code and trace questions there are, due or not. */
+  questions?: number
 }
 
 export type ReviewResult = 'again' | 'good'

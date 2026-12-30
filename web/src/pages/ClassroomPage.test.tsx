@@ -1,30 +1,33 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../api/hooks'
 import { ToastProvider } from '../components/ui'
-import { groupByCourse } from '../features/classroom/group'
 import { ClassroomPage } from './ClassroomPage'
 
-
 const coursework = [
-  { id: 'c1', courseCode: 'CMSC 127', title: 'ER diagram', dueAt: '2026-03-06T15:59:00Z', state: 'assigned', sample: true },
-  { id: 'c2', courseCode: 'CMSC 141', title: 'DFA set', dueAt: null, state: 'graded', sample: true },
+  { id: 'c1', courseCode: 'CMSC 127', title: 'ER diagram', dueAt: '2027-03-19T15:59:00Z', state: 'assigned', sample: true },
+  { id: 'c2', courseCode: 'CMSC 133', title: 'Lab 4 report', dueAt: '2027-03-08T02:41:00Z', state: 'turned_in', sample: true },
+  { id: 'c3', courseCode: 'MATH 10', title: 'Quiz 2', dueAt: null, state: 'graded', sample: true },
 ]
-const announcements = [{ id: 'a1', courseCode: 'CMSC 127', text: 'Quiz on Friday', postedAt: '2026-03-01T02:00:00Z', sample: true }]
+const announcements = [{ id: 'a1', courseCode: 'CMSC 133', text: 'Bring the handout', postedAt: '2027-03-08T00:00:00Z', sample: true }]
+let posts: unknown[] = []
+let failAdd = false
 
-function setup() {
+function setup(path = '/classroom') {
   const fetchMock = vi.fn((url: string, init?: RequestInit) => {
-    if (url === '/api/tasks' && init?.method === 'POST') return Promise.resolve(Response.json({ id: 1 }, { status: 201 }))
-    const body = url.endsWith('/status') ? { connected: false, mode: 'sample' } : url.endsWith('/coursework') ? coursework : url.endsWith('/announcements') ? announcements : []
-    return Promise.resolve(Response.json(body))
+    if (init?.method === 'POST') {
+      posts.push({ url, body: JSON.parse(init.body as string) })
+      return Promise.resolve(failAdd ? Response.json({}, { status: 500 }) : Response.json({ id: 1 }, { status: 201 }))
+    }
+    return Promise.resolve(Response.json(url.endsWith('/coursework') ? coursework : announcements))
   })
   vi.stubGlobal('fetch', fetchMock)
   render(
     <QueryClientProvider client={createQueryClient(false)}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>
         <ToastProvider>
           <ClassroomPage />
         </ToastProvider>
@@ -34,46 +37,64 @@ function setup() {
   return fetchMock
 }
 
-afterEach(() => vi.unstubAllGlobals())
-
-describe('ClassroomPage', () => {
-  it('explains that Classroom is not connected and badges every item as Sample', async () => {
-    const fetchMock = setup()
-    expect(screen.getByRole('heading', { name: 'Not connected' })).toBeInTheDocument()
-    expect(screen.getByText(/read-only/)).toBeInTheDocument()
-    expect(screen.getByText('docs/specs/m0-classroom-spike.md')).toBeInTheDocument()
-    await screen.findByText('ER diagram')
-    await screen.findByText('Quiz on Friday')
-    expect(screen.getAllByText('Sample')).toHaveLength(3)
-    expect(screen.getByText('Due Fri, Mar 6, 11:59 PM')).toBeInTheDocument()
-    expect(screen.getByText('No due date')).toBeInTheDocument()
-    for (const [url] of fetchMock.mock.calls) expect(String(url).startsWith('/api/')).toBe(true)
-  })
-
-  it('Add as task creates a manual assignment and shows a toast', async () => {
-    const user = userEvent.setup({ delay: null })
-    const fetchMock = setup()
-    const row = (await screen.findByText('ER diagram')).closest('li')!
-    await user.click(within(row).getByRole('button', { name: /Add "ER diagram" as task/ }))
-
-    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
-    expect(post?.[0]).toBe('/api/tasks')
-    expect(JSON.parse(post![1]!.body as string)).toEqual({
-      title: 'ER diagram',
-      courseCode: 'CMSC 127',
-      dueAt: '2026-03-06T15:59:00Z',
-      type: 'assignment',
-      priority: 'normal',
-    })
-    expect(await screen.findByText('Added "ER diagram" as a task')).toBeInTheDocument()
-    expect(within(row).getByRole('button')).toBeDisabled()
-  })
+beforeEach(() => {
+  posts = []
+  failAdd = false
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2027-03-08T05:10:00Z'))
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
-describe('groupByCourse', () => {
-  it('groups in first-seen order', () => {
-    const g = groupByCourse([{ courseCode: 'B', n: 1 }, { courseCode: 'A', n: 2 }, { courseCode: 'B', n: 3 }])
-    expect(g.map((x) => x.courseCode)).toEqual(['B', 'A'])
-    expect(g[0].items.map((i) => i.n)).toEqual([1, 3])
+describe('ClassroomPage', () => {
+  it('says it is not connected and shows no data of its own', async () => {
+    const fetchMock = setup()
+    expect(screen.getByRole('heading', { name: 'Your deadlines live in another tab.' })).toBeInTheDocument()
+    expect(screen.getByText(/never turn anything in/)).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('Connect Classroom says it is not built yet and shows the sample, labelled; Disconnect goes back', async () => {
+    const user = userEvent.setup()
+    const fetchMock = setup()
+    await act(() => new Promise((done) => setTimeout(done, 500)))
+    await user.click(screen.getByRole('button', { name: 'Connect Classroom' }))
+    expect(await screen.findByText('Classroom is not built yet')).toBeInTheDocument()
+    expect(await screen.findByText('sample data, read-only')).toBeInTheDocument()
+    const row = (await screen.findByText('ER diagram')).closest('li')!
+    expect(within(row).getByText('CMSC 127, Fri 19 Mar')).toBeInTheDocument()
+    expect(screen.getByText('CMSC 133, today, 10:41')).toBeInTheDocument()
+    expect(screen.getByText('turned in')).toBeInTheDocument()
+    expect(screen.getByText('returned')).toBeInTheDocument()
+    expect(await screen.findByText('Bring the handout')).toBeInTheDocument()
+    expect(screen.getByText('this morning')).toBeInTheDocument()
+    for (const [url] of fetchMock.mock.calls) expect(String(url).startsWith('/api/classroom/')).toBe(true)
+    await user.click(screen.getByRole('button', { name: 'Disconnect' }))
+    expect(screen.getByRole('button', { name: 'Connect Classroom' })).toBeInTheDocument()
+  })
+
+  it('Add as task creates an assignment once and the button says Added', async () => {
+    const user = userEvent.setup()
+    setup('/classroom?sample')
+    const row = (await screen.findByText('ER diagram')).closest('li')!
+    await user.click(within(row).getByRole('button', { name: 'Add "ER diagram" as task' }))
+    await waitFor(() => expect(within(row).getByRole('button')).toHaveTextContent('Added'))
+    expect(within(row).getByRole('button')).toBeDisabled()
+    expect(posts).toEqual([
+      { url: '/api/tasks', body: { title: 'ER diagram', courseCode: 'CMSC 127', dueAt: '2027-03-19T15:59:00Z', type: 'assignment', priority: 'normal' } },
+    ])
+  })
+
+  it('says so when adding fails, and the button can be pressed again', async () => {
+    failAdd = true
+    const user = userEvent.setup()
+    setup('/classroom?sample')
+    const row = (await screen.findByText('ER diagram')).closest('li')!
+    await user.click(within(row).getByRole('button'))
+    expect(await screen.findByText('That did not save')).toBeInTheDocument()
+    expect(within(row).getByRole('button')).toHaveTextContent('Add as task')
+    expect(within(row).getByRole('button')).toBeEnabled()
   })
 })

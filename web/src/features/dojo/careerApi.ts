@@ -54,12 +54,6 @@ export const KINDS: Record<CareerItem['kind'], string> = { cert: 'Certification'
 
 export const CREDENTIALS: Record<CareerItem['credential'], string> = { exam: 'Exam', badge: 'Badge', certificate: 'Certificate', none: 'No credential' }
 
-export const STATUSES: { value: CareerStatus; label: string }[] = [
-  { value: 'planned', label: 'Planned' },
-  { value: 'in-progress', label: 'In progress' },
-  { value: 'earned', label: 'Earned' },
-]
-
 export function useCareerItems(filters: { track?: string; cost?: string; level?: string }) {
   return useQuery({ queryKey: [...dojoKey, 'career', filters], queryFn: () => api<CareerItemView[]>(`/dojo/career/items${queryString(filters)}`) })
 }

@@ -110,9 +110,10 @@ public static class TaskEndpoints
                 foreach (var next in followers)
                 {
                     var due = TaskSeriesEndpoints.ToUtc(TaskSeriesEndpoints.ManilaDate(next.DueAt!.Value), time);
-                    var planned = next.PlannedStartAt; // each occurrence keeps its own planned start
+                    var (planned, estimate) = (next.PlannedStartAt, next.EstimateMinutes); // each occurrence keeps its own
                     Apply(next, input);
                     next.PlannedStartAt = planned;
+                    next.EstimateMinutes = estimate;
                     next.DueAt = due;
                     next.UpdatedAt = now;
                 }
