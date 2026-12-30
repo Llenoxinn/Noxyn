@@ -81,7 +81,7 @@ export function Menu() {
       <footer className="mfoot">
         {import.meta.env.DEV && <Link to="/dev/system">Design system</Link>}
         <span />
-        {week && <small>{`${SEMESTER_NAME}, week ${week.week} of ${week.total}`}</small>}
+        {week && <small>{`${semester.data?.name || SEMESTER_NAME}, week ${week.week} of ${week.total}`}</small>}
       </footer>
     </>
   )

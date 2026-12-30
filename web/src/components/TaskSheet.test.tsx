@@ -157,6 +157,13 @@ describe('TaskSheet', () => {
     expect(posts[0]).toMatchObject({ method: 'PUT', url: '/api/tasks/7?scope=later', body: { title: 'Lab report v2' } })
   })
 
+  it('preselects "this and later" when the owner chose that habit', () => {
+    localStorage.setItem('nx-series', '"later"')
+    setup(seriesTask)
+    expect(screen.getByRole('radio', { name: 'This and later' })).toBeChecked()
+    localStorage.removeItem('nx-series')
+  })
+
   it('editing this task only saves without a scope', async () => {
     const user = userEvent.setup()
     setup(seriesTask)

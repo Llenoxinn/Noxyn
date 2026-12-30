@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import { useSlipHost } from '../components/ui/toastContext'
 import { toManila } from '../lib/dates'
-import { Sound } from '../lib/sound'
+import { Sound, subscribeSound } from '../lib/sound'
 import { PlusIcon, SearchIcon, SoundIcon, TabIcon } from '../nx/icons'
 import type { TabId } from '../nx/icons'
 import { Logo } from '../nx/Logo'
@@ -22,13 +22,12 @@ export function Bar({ place, menuOpen, onMenu, onSearch, onNewTask }: BarProps) 
   const due = useDueCount()
   const day = toManila(useNow()).getDate()
   const slipHost = useSlipHost()
-  const [sound, setSound] = useState(Sound.on)
+  const sound = useSyncExternalStore(subscribeSound, () => Sound.on)
 
   function toggleSound() {
     Sound.on = !Sound.on
     Sound.save()
     Sound.play('done')
-    setSound(Sound.on)
   }
 
   return (

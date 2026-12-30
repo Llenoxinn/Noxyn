@@ -7,15 +7,18 @@ import { FocusPill } from '../features/focus/FocusPill'
 import { FocusTimerProvider } from '../features/focus/FocusTimerProvider'
 import { useFocusCommands } from '../features/focus/useFocusCommands'
 import { useNoteCommands } from '../features/notes/useNoteCommands'
+import { useCourseLooks } from '../features/settings/useCourseLooks'
 import { Sound } from '../lib/sound'
 import { THEMES, saveTheme } from '../lib/theme'
 import { Loading } from '../nx/icons'
+import { Asleep } from './Asleep'
 import { Bar, SectionTabs } from './Bar'
 import { CommandsProvider } from './commands'
 import { useRegisterCommands } from './commandsRegistry'
 import type { Command } from './commandsRegistry'
 import { Menu } from './Menu'
 import { routeOf } from './nav'
+import { PageGuard } from './PageGuard'
 import { Search } from './Search'
 import { ShellContext } from './ShellContext'
 import type { ShellActions } from './ShellContext'
@@ -38,6 +41,7 @@ function ShellInner() {
   const navigate = useNavigate()
   const { pathname, page } = usePageTransition()
   const { route, place } = routeOf(pathname)
+  useCourseLooks()
   const [taskSheetOpen, setTaskSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -129,9 +133,13 @@ function ShellInner() {
       <FocusPill />
       <main id="main" tabIndex={-1}>
         <div id="app" data-r={route}>
-          <Suspense fallback={<Loading />}>
-            <div key={pathname}>{page}</div>
-          </Suspense>
+          <Asleep>
+            <Suspense fallback={<Loading />}>
+              <div key={pathname}>
+                <PageGuard>{page}</PageGuard>
+              </div>
+            </Suspense>
+          </Asleep>
         </div>
       </main>
 

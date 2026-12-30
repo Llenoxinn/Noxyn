@@ -7,6 +7,7 @@ import { ApiError, api } from '../api/client'
 import type { Priority, TaskInput, TaskItem, TaskScope, TaskType } from '../api/types'
 import { Badge, Button, Checkbox, CourseDot, Input, SegmentedControl, Select, Sheet, Textarea, useToast } from './ui'
 import { formatDue } from '../features/tasks/due'
+import { readSeries } from '../features/settings/habits'
 import { parseQuickAdd } from '../features/tasks/parseQuickAdd'
 import { fromManilaInputValue, toManilaInputValue } from '../lib/dates'
 import '../features/tasks/tasks.css'
@@ -72,7 +73,8 @@ function TaskForm({ task, onDone }: { task?: TaskItem; onDone: () => void }) {
   // Each series error belongs to one control: the due date, the end date or the day group.
   const [repeatError, setRepeatError] = useState<{ field: 'due' | 'until' | 'days'; message: string } | null>(null)
   const daysErrorId = useId()
-  const [scope, setScope] = useState<TaskScope>('one')
+  // Settings > habits can preselect the answer; the choice stays on the form.
+  const [scope, setScope] = useState<TaskScope>(() => (readSeries() === 'later' ? 'later' : 'one'))
   const inSeries = Boolean(task?.seriesId)
   const [now] = useState(() => new Date())
 

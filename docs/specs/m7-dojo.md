@@ -154,7 +154,7 @@ interface CareerItem {
 
 ## UI
 
-- Route `/dojo` (nav item "Dojo", shortcut `g d`, palette commands), plus a Today card and a Settings section.
+- Route `/dojo` (nav item "Dojo", shortcut `g d`, palette commands), plus a Today card and a Settings section. In Settings every tap saves at once; saves run in order, so the last tap wins.
 - The Today card has the mode picker and category override, then the day's items with link-out buttons (`target="_blank" rel="noopener noreferrer"`), check-in sheets and the reroll button.
 
 ## Tests (written first)

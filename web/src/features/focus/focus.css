@@ -60,10 +60,6 @@
 .focus-pill--paused { color: var(--text-muted); }
 .focus-pill__time { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.focus-week { display: flex; align-items: center; gap: var(--space-3); color: var(--text); text-decoration: none; }
-.focus-week:hover { text-decoration: none; }
-.focus-week__label { flex: 1; min-width: 0; color: var(--text-muted); }
-.focus-week__value { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   .focus-pill { transition: none; }

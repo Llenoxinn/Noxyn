@@ -308,8 +308,9 @@ export function useReviewDue(courseCode?: string) {
   })
 }
 
-export function useReviewStats() {
-  return useQuery({ queryKey: [...keys.review, 'stats'], queryFn: () => api<ReviewStats>('/review/stats') })
+export function useReviewStats(course?: string) {
+  const key = course ? [...keys.review, 'stats', course] : [...keys.review, 'stats']
+  return useQuery({ queryKey: key, queryFn: () => api<ReviewStats>(`/review/stats${queryString({ course })}`) })
 }
 
 export function useReviewCard() {

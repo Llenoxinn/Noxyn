@@ -7,6 +7,8 @@ import App from '../App'
 import { createQueryClient } from '../api/hooks'
 import type { Course } from '../api/types'
 import { ToastProvider } from '../components/ui'
+import { DEFAULT_MARKS, setCourseLooks } from '../design/courseLooks'
+import { MARKS } from '../design/marks'
 import { Sound } from '../lib/sound'
 
 const course = (code: string, title: string, type: Course['type'] = 'Major'): Course => ({ code, title, type, units: 3, credited: true })
@@ -70,7 +72,7 @@ describe('bar and section tabs', () => {
   it('hides the count when nothing is due', async () => {
     mockApi({ '/api/review/stats': { total: 3, byCourse: [], nextDueAt: null } })
     renderApp('/review')
-    await heading('Review')
+    await heading('Brain full. Go eat.')
     expect(within(main()).getByRole('link', { name: 'Study' }).querySelector('em')).toBeNull()
   })
 
@@ -143,6 +145,23 @@ describe('walk', () => {
 })
 
 describe('menu', () => {
+  it('uses the saved name of the semester in the menu', async () => {
+    mockApi({ '/api/semester': { startDate: '2027-01-19', endDate: '2027-06-01', name: 'Second Sem 2026' } })
+    vi.useFakeTimers({ now: new Date('2027-03-08T13:10:00+08:00'), shouldAdvanceTime: true })
+    renderApp()
+    fireEvent.click(screen.getByRole('button', { name: 'Noxyn menu' }))
+    expect(await within(menu()).findByText('Second Sem 2026, week 8 of 20')).toBeInTheDocument()
+  })
+
+  it('draws a course in its saved mark and colour everywhere, and back to the default for none', async () => {
+    mockApi({ '/api/courses': [{ ...courses[1], mark: 'book', color: '#5a7d00' }] })
+    renderApp()
+    await waitFor(() => expect(document.documentElement.style.getPropertyValue('--cmsc141')).toBe('#5a7d00'))
+    expect(MARKS.cmsc141).toEqual(DEFAULT_MARKS.book)
+    setCourseLooks([courses[1]])
+    expect(MARKS.cmsc141).toEqual(DEFAULT_MARKS.cmsc141)
+  })
+
   it('opens with four links, and picking one goes there and closes it', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-08T05:10:00Z') })
     mockApi()
@@ -209,7 +228,8 @@ describe('search', () => {
     await user.type(input, 'calen')
     expect(labels()).toEqual(['Calendar'])
     await user.keyboard('{Enter}')
-    expect(await heading('Calendar')).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'View' })).toBeInTheDocument()
+    expect(document.getElementById('app')).toHaveAttribute('data-r', 'calendar')
     expect(document.getElementById('dlg')).not.toHaveAttribute('open')
   })
 
@@ -298,7 +318,7 @@ describe('keyboard shortcuts', () => {
     input.focus()
     await user.keyboard('n?gk')
     expect(screen.queryByRole('dialog', { name: 'New task' })).not.toBeInTheDocument()
-    expect(await heading('Today')).toBeInTheDocument()
+    expect(document.getElementById('app')).toHaveAttribute('data-r', 'today')
     input.remove()
   })
 
@@ -313,9 +333,9 @@ describe('keyboard shortcuts', () => {
     await user.keyboard('gn')
     expect(await heading('Notes')).toBeInTheDocument()
     await user.keyboard('gr')
-    expect(await heading('Review')).toBeInTheDocument()
+    expect(await heading('Brain full. Go eat.')).toBeInTheDocument()
     await user.keyboard('gl')
-    expect(await heading('Page not found')).toBeInTheDocument() // Files is not built yet
+    expect(await heading('This page cut class.')).toBeInTheDocument() // Files is not built yet
     expect(document.getElementById('app')).toHaveAttribute('data-r', 'files')
   })
 

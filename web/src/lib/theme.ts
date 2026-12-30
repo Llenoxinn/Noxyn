@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { courseVars } from '../design/courseLooks'
 import { ACCENTS, THEME_HINTS, THEME_NAMES, inkOn, isDarkName, palette, readable } from '../design/themes'
 import type { ThemeName } from '../design/themes'
 
@@ -113,7 +114,7 @@ export function applyTheme(pref: ThemePreference, accent = readStoredAccent(), s
   const t = palette(name)
   const dark = isDarkName(name)
   if (suppressTransition) root.classList.add('theme-switching')
-  for (const [k, v] of Object.entries(t)) root.style.setProperty(`--${k}`, v)
+  for (const [k, v] of Object.entries({ ...t, ...courseVars(name) })) root.style.setProperty(`--${k}`, v)
   if (accent && HEX_RE.test(accent)) {
     const mix = (p: number, w: string) => `color-mix(in oklch, ${accent} ${p}%, ${w})`
     const safe = readable(accent, t, dark)

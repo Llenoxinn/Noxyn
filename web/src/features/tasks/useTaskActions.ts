@@ -46,12 +46,16 @@ export function useTaskActions() {
 
   async function reschedule(tasks: TaskItem[], dueAt: string, label: string) {
     const before = tasks.map((t) => latestTask(qc, t))
-    await Promise.all(before.map((t) => update.mutateAsync({ id: t.id, input: taskToInput(t, dueAt) })))
+    const results = await Promise.allSettled(before.map((t) => update.mutateAsync({ id: t.id, input: taskToInput(t, dueAt) })))
+    const moved = before.filter((_, i) => results[i].status === 'fulfilled')
+    if (!moved.length) return void toast({ message: 'That did not save', tone: 'danger' })
+    const lost = before.length - moved.length
+    const what = moved.length === 1 ? `Moved "${moved[0].title}" to ${label}` : `Moved ${moved.length} tasks to ${label}`
     toast({
-      message: tasks.length === 1 ? `Moved "${tasks[0].title}" to ${label}` : `Moved ${tasks.length} tasks to ${label}`,
+      message: lost ? `${what}. ${lost} did not save` : what,
       action: {
         label: 'Undo',
-        onClick: () => before.forEach((t) => update.mutate({ id: t.id, input: taskToInput(latestTask(qc, t), t.dueAt) })),
+        onClick: () => moved.forEach((t) => update.mutate({ id: t.id, input: taskToInput(latestTask(qc, t), t.dueAt) })),
       },
     })
   }

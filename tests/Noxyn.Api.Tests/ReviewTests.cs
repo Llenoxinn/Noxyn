@@ -130,6 +130,23 @@ public class ReviewTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Stats_count_the_cards_in_each_of_the_five_boxes()
+    {
+        await NewNote("ARTS 1", "Q: box one?\nA: yes\n\nQ: box two?\nA: yes", "boxes");
+        var before = await Boxes();
+        var key = (await Due("ARTS 1")).First(c => c.GetProperty("question").GetString() == "box two?").GetProperty("cardKey").GetString();
+        await _client.PostAsJsonAsync($"/api/review/{key}", new { result = "good" });
+
+        var after = await Boxes();
+        Assert.Equal(5, after.Count);
+        Assert.Equal(before[0] - 1, after[0]);
+        Assert.Equal(before[1] + 1, after[1]);
+
+        async Task<List<int>> Boxes() => (await _client.GetFromJsonAsync<JsonElement>("/api/review/stats"))
+            .GetProperty("boxes").EnumerateArray().Select(b => b.GetInt32()).ToList();
+    }
+
+    [Fact]
     public async Task Export_includes_review_cards()
     {
         await NewNote("ARTS 1", "Q: exported?\nA: yes", "exp");

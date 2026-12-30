@@ -1,10 +1,10 @@
 import { useSearchParams } from 'react-router'
-import { useCourses, useReviewDue, useReviewStats } from '../api/hooks'
-import { PageHeader } from '../components/PageHeader'
-import { EmptyState, Select, Skeleton } from '../components/ui'
+import { useReviewDue, useReviewStats } from '../api/hooks'
 import { ReviewSession } from '../features/review/ReviewSession'
-import { formatManila } from '../lib/dates'
-import '../features/review/review.css'
+import { Loading } from '../nx/icons'
+import { State } from '../nx/State'
+
+const NONE = { total: 0, byCourse: [], nextDueAt: null }
 
 /** /review?course=CMSC%20141. Works through a snapshot of the cards due now. */
 export function ReviewPage() {
@@ -12,48 +12,21 @@ export function ReviewPage() {
   const course = params.get('course') ?? ''
   const due = useReviewDue(course || undefined)
   const stats = useReviewStats()
-  const courses = useCourses()
+  const narrowed = useReviewStats(course || undefined)
 
-  const dueByCourse = new Map((stats.data?.byCourse ?? []).map((c) => [c.courseCode, c.due]))
-  const courseList = Array.isArray(courses.data) ? courses.data : []
-
-  function pickCourse(code: string) {
-    setParams(code ? { course: code } : {}, { replace: true })
-  }
-
+  if (due.isError) return <State kind="asleep" on={[() => void due.refetch()]} />
+  // Not from the cache: cards answered on the last visit must not be asked again.
+  if (!due.data || !due.isFetchedAfterMount) return <Loading />
   return (
-    <>
-      <PageHeader
-        title="Review"
-        subtitle="Flashcards from the Q: and A: lines in your notes"
-        actions={
-          <Select label="Course" value={course} onChange={(e) => pickCourse(e.target.value)}>
-            <option value="">All courses</option>
-            {courseList.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.code} ({dueByCourse.get(c.code) ?? 0} due)
-              </option>
-            ))}
-          </Select>
-        }
-      />
-      {due.isPending ? (
-        <Skeleton height="12rem" />
-      ) : due.isError ? (
-        <EmptyState title="Could not load cards" description="Check that the local API is running, then reload." />
-      ) : !Array.isArray(due.data) || due.data.length === 0 ? (
-        <EmptyState
-          title="Nothing due"
-          description={
-            stats.data?.nextDueAt
-              ? `Next review ${formatManila(stats.data.nextDueAt, 'EEE, MMM d')}.`
-              : 'Write Q: and A: lines in a note and they become cards.'
-          }
-        />
-      ) : (
-        // The key restarts the session when the course filter changes; later refetches never reshuffle it.
-        <ReviewSession key={course} cards={due.data} nextDueAt={stats.data?.nextDueAt ?? null} />
-      )}
-    </>
+    // The key restarts the session when the course changes; later refetches never reshuffle it.
+    <ReviewSession
+      key={course}
+      cards={Array.isArray(due.data) ? due.data : []}
+      stats={stats.data}
+      // Without the numbers the cards can still be worked through, so a failure only empties the drawings.
+      counts={narrowed.isError ? NONE : narrowed.data}
+      course={course}
+      onCourse={(code) => setParams(code ? { course: code } : {}, { replace: true })}
+    />
   )
 }
