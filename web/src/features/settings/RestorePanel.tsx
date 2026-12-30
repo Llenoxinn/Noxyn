@@ -20,6 +20,8 @@ export function describeCounts(c: RestoreCounts): string {
     part(c.focus, 'focus session', 'focus sessions'),
     ...(c.dojoCheckIns === null ? [] : [part(c.dojoCheckIns, 'Dojo check-in', 'Dojo check-ins')]),
     ...(c.careerProgress === null ? [] : [part(c.careerProgress, 'Career item with progress', 'Career items with progress')]),
+    ...(c.files == null ? [] : [part(c.files, 'file in the list', 'files in the list') + (c.filesWithoutCopy ? ` (${c.filesWithoutCopy} without a copy on this computer)` : '')]),
+    ...(c.highlights == null ? [] : [part(c.highlights, 'highlight', 'highlights')]),
   ].join(', ')
 }
 
@@ -160,6 +162,8 @@ export function RestorePanel() {
             {preview.data!.dojoCheckIns === null
               ? `Restoring replaces your current ${inWords(replaced(file.data))}. This file is from before Dojo, so Dojo and Career stay as they are.`
               : `Restoring replaces your current ${inWords([...replaced(file.data), ...DOJO_REPLACED])}.`}{' '}
+            {preview.data!.files != null &&
+              'The list of files and the highlights are replaced too. A backup holds the list of files, not the files. A listed file without its copy says it moved, until you point to it again or take it off the shelf. '}
             Course codes and titles stay as they are; their marks and colours come from the file, if it has them. A copy of today is saved first.
           </p>
           <div className="acts">

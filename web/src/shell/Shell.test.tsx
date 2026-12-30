@@ -335,7 +335,7 @@ describe('keyboard shortcuts', () => {
     await user.keyboard('gr')
     expect(await heading('Brain full. Go eat.')).toBeInTheDocument()
     await user.keyboard('gl')
-    expect(await heading('This page cut class.')).toBeInTheDocument() // Files is not built yet
+    expect(await screen.findByRole('heading', { name: 'Your modules are still in the portal.' })).toBeInTheDocument()
     expect(document.getElementById('app')).toHaveAttribute('data-r', 'files')
   })
 

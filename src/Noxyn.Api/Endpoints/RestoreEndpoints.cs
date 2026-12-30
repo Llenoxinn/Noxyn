@@ -7,6 +7,7 @@ using Noxyn.Api.Data;
 using Noxyn.Api.Dojo;
 using Noxyn.Api.Dojo.Endpoints;
 using Noxyn.Api.Domain;
+using Noxyn.Api.Files;
 using Noxyn.Api.Review;
 
 namespace Noxyn.Api.Endpoints;
@@ -30,7 +31,9 @@ public sealed record ExportFile(
     List<DojoSettings>? DojoSettings = null,
     List<DojoDeadLink>? DojoDeadLinks = null,
     List<CareerItem>? CareerItems = null,
-    List<CareerProgress>? CareerProgress = null);
+    List<CareerProgress>? CareerProgress = null,
+    List<StoredFile>? Files = null,
+    List<FileHighlight>? Highlights = null);
 
 // System.Text.Json calls a setter only when the key is in the file, so these two shapes can tell "absent" (a file from
 // before the field: keep the current value) from null (back to the default).
@@ -80,8 +83,12 @@ public sealed class RestoreSemester
     public bool HasName { get; private init; }
 }
 
-/// <summary>DojoCheckIns and CareerProgress are null when the file has no Dojo part, because then Dojo stays as it is.</summary>
-public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress);
+/// <summary>
+/// DojoCheckIns and CareerProgress are null when the file has no Dojo part, because then Dojo stays as it is; Files,
+/// Highlights and FilesWithoutCopy likewise for a file from before Files. A backup holds the list of files, not the
+/// files: FilesWithoutCopy counts the listed ones whose copy is not on this computer.
+/// </summary>
+public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress, int? Files, int? Highlights, int? FilesWithoutCopy);
 
 /// <summary>The Dojo and Career rows a restore writes back.</summary>
 internal sealed record DojoPart(
@@ -118,14 +125,14 @@ public static class RestoreEndpoints
     public static void MapRestoreEndpoints(this IEndpointRouteBuilder app)
     {
         // Checks the file and counts what it holds. Changes nothing.
-        app.MapPost("/api/restore/preview", async (ExportFile file, NoxynDbContext db) =>
+        app.MapPost("/api/restore/preview", async (ExportFile file, NoxynDbContext db, FileStore store) =>
         {
             var v = await ValidateAsync(file, db);
-            return v.IsValid ? Results.Ok(Count(file)) : v.ToResult();
+            return v.IsValid ? Results.Ok(Count(file, store)) : v.ToResult();
         });
 
         // Backs up the database, then replaces tasks, schedule, notes, review cards, focus sessions, the semester, Dojo and Career in one transaction.
-        app.MapPost("/api/restore", async (ExportFile file, NoxynDbContext db, DatabaseBackup backup, TimeProvider clock) =>
+        app.MapPost("/api/restore", async (ExportFile file, NoxynDbContext db, DatabaseBackup backup, TimeProvider clock, FileStore store) =>
         {
             var v = await ValidateAsync(file, db);
             if (!v.IsValid)
@@ -156,6 +163,15 @@ public static class RestoreEndpoints
                 s.TaskId = null;
             }
 
+            // An export from before Files has no list, so the current one stays. Copies on disk are never removed here.
+            if (file.Files is not null)
+            {
+                await db.Highlights.ExecuteDeleteAsync();
+                await db.Files.ExecuteDeleteAsync();
+                db.Files.AddRange(file.Files);
+                db.Highlights.AddRange(file.Highlights!);
+            }
+
             var courses = await db.Courses.Where(c => c.Type != CourseType.Practice).ToDictionaryAsync(c => c.Code);
             foreach (var c in file.Courses!)
             {
@@ -184,12 +200,70 @@ public static class RestoreEndpoints
             await CardSync.SyncAllAsync(db, clock.GetUtcNow().UtcDateTime);
             await tx.CommitAsync();
 
-            return Results.Ok(new { restored = Count(file), backup = Path.GetFileName(backupFile) });
+            return Results.Ok(new { restored = Count(file, store), backup = Path.GetFileName(backupFile) });
         });
     }
 
-    private static RestoreCounts Count(ExportFile f)
-        => new(f.Tasks!.Count, f.Schedule!.Count, f.Notes!.Count, f.ReviewCards!.Count, f.Focus!.Count, f.DojoCheckIns?.Count, f.CareerProgress?.Count);
+    private static RestoreCounts Count(ExportFile f, FileStore store)
+        => new(f.Tasks!.Count, f.Schedule!.Count, f.Notes!.Count, f.ReviewCards!.Count, f.Focus!.Count, f.DojoCheckIns?.Count, f.CareerProgress?.Count,
+            f.Files?.Count, f.Highlights?.Count, f.Files?.Count(x => !store.Exists(x)));
+
+    /// <summary>
+    /// Both lists or neither. A stored name has to be one the server makes, with the extension of its kind: it becomes
+    /// a path that gets read, deleted and opened.
+    /// </summary>
+    private static void ValidateFiles(Validator v, ExportFile f, HashSet<string> codes)
+    {
+        if (f.Files is null && f.Highlights is null)
+        {
+            return;
+        }
+
+        if (f.Files is null || f.Highlights is null || f.Files.Contains(null!) || f.Highlights.Contains(null!))
+        {
+            v.Add("file", "The Files part is incomplete: it needs files and highlights, or neither.");
+            return;
+        }
+
+        static bool Unique<T>(IEnumerable<T> values, int count) => values.Distinct().Count() == count;
+
+        if (f.Files.Any(x => x.Id <= 0) || !Unique(f.Files.Select(x => x.Id), f.Files.Count) || !Unique(f.Files.Select(x => x.StoredName), f.Files.Count))
+        {
+            v.Add("file", "File ids and stored names must be filled in and unique.");
+        }
+
+        if (f.Highlights.Any(h => h.Id <= 0) || !Unique(f.Highlights.Select(h => h.Id), f.Highlights.Count))
+        {
+            v.Add("file", "Highlight ids must be positive and unique.");
+        }
+
+        foreach (var x in f.Files)
+        {
+            if (x.CourseCode is null || !codes.Contains(x.CourseCode))
+            {
+                v.Add("file", $"File {x.Id} has an unknown course code '{x.CourseCode}'.");
+            }
+
+            if (!FileStore.Kinds.Contains(x.Kind) || !FileStore.IsStoredName(x.StoredName, x.Kind))
+            {
+                v.Add("file", $"File {x.Id} does not name a copy Noxyn could have made.");
+            }
+
+            if (string.IsNullOrWhiteSpace(x.Name) || x.Name.Length > FileEndpoints.MaxName || x.Week is < 1 or > FileEndpoints.MaxWeek || x.PageCount < 1 || x.CurrentPage < 0 || x.Size < 0)
+            {
+                v.Add("file", $"File {x.Id} has a name, week, page or size that is not valid.");
+            }
+        }
+
+        var ids = f.Files.Select(x => x.Id).ToHashSet();
+        foreach (var h in f.Highlights)
+        {
+            if (!ids.Contains(h.FileId) || h.Page < 1 || string.IsNullOrEmpty(h.Text) || h.Text.Length > FileEndpoints.MaxHighlight || !FileEndpoints.ValidPosition(h.Position))
+            {
+                v.Add("file", $"Highlight {h.Id} is not valid or points at a file that is not in the export.");
+            }
+        }
+    }
 
     /// <summary>
     /// Writes the Dojo rows back. The caller has already cleared days, check-ins, dead links, settings and progress.
@@ -495,6 +569,7 @@ public static class RestoreEndpoints
         }
 
         v.MaxLength("file", "The semester name", f.Semester?.Name?.Trim(), SemesterEndpoints.MaxName);
+        ValidateFiles(v, f, codes);
 
         return v;
     }

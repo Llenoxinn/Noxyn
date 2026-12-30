@@ -112,6 +112,22 @@ describe('RestorePanel', () => {
     expect(screen.getAllByText('same as now').length).toBeGreaterThan(0)
   })
 
+  it('says the file list and highlights are replaced when the file has them', async () => {
+    let preview: object = { ...counts, files: 2, highlights: 1, filesWithoutCopy: 0 }
+    stubFetch({ '/api/restore/preview': () => Response.json(preview) })
+    const user = userEvent.setup()
+    renderPanel()
+
+    await user.upload(screen.getByLabelText('Export file'), exportFile())
+    expect(await screen.findByText(/The list of files and the highlights are replaced too\./)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    preview = counts
+    await user.upload(screen.getByLabelText('Export file'), exportFile())
+    await screen.findByRole('button', { name: 'Replace with this file' })
+    expect(screen.queryByText(/highlights are replaced/)).not.toBeInTheDocument()
+  })
+
   it('cancel restores nothing', async () => {
     const fetchMock = stubFetch({ '/api/restore/preview': () => Response.json(counts) })
     const user = userEvent.setup()

@@ -171,6 +171,11 @@ export interface RestoreCounts {
   /** Null when the file is from before Dojo: then Dojo and Career stay as they are. */
   dojoCheckIns: number | null
   careerProgress: number | null
+  /** Null or absent when the file is from before Files: then the list of files stays as it is. */
+  files?: number | null
+  highlights?: number | null
+  /** Listed files whose copy is not on this computer: a backup holds the list, not the files. */
+  filesWithoutCopy?: number | null
 }
 
 /** POST /api/restore: what was restored and the backup file made just before. */

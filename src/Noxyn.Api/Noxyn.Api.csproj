@@ -17,6 +17,8 @@
   <ItemGroup>
     <!-- Dojo seed data is copied next to the assembly, so dev, tests and publish read the same files. -->
     <Content Update="Dojo/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Windows' PDF renderer and text reader, run from beside the assembly. -->
+    <None Update="Files/noxyn-pdf.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

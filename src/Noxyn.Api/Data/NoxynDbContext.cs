@@ -21,6 +21,8 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
     public DbSet<DojoDeadLink> DojoDeadLinks => Set<DojoDeadLink>();
     public DbSet<CareerItem> CareerItems => Set<CareerItem>();
     public DbSet<CareerProgress> CareerProgress => Set<CareerProgress>();
+    public DbSet<StoredFile> Files => Set<StoredFile>();
+    public DbSet<FileHighlight> Highlights => Set<FileHighlight>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -104,6 +106,19 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
         {
             e.HasKey(p => p.ItemId);
             e.HasOne<CareerItem>().WithMany().HasForeignKey(p => p.ItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<StoredFile>(e =>
+        {
+            e.ToTable("Files");
+            e.HasOne<Course>().WithMany().HasForeignKey(f => f.CourseCode).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(f => f.StoredName).IsUnique();
+        });
+
+        modelBuilder.Entity<FileHighlight>(e =>
+        {
+            e.ToTable("Highlights");
+            e.HasOne<StoredFile>().WithMany().HasForeignKey(h => h.FileId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

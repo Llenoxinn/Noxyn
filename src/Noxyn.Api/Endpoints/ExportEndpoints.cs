@@ -28,11 +28,14 @@ public static class ExportEndpoints
             var careerItems = await db.CareerItems.AsNoTracking().OrderBy(i => i.Id).ToListAsync();
             var careerProgress = await db.CareerProgress.AsNoTracking().OrderBy(p => p.ItemId).ToListAsync();
 
+            var files = await db.Files.AsNoTracking().OrderBy(f => f.Id).ToListAsync();
+            var highlights = await db.Highlights.AsNoTracking().OrderBy(h => h.Id).ToListAsync();
+
             // The owner lives in Asia/Manila (UTC+8, no DST), so name the file by the Manila date.
             var date = clock.GetUtcNow().AddHours(8).ToString("yyyy-MM-dd");
             http.Response.Headers.ContentDisposition = $"attachment; filename=\"noxyn-export-{date}.json\"";
 
-            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus, semester, dojoItems, dojoDays, dojoDayItems, dojoCheckIns, dojoSettings, dojoDeadLinks, careerItems, careerProgress });
+            return Results.Ok(new { courses, tasks, schedule, notes, reviewCards, focus, semester, dojoItems, dojoDays, dojoDayItems, dojoCheckIns, dojoSettings, dojoDeadLinks, careerItems, careerProgress, files, highlights });
         });
     }
 }
