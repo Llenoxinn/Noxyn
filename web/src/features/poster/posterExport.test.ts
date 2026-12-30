@@ -59,7 +59,8 @@ const fullData: PosterData = {
   tasks,
   semester: { startDate: '2026-01-19', endDate: '2026-05-24', name: '2nd Sem AY 2025-26' },
   reviewStats: {
-    total: 42,
+    // API `total` is the due-now count; total kept cards is the sum of `boxes` (42).
+    total: 5,
     byCourse: [{ courseCode: 'CMSC 141', due: 5 }],
     nextDueAt: null,
     boxes: [10, 12, 8, 5, 7],

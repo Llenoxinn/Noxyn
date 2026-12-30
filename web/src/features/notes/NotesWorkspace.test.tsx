@@ -195,16 +195,19 @@ describe('NotesWorkspace', () => {
     expect(document.querySelector('.flipc')).toBeNull()
   })
 
-  it('toggles into NoteEditor on Edit and opens directly in edit mode with ?edit=1', async () => {
+  it('toggles into NoteEditor on Edit, disables MakeACard while editing, and re-enables after', async () => {
     const user = userEvent.setup()
     stubApi()
     renderWorkspace(['/notes'])
 
     await screen.findByRole('heading', { name: 'Normalization: 1NF to BCNF' })
+    expect(screen.getByRole('button', { name: 'Drop it in' })).toBeEnabled()
     await user.click(screen.getByRole('button', { name: 'Edit' }))
     expect(screen.getByLabelText('Note body (Markdown)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Drop it in' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Done editing' }))
     expect(screen.queryByLabelText('Note body (Markdown)')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Drop it in' })).toBeEnabled()
     expect(screen.getByRole('heading', { name: 'Normalization: 1NF to BCNF' })).toBeInTheDocument()
   })
 
@@ -238,5 +241,18 @@ describe('NotesWorkspace', () => {
     renderWorkspace(['/notes'])
     expect(await screen.findByText('1 review block could not be read')).toBeInTheDocument()
     expect(screen.getByText('Line 12: Missing solution section.')).toBeInTheDocument()
+  })
+
+  it('updates the URL when switching notes in the rail so links back still work', async () => {
+    const user = userEvent.setup()
+    stubApi()
+    renderRoutes(['/notes/1'])
+
+    await screen.findByRole('heading', { name: 'Normalization: 1NF to BCNF' })
+    const nav = screen.getByRole('navigation', { name: 'Notes' })
+    await user.click(within(nav).getByRole('button', { name: /Pumping lemma/ }))
+    expect(await screen.findByRole('heading', { name: 'Pumping lemma' })).toBeInTheDocument()
+    await user.click(within(nav).getByRole('button', { name: /Normalization: 1NF to BCNF/ }))
+    expect(await screen.findByRole('heading', { name: 'Normalization: 1NF to BCNF' })).toBeInTheDocument()
   })
 })

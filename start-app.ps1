@@ -27,46 +27,73 @@ function Open-AppWindow {
     Start-Process $TargetUrl
 }
 
-# Reuse the running API if Noxyn is already listening on this port.
-if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
-    Open-AppWindow -TargetUrl $url
-    exit 0
-}
-
-$webDist = Join-Path $root 'web\dist'
-$indexFile = Join-Path $webDist 'index.html'
-if ($Rebuild -or -not (Test-Path $indexFile)) {
-    npm run build --prefix "$root\web"
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-}
-
-$apiExe = Join-Path $root 'src\Noxyn.Api\bin\Release\net10.0\Noxyn.Api.exe'
-if ($Rebuild -or -not (Test-Path $apiExe)) {
-    dotnet build "$root\src\Noxyn.Api" -c Release
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-}
-
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = $apiExe
-$psi.Arguments = "--urls $url --Noxyn:WebDist=`"$webDist`""
-$psi.WorkingDirectory = Join-Path $root 'src\Noxyn.Api'
-$psi.CreateNoWindow = $true
-$psi.UseShellExecute = $false
+function Show-StartupError {
+    param([string]$Message)
+    try {
+        $logDir = Join-Path $env:LOCALAPPDATA 'Noxyn'
+        New-Item -ItemType Directory -Force -Path $logDir | Out-Null
+        $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+        Add-Content -Path (Join-Path $logDir 'start-app-error.log') -Value "[$stamp] $Message"
+    } catch {}
+    $hidden = $false
+    try { $hidden = (Get-Process -Id $PID).MainWindowHandle -eq [IntPtr]::Zero } catch {}
+    if ($hidden -and [Environment]::UserInteractive) {
+        [void][System.Windows.Forms.MessageBox]::Show(
+            $Message,
+            'Noxyn could not start',
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Error
+        )
+    } else {
+        Write-Error $Message
+    }
+}
 
-$apiProc = New-Object System.Diagnostics.Process
-$apiProc.StartInfo = $psi
-$apiProc.EnableRaisingEvents = $true
-
-$icoPath = Join-Path $root 'web\public\noxyn.ico'
+$apiProc = $null
 $trayIcon = $null
 $trayMenu = $null
 $tray = $null
+$watchTimer = $null
 $context = New-Object System.Windows.Forms.ApplicationContext
 
 try {
+    # Reuse the running API if Noxyn is already listening on this port (unless -Rebuild was requested).
+    if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
+        if ($Rebuild) {
+            throw "Noxyn is already running on port $Port. Quit it from the tray icon first, then run start-app.ps1 -Rebuild."
+        }
+        Open-AppWindow -TargetUrl $url
+        exit 0
+    }
+
+    $webDist = Join-Path $root 'web\dist'
+    $indexFile = Join-Path $webDist 'index.html'
+    if ($Rebuild -or -not (Test-Path $indexFile)) {
+        npm run build --prefix "$root\web"
+        if ($LASTEXITCODE -ne 0) { throw "Web build failed with exit code $LASTEXITCODE." }
+    }
+
+    $apiExe = Join-Path $root 'src\Noxyn.Api\bin\Release\net10.0\Noxyn.Api.exe'
+    if ($Rebuild -or -not (Test-Path $apiExe)) {
+        dotnet build "$root\src\Noxyn.Api" -c Release
+        if ($LASTEXITCODE -ne 0) { throw "API build failed with exit code $LASTEXITCODE." }
+    }
+
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $apiExe
+    $psi.Arguments = "--urls $url --Noxyn:WebDist=`"$webDist`""
+    $psi.WorkingDirectory = Join-Path $root 'src\Noxyn.Api'
+    $psi.CreateNoWindow = $true
+    $psi.UseShellExecute = $false
+
+    $apiProc = New-Object System.Diagnostics.Process
+    $apiProc.StartInfo = $psi
+
+    $icoPath = Join-Path $root 'web\public\noxyn.ico'
+
     [void]$apiProc.Start()
 
     $ready = $false
@@ -114,23 +141,36 @@ try {
     $tray.Visible = $true
     $tray.Add_DoubleClick({ Open-AppWindow -TargetUrl $url })
 
-    # Close the tray icon if the API process stops outside the menu.
-    $apiProc.Add_Exited({
-        try { $context.ExitThread() } catch {}
+    # Poll on the WinForms UI thread so exiting the API externally cleanly closes the tray loop.
+    $watchTimer = New-Object System.Windows.Forms.Timer
+    $watchTimer.Interval = 1500
+    $watchTimer.Add_Tick({
+        if ($apiProc.HasExited) {
+            $watchTimer.Stop()
+            $context.ExitThread()
+        }
     })
+    $watchTimer.Start()
 
     Open-AppWindow -TargetUrl $url
     [System.Windows.Forms.Application]::Run($context)
+} catch {
+    Show-StartupError $_.Exception.Message
+    exit 1
 } finally {
+    if ($watchTimer) {
+        $watchTimer.Stop()
+        $watchTimer.Dispose()
+    }
     if ($tray) {
         $tray.Visible = $false
         $tray.Dispose()
     }
     if ($trayMenu) { $trayMenu.Dispose() }
     if ($trayIcon) { $trayIcon.Dispose() }
-    if ($apiProc -and -not $apiProc.HasExited) {
-        try { $apiProc.Kill() } catch {}
+    if ($apiProc) {
+        try { if (-not $apiProc.HasExited) { $apiProc.Kill() } } catch {}
+        $apiProc.Dispose()
     }
-    if ($apiProc) { $apiProc.Dispose() }
     $context.Dispose()
 }

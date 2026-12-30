@@ -217,6 +217,7 @@ export function NotesWorkspace({ initialNoteId }: { initialNoteId?: number }) {
                 setEditing(false)
                 setFlipped(false)
                 Sound.play('flip')
+                navigate(`/notes/${x.id}`)
               }}
             >
               <CourseMark code={x.courseCode} size={21} />
@@ -303,7 +304,7 @@ export function NotesWorkspace({ initialNoteId }: { initialNoteId?: number }) {
           {activeNote && (
             <>
               <SourceStack note={activeNote} />
-              <MakeACard note={activeNote} />
+              <MakeACard note={activeNote} disabled={editing} />
             </>
           )}
         </aside>

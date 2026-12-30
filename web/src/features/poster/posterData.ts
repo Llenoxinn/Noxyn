@@ -264,8 +264,8 @@ export function buildPosterContent(data: PosterData, kind: PosterKind): PosterCo
   const dueCount = openWeekTasks.length
   const examCount = openWeekTasks.filter((t) => t.type === 'exam').length
 
-  const cardsTotal = data.reviewStats?.total ?? 0
   const boxes = Array.from({ length: 5 }, (_, i) => data.reviewStats?.boxes?.[i] ?? 0)
+  const cardsTotal = data.reviewStats?.boxes ? boxes.reduce((a, b) => a + b, 0) : (data.reviewStats?.total ?? 0)
   const lastBox = boxes[4]
   const dueToday = (data.reviewStats?.byCourse ?? []).reduce((sum, c) => sum + c.due, 0)
   const comingTotal = Array.from({ length: 14 }, (_, i) => data.reviewStats?.coming?.[i] ?? 0).reduce((a, b) => a + b, 0)
