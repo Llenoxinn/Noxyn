@@ -13,6 +13,11 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
     public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
     public DbSet<FocusSession> FocusSessions => Set<FocusSession>();
     public DbSet<Semester> Semesters => Set<Semester>();
+    public DbSet<TaskImport> TaskImports => Set<TaskImport>();
+    public DbSet<Absence> Absences => Set<Absence>();
+    public DbSet<AbsenceLimit> AbsenceLimits => Set<AbsenceLimit>();
+    public DbSet<CourseLink> CourseLinks => Set<CourseLink>();
+    public DbSet<ExamNote> ExamNotes => Set<ExamNote>();
     public DbSet<DojoItem> DojoItems => Set<DojoItem>();
     public DbSet<DojoDay> DojoDays => Set<DojoDay>();
     public DbSet<DojoDayItem> DojoDayItems => Set<DojoDayItem>();
@@ -78,6 +83,33 @@ public class NoxynDbContext(DbContextOptions<NoxynDbContext> options) : DbContex
             e.HasOne<Course>().WithMany().HasForeignKey(f => f.CourseCode).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<TaskItem>().WithMany().HasForeignKey(f => f.TaskId).OnDelete(DeleteBehavior.SetNull);
             e.HasIndex(f => f.StartedAt);
+        });
+
+        modelBuilder.Entity<TaskImport>(e =>
+        {
+            e.HasIndex(i => new { i.Source, i.ExternalId }).IsUnique(); // importing again finds the row, never adds one (P5)
+            e.HasOne<TaskItem>().WithMany().HasForeignKey(i => i.TaskId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Absence>(e => e.HasOne<Course>().WithMany().HasForeignKey(a => a.CourseCode).OnDelete(DeleteBehavior.Restrict));
+
+        modelBuilder.Entity<AbsenceLimit>(e =>
+        {
+            e.HasKey(l => l.CourseCode);
+            e.HasOne<Course>().WithMany().HasForeignKey(l => l.CourseCode).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CourseLink>(e =>
+        {
+            e.Property(l => l.Kind).HasConversion<string>();
+            e.HasOne<Course>().WithMany().HasForeignKey(l => l.CourseCode).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ExamNote>(e =>
+        {
+            e.HasKey(x => new { x.TaskId, x.NoteId });
+            e.HasOne<TaskItem>().WithMany().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Note>().WithMany().HasForeignKey(x => x.NoteId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<DojoItem>(e => e.HasIndex(i => new { i.Category, i.Kind, i.Rung }));

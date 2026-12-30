@@ -33,7 +33,12 @@ public sealed record ExportFile(
     List<CareerItem>? CareerItems = null,
     List<CareerProgress>? CareerProgress = null,
     List<StoredFile>? Files = null,
-    List<FileHighlight>? Highlights = null);
+    List<FileHighlight>? Highlights = null,
+    List<TaskImport>? TaskImports = null,
+    List<Absence>? Absences = null,
+    List<AbsenceLimit>? AbsenceLimits = null,
+    List<CourseLink>? CourseLinks = null,
+    List<ExamNote>? ExamNotes = null);
 
 // System.Text.Json calls a setter only when the key is in the file, so these two shapes can tell "absent" (a file from
 // before the field: keep the current value) from null (back to the default).
@@ -84,11 +89,10 @@ public sealed class RestoreSemester
 }
 
 /// <summary>
-/// DojoCheckIns and CareerProgress are null when the file has no Dojo part, because then Dojo stays as it is; Files,
-/// Highlights and FilesWithoutCopy likewise for a file from before Files. A backup holds the list of files, not the
-/// files: FilesWithoutCopy counts the listed ones whose copy is not on this computer.
+/// A null count means the file, being older, has no such part, and that part stays as it is. A backup holds the list
+/// of files, not the files: FilesWithoutCopy counts the listed ones whose copy is not on this computer.
 /// </summary>
-public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress, int? Files, int? Highlights, int? FilesWithoutCopy);
+public sealed record RestoreCounts(int Tasks, int Schedule, int Notes, int ReviewCards, int Focus, int? DojoCheckIns, int? CareerProgress, int? Files, int? Highlights, int? FilesWithoutCopy, int? Absences, int? CourseLinks);
 
 /// <summary>The Dojo and Career rows a restore writes back.</summary>
 internal sealed record DojoPart(
@@ -150,6 +154,8 @@ public static class RestoreEndpoints
             await db.DojoDays.ExecuteDeleteAsync();
             await db.DojoSettings.ExecuteDeleteAsync();
             await db.CareerProgress.ExecuteDeleteAsync();
+            await db.TaskImports.ExecuteDeleteAsync();
+            await db.ExamNotes.ExecuteDeleteAsync();
             await db.ReviewCards.ExecuteDeleteAsync();
             await db.FocusSessions.ExecuteDeleteAsync();
             await db.Notes.ExecuteDeleteAsync();
@@ -161,6 +167,12 @@ public static class RestoreEndpoints
             foreach (var s in file.Focus!.Where(s => s.TaskId is { } id && !taskIds.Contains(id)))
             {
                 s.TaskId = null;
+            }
+
+            // Imports point at tasks by id, so an export from before them clears them instead of leaving links to the wrong tasks.
+            foreach (var i in (file.TaskImports ?? []).Where(i => i.TaskId is { } id && !taskIds.Contains(id)))
+            {
+                i.TaskId = null;
             }
 
             // An export from before Files has no list, so the current one stays. Copies on disk are never removed here.
@@ -182,10 +194,29 @@ public static class RestoreEndpoints
             }
 
             db.Tasks.AddRange(file.Tasks!);
+            db.TaskImports.AddRange(file.TaskImports ?? []);
             db.ScheduleSlots.AddRange(file.Schedule!);
             db.Notes.AddRange(file.Notes!);
             db.ReviewCards.AddRange(file.ReviewCards!);
             db.FocusSessions.AddRange(file.Focus!);
+            db.ExamNotes.AddRange(file.ExamNotes ?? []);
+            if (file.Absences is { } absences)
+            {
+                await db.Absences.ExecuteDeleteAsync();
+                db.Absences.AddRange(absences);
+            }
+
+            if (file.AbsenceLimits is { } limits)
+            {
+                await db.AbsenceLimits.ExecuteDeleteAsync();
+                db.AbsenceLimits.AddRange(limits);
+            }
+
+            if (file.CourseLinks is { } links)
+            {
+                await db.CourseLinks.ExecuteDeleteAsync();
+                db.CourseLinks.AddRange(links);
+            }
             // A file from before semesters has none: the current one stays.
             if (file.Semester is { } semester)
             {
@@ -206,7 +237,7 @@ public static class RestoreEndpoints
 
     private static RestoreCounts Count(ExportFile f, FileStore store)
         => new(f.Tasks!.Count, f.Schedule!.Count, f.Notes!.Count, f.ReviewCards!.Count, f.Focus!.Count, f.DojoCheckIns?.Count, f.CareerProgress?.Count,
-            f.Files?.Count, f.Highlights?.Count, f.Files?.Count(x => !store.Exists(x)));
+            f.Files?.Count, f.Highlights?.Count, f.Files?.Count(x => !store.Exists(x)), f.Absences?.Count, f.CourseLinks?.Count);
 
     /// <summary>
     /// Both lists or neither. A stored name has to be one the server makes, with the extension of its kind: it becomes
@@ -478,7 +509,9 @@ public static class RestoreEndpoints
             return v;
         }
 
-        if (f.Courses.Contains(null!) || f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!))
+        if (f.Courses.Contains(null!) || f.Tasks.Contains(null!) || f.Schedule.Contains(null!) || f.Notes.Contains(null!) || f.ReviewCards.Contains(null!) || f.Focus.Contains(null!)
+            || f.TaskImports?.Contains(null!) == true || f.Absences?.Contains(null!) == true || f.AbsenceLimits?.Contains(null!) == true
+            || f.CourseLinks?.Contains(null!) == true || f.ExamNotes?.Contains(null!) == true)
         {
             v.Add("file", "The lists must not contain empty (null) items.");
             return v;
@@ -561,6 +594,61 @@ public static class RestoreEndpoints
         foreach (var s in f.Focus)
         {
             Course($"Focus session {s.Id}", s.CourseCode, required: false);
+        }
+
+        if (f.TaskImports is { } imports)
+        {
+            Ids("Imported item", imports.Select(i => i.Id));
+            if (imports.Any(i => string.IsNullOrWhiteSpace(i.ExternalId)) || imports.DistinctBy(i => (i.Source, i.ExternalId)).Count() != imports.Count)
+            {
+                v.Add("file", "Imported items must have an external id, unique within their source.");
+            }
+        }
+
+        Ids("Absence", (f.Absences ?? []).Select(a => a.Id));
+        if ((f.Absences ?? []).Any(a => a.CourseCode == "DOJO") || (f.AbsenceLimits ?? []).Any(l => l.CourseCode == "DOJO"))
+        {
+            v.Add("file", "Dojo is not a class, so it cannot have absences or an absence limit.");
+        }
+
+        foreach (var a in f.Absences ?? [])
+        {
+            Course($"Absence {a.Id}", a.CourseCode, required: true);
+            if (a.Hours is not (> 0 and <= 24))
+            {
+                v.Add("file", $"Absence {a.Id} has {a.Hours} hours; it must be more than 0 and at most 24.");
+            }
+        }
+
+        foreach (var l in f.AbsenceLimits ?? [])
+        {
+            Course("An absence limit", l.CourseCode, required: true);
+            if (l.Percent is not (>= 0 and <= 100) || l.ClassHours is not (null or (> 0 and <= 1000)))
+            {
+                v.Add("file", $"The absence limit of {l.CourseCode} is out of range.");
+            }
+        }
+
+        if (f.AbsenceLimits is { } all && all.DistinctBy(l => l.CourseCode).Count() != all.Count)
+        {
+            v.Add("file", "Each course can have only one absence limit.");
+        }
+
+        Ids("Course link", (f.CourseLinks ?? []).Select(l => l.Id));
+        foreach (var l in f.CourseLinks ?? [])
+        {
+            Course($"Course link {l.Id}", l.CourseCode, required: true);
+            if (string.IsNullOrWhiteSpace(l.Title) || !CourseLinkEndpoints.IsWebAddress(l.Url))
+            {
+                v.Add("file", $"Course link {l.Id} needs a title and an http or https address.");
+            }
+        }
+
+        var taskIds = f.Tasks.Select(t => t.Id).ToHashSet();
+        var examNotes = f.ExamNotes ?? [];
+        if (examNotes.Any(e => !taskIds.Contains(e.TaskId) || !noteIds.Contains(e.NoteId)) || examNotes.DistinctBy(e => (e.TaskId, e.NoteId)).Count() != examNotes.Count)
+        {
+            v.Add("file", "Exam notes must each link a task and a note that are in the file, once.");
         }
 
         if (f.Semester is { StartDate: { } start, EndDate: { } end } && end < start)

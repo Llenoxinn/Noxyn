@@ -91,7 +91,7 @@ public static class ReviewEndpoints
     private static IQueryable<CardRow> Cards(NoxynDbContext db)
         => db.ReviewCards.AsNoTracking().Join(db.Notes.AsNoTracking(), c => c.NoteId, n => n.Id, (c, n) => new CardRow { Card = c, Note = n });
 
-    private static ReviewCardDto ToDto(ReviewCard c, Note n)
+    internal static ReviewCardDto ToDto(ReviewCard c, Note n)
         => new(c.CardKey, n.Id, n.Title, n.CourseCode, c.Question, c.Answer, c.Box, c.DueAt, c.Kind, c.Payload);
 
     private sealed class CardRow
