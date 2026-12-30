@@ -538,3 +538,36 @@ describe('the quiet days', () => {
     expect(ready.querySelectorAll('li.isdone')).toHaveLength(0)
   })
 })
+
+describe('TodayPage, pressed twice or too soon', () => {
+  const settle = () => act(() => new Promise((done) => setTimeout(done, 300)))
+  const open = async (title: string) => {
+    renderToday()
+    await screen.findByText(title, { selector: '.task b' })
+    await act(() => new Promise((done) => setTimeout(done, 500)))
+    fireEvent.click(screen.getByRole('button', { name: `More for ${title}` }))
+    return screen.getByText(title, { selector: '.task b' }).closest('li')!
+  }
+  const sent = (method: string) => calls.filter((c) => c.method === method)
+
+  it('Delete pressed twice deletes once, and shows no error', async () => {
+    let deletes = 0
+    intercept = (_url, method) => (method === 'DELETE' && ++deletes > 1 ? Promise.resolve(new Response(null, { status: 404 })) : undefined)
+    const row = await open('MATH 10 quiz 3')
+    const button = within(row).getByRole('button', { name: 'Delete' })
+    fireEvent.click(button)
+    fireEvent.click(button)
+    await settle()
+    expect(sent('DELETE')).toHaveLength(1)
+    expect(screen.queryByText('That did not save')).not.toBeInTheDocument()
+  })
+
+  it('Tomorrow pressed twice moves the task once', async () => {
+    const row = await open('MATH 10 quiz 3')
+    const button = within(row).getByRole('button', { name: /Tomorrow|A day later/ })
+    fireEvent.click(button)
+    fireEvent.click(button)
+    await settle()
+    expect(sent('PUT')).toHaveLength(1)
+  })
+})
