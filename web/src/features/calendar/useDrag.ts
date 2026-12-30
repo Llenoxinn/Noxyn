@@ -48,6 +48,13 @@ export function useDrag(options: Options) {
     if (stop.current && pointer.current !== id) return
     pointer.current = id
     e.preventDefault()
+    const host = e.currentTarget
+    const hadButtons = e.buttons > 0
+    try {
+      host.setPointerCapture?.(id)
+    } catch {
+      // Synthetic pointer events in tests are not active pointers.
+    }
     const resizing = !!block && !!target.closest('.rz')
     const column = resizing ? e.currentTarget.closest<HTMLElement>('[data-slots]') : null
     const x0 = e.clientX
@@ -75,8 +82,8 @@ export function useDrag(options: Options) {
     }
     const move = (v: PointerEvent) => {
       if (v.pointerId !== id) return
-      // The button came up where the page could not hear it.
-      if (v.pointerType === 'mouse' && v.buttons === 0) return end(false)
+      // The pointer came up where the page could not hear it.
+      if ((hadButtons || v.pointerType === 'mouse') && v.buttons === 0) return end(false)
       if (!moved && Math.hypot(v.clientX - x0, v.clientY - y0) < 5) return
       moved = true
       document.body.classList.add('drag')
@@ -91,6 +98,13 @@ export function useDrag(options: Options) {
       window.removeEventListener('pointercancel', cancel)
       window.removeEventListener('keydown', key, true)
       window.removeEventListener('blur', abort)
+      document.removeEventListener('visibilitychange', onVisibility)
+      host.removeEventListener('lostpointercapture', lost)
+      try {
+        if (host.hasPointerCapture?.(id)) host.releasePointerCapture?.(id)
+      } catch {
+        // Ignore if the element already detached or capture was lost.
+      }
       document.body.classList.remove('drag')
       stop.current = null
       setDrag(null)
@@ -99,6 +113,8 @@ export function useDrag(options: Options) {
       else latest.current.onDrop(task, at)
     }
     const abort = () => end(false)
+    const onVisibility = () => void (document.hidden && abort())
+    const lost = (v: PointerEvent) => void (v.pointerId === id && end(false))
     const up = (v: PointerEvent) => void (v.pointerId === id && end(true))
     const cancel = (v: PointerEvent) => void (v.pointerId === id && end(false))
     const key = (k: KeyboardEvent) => {
@@ -115,6 +131,8 @@ export function useDrag(options: Options) {
     window.addEventListener('pointercancel', cancel)
     window.addEventListener('keydown', key, true)
     window.addEventListener('blur', abort)
+    document.addEventListener('visibilitychange', onVisibility)
+    host.addEventListener('lostpointercapture', lost)
   }
 
   return { drag, onPointerDown }

@@ -22,7 +22,7 @@ export type JsRun = { res: JsRow[]; error?: undefined } | { error: CodeError }
  */
 function boot(answerUrl: string, fn: string, inputs: unknown[][]) {
   return `(() => {
-  const __load = importScripts.bind(self), __post = postMessage.bind(self), __json = JSON.stringify, __own = Object.prototype.hasOwnProperty, __up = Object.getPrototypeOf, __def = Object.defineProperty
+  const __load = importScripts.bind(self), __post = postMessage.bind(self), __json = JSON.stringify, __str = String, __own = Object.prototype.hasOwnProperty, __up = Object.getPrototypeOf, __def = Object.defineProperty
   for (const name of ${JSON.stringify(GONE)}) {
     for (let o = self; o; o = __up(o)) if (__own.call(o, name)) delete o[name]
     __def(self, name, { value: undefined, writable: false, configurable: false })
@@ -35,7 +35,7 @@ function boot(answerUrl: string, fn: string, inputs: unknown[][]) {
   __post(${JSON.stringify(inputs)}.map((a) => {
     const out = []
     console.log = (...x) => out.push(x.join(' '))
-    try { const g = ${fn}(...a); return { got: g === undefined ? 'undefined' : __json(g), out } }
+    try { const g = ${fn}(...a), s = __json(g); return { got: s === undefined ? (typeof g === 'function' ? '[function]' : __str(g)) : s, out } }
     catch (e) { return { err: e.name + ': ' + e.message, line: __line(e), out } }
   }))
 })()`

@@ -240,6 +240,21 @@ describe('ReviewPage', () => {
     expect(calls).toBe(2)
   })
 
+  it('skips a card that disappeared mid-session (404) so the session can finish', async () => {
+    const fn = stub([card(1), card(2)], {}, [], (url) =>
+      Promise.resolve(url.endsWith('key1') ? Response.json({ title: 'Not Found' }, { status: 404 }) : Response.json(card(2))),
+    )
+    const user = userEvent.setup()
+    renderAt('/review')
+    await screen.findByText('Question 1?')
+    await user.keyboard(' 2')
+    expect(await screen.findByText('That card is no longer in its note, so it was skipped.')).toBeInTheDocument()
+    await screen.findByText('Question 2?')
+    await user.keyboard(' 2')
+    expect(await screen.findByText('Brain full. Go eat.')).toBeInTheDocument()
+    expect(posted(fn)).toEqual(['/api/review/key1', '/api/review/key2'])
+  })
+
   it('runs the missed cards again', async () => {
     const fn = stub([card(1), card(2)])
     const user = userEvent.setup()

@@ -219,6 +219,22 @@ describe('Calendar week', () => {
     expect(puts).toHaveLength(0)
   })
 
+  it('cancels a touch drag when pointer capture is lost so it never stays stuck', async () => {
+    setup()
+    await ready()
+    const col = column('2027-03-11')
+    vi.spyOn(col.querySelector('[data-slots]')!, 'getBoundingClientRect').mockReturnValue({ top: 100 } as DOMRect)
+    document.elementsFromPoint = () => [col]
+    const row = document.querySelector('[data-in="1"]')!
+    fireEvent.pointerDown(row.querySelector('.griphit')!, { button: 0, buttons: 1, clientX: 0, clientY: 0, pointerId: 7, pointerType: 'touch' })
+    fireEvent.pointerMove(window, { buttons: 1, clientX: 300, clientY: 100 + 4 * 46, pointerId: 7, pointerType: 'touch' })
+    expect(document.querySelector('.blk.ghost')).not.toBeNull()
+    fireEvent(row, Object.assign(new Event('lostpointercapture'), { pointerId: 7 }))
+    expect(document.querySelector('.blk.ghost')).toBeNull()
+    await settle()
+    expect(puts).toHaveLength(0)
+  })
+
   it('never shortens a late block with Shift and Down', async () => {
     const user = userEvent.setup()
     setup({ list: [task({ id: 3, title: 'ER diagram', plannedStartAt: at('2027-03-08', '21:00'), estimateMinutes: 120 })] })

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
+import { ApiError } from '../../api/client'
 import { useNotes, useReviewCard } from '../../api/hooks'
 import type { ReviewCard, ReviewStats } from '../../api/types'
 import { useToast } from '../../components/ui'
@@ -109,8 +110,13 @@ export function ReviewSession({ cards, stats, counts, course, onCourse }: Props)
     sent.current.add(card.cardKey)
     let failed = false
     // mutateAsync, because mutate only reports on the latest call. The next card does not wait for either.
-    grade.mutateAsync({ cardKey: card.cardKey, result: good ? 'good' : 'again' }).catch(() => {
+    grade.mutateAsync({ cardKey: card.cardKey, result: good ? 'good' : 'again' }).catch((err) => {
       failed = true
+      if (err instanceof ApiError && err.status === 404) {
+        toast({ message: 'That card is no longer in its note, so it was skipped.' })
+        dropCard(card)
+        return
+      }
       toast({ message: 'Could not save that answer', tone: 'danger' })
       bringBack(card)
     })
@@ -136,6 +142,15 @@ export function ReviewSession({ cards, stats, counts, course, onCourse }: Props)
     const others = (list: ReviewCard[]) => list.filter((c) => c.cardKey !== lost.cardKey)
     setDeck((d) => [...others(d), lost])
     setAnswered((a) => new Set([...a].filter((key) => key !== lost.cardKey)))
+    setMissed(others)
+  }
+
+  /** A card removed from its note mid-session: drop it so the session can still finish. */
+  function dropCard(gone: ReviewCard) {
+    sent.current.delete(gone.cardKey)
+    const others = (list: ReviewCard[]) => list.filter((c) => c.cardKey !== gone.cardKey)
+    setDeck(others)
+    setAnswered((a) => new Set([...a].filter((key) => key !== gone.cardKey)))
     setMissed(others)
   }
 

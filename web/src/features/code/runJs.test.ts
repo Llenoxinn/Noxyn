@@ -98,6 +98,13 @@ describe('runJs', () => {
     const out = await runJs('function f() {\n  return missing\n}', 'f', [[]])
     expect(out).toMatchObject({ res: [{ err: 'ReferenceError: missing is not defined' }] })
   })
+  it('marks an answer that returns a function wrong instead of reporting a harness error', async () => {
+    const verdict = await judge(
+      { kind: 'code', courseCode: 'CMSC 141', topic: 't', question: 'q', prompt: '', box: 1, lang: 'js', fn: 'f', src: '', fix: '', tests: [{ show: '1', in: [1], want: 2 }] },
+      'function f() { return () => 2 }',
+    )
+    expect(verdict).toEqual({ cases: [{ in: '1', want: '2', got: '[function]', ok: false }] })
+  })
 })
 
 describe('an answer that tries to report its own result', () => {
