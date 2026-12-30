@@ -54,7 +54,7 @@ export function CourseLinksCard({ courseCode }: { courseCode: string }) {
       ) : list.length === 0 ? (
         <p className="mut">No links yet. Add the syllabus, a handout or the Classroom page.</p>
       ) : (
-        <ul className="plain">
+        <ul className="links-list">
           {list.map((link) => (
             <li key={link.id} className="links-item">
               <span>

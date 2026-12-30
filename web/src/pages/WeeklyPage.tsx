@@ -72,7 +72,7 @@ function Week({ data }: { data: WeeklyReview }) {
   }
 
   const rows = (tasks: TaskItem[]) => (
-    <ul className="plain weekly__tasks">
+    <ul className="weekly__tasks">
       {tasks.map((t) => (
         <li key={t.id} className="weekly__task">
           <Checkbox
